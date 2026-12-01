@@ -530,6 +530,13 @@ Le site vitrine bilingue est hébergé sur [pickywawa.github.io/cyberdog](https:
 
 Chaque version se trouve sur la page des [releases GitHub](https://github.com/pickywawa/cyberdog/releases).
 
+### 1.18.0
+
+- **Terminal local** : un shell de votre ordinateur dans un onglet, ou en divisant le terminal pour le garder à côté de la session SSH (absent de l'édition Mac App Store).
+- **Tunnels SSH** : redirections de ports locales (`-L`), distantes (`-R`) et dynamiques SOCKS5 (`-D`), enregistrées par serveur et démarrées ou arrêtées depuis le panneau Tunnels.
+- **Bastions en chaîne** : un bastion peut lui-même passer par un autre bastion (jusqu'à 4 rebonds) ; `ProxyJump` et `ProxyCommand ssh -W` de `~/.ssh/config` sont importés ainsi.
+- Corrigé : le terminal s'ouvre bien dans le dossier personnel sur les serveurs Windows ([#5](https://github.com/pickywawa/cyberdog/issues/5)).
+
 ### 1.17.0
 
 - **Import depuis d'autres logiciels** : Cyberdog trouve tout seul Cyberduck, FileZilla, WinSCP, Transmit, WebSSH, MobaXterm, SecureCRT, PuTTY, Tabby, rclone et votre configuration SSH (VS Code Remote-SSH). La page d'accueil affiche une carte par logiciel avec les serveurs restant à importer ; un résumé permet de décocher des serveurs et de mettre à jour ceux déjà importés au lieu de les dupliquer.

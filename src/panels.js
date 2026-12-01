@@ -276,6 +276,8 @@ function askForm(tb, a, form) {
 //   cyberdog:url https://…    open a web link in the browser
 const absolute = p => typeof p === 'string' && p.startsWith('/') && !p.includes('\0')
 const quoteShell = p => `'${p.replace(/'/g, `'\\''`)}'`
+// see cdCommand in main.js: Windows servers (/C:/...) need cd "C:/..."
+const cdCommand = p => /^\/[A-Za-z]:(\/|$)/.test(p) ? `cd "${p.slice(1).padEnd(3, '/')}"` : `cd ${quoteShell(p)}`
 async function runCommands(tb, res, commands, repaint) {
   if (!commands.length) return
   const ex = tb.active
@@ -301,7 +303,7 @@ async function runCommands(tb, res, commands, repaint) {
       } else if (name === 'terminal') {
         if (absolute(arg)) await load(ex, arg)
         if (!tb.term) await openTerminal(tb)
-        else { if (absolute(arg)) api.send('term:write', tb.termId, `cd ${quoteShell(arg)}\r`); tb.term.focus() }
+        else { if (absolute(arg)) api.send('term:write', tb.termId, `${cdCommand(arg)}\r`); tb.term.focus() }
       }
     } catch (e) { toast(errText(e), true) }
   }

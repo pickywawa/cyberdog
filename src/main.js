@@ -195,6 +195,9 @@ const find = id => [...servers,...extension.servers()].find(s => s.id === id) ??
 // ---------- SSH ----------
 const P = (o, m, ...a) => new Promise((res, rej) => o[m](...a, (e, r) => (e ? rej(e) : res(r))))
 const q = p => `'${p.replace(/'/g, `'\\''`)}'`
+// `cd` for an interactive shell: OpenSSH for Windows reports SFTP paths as /C:/..., which cmd.exe and PowerShell
+// only accept without the leading slash and in double quotes (cmd.exe has no single quotes)
+const cdCommand = p => /^\/[A-Za-z]:(\/|$)/.test(p) ? `cd "${p.slice(1).padEnd(3, '/')}"` : `cd ${q(p)}`
 const send = (...a) => win && !win.isDestroyed() && win.webContents.send(...a)
 ipcMain.handle('app:version', () => app.getVersion())
 const updater = require('./updater')({ app, ipcMain, net, shell, dialog, send, t: (...a) => t(...a), getWindow: () => win, getSettings: () => settings, isWin })
@@ -1622,7 +1625,7 @@ ipcMain.handle('term:open', async (_, id, sid, cols, rows, cwd) => {
     const stream=await P(client,'shell',{term:'xterm-256color',cols,rows})
     conns.set(id,{client,stream,server,tmp:[]})
     stream.on('data',d=>send('term:data',id,d));stream.on('close',()=>client.end());client.on('close',()=>drop(id))
-    if(cwd)stream.write(`cd ${q(cwd)}\n`)
+    if(cwd)stream.write(`${cdCommand(cwd)}\n`)
   }catch(e){client?.end();throw e}finally{extension.endConnection?.(ticket)}
 })
 ipcMain.on('term:write', (_, id, d) => conns.get(id)?.stream?.write(d))

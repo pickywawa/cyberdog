@@ -149,11 +149,54 @@ function sshConfig(text, { localUser = '' } = {}) {
   const glob = p => new RegExp('^' + p.replace(/[.+^${}()|[\]\\]/g, '\\$&').replace(/\*/g, '.*').replace(/\?/g, '.') + '$', 'i')
   const matches = (b, alias) => { let ok = false; for (const p of b.patterns) { if (p.startsWith('!')) { if (glob(p.slice(1)).test(alias)) return false } else if (glob(p).test(alias)) ok = true } return ok }
   const aliases = [...new Set(blocks.flatMap(b => b.patterns).filter(p => p && !/[*?!]/.test(p)))]
+  const valuesOf = alias => { const v = {}; for (const b of blocks) if (matches(b, alias)) for (const [k, x] of b.values) v[k] ??= x; return v } // first value wins, as in ssh
+  const endpointOf = (alias, v) => ({ host: (v.hostname || alias).replace(/%h/g, alias), port: +v.port || 22, user: v.user || localUser, key: v.identityfile || undefined })
+  // A jump host is [user@]host[:port] or ssh://[user@]host[:port]; a Host alias of this file brings its own settings.
+  const jumpOf = spec => {
+    const m = String(spec).trim().replace(/^ssh:\/\//i, '').match(/^(?:([^@\s]+)@)?(\[[^\]]+\]|[^:@\s]+)(?::(\d+))?$/)
+    if (!m) return null
+    const [, user, rawHost, port] = m, host = rawHost.replace(/^\[|\]$/g, '')
+    const known = aliases.find(a => a.toLowerCase() === host.toLowerCase())
+    const base = known ? { name: known, ...endpointOf(known, valuesOf(known)) } : { name: host, host, port: 22, user: localUser }
+    return { ...base, ...(user ? { user } : {}), ...(port ? { port: +port } : {}) }
+  }
+  // ProxyJump a,b,c (in dialing order), or the classic ProxyCommand ssh [-q] -W %h:%p jump
+  const jumpsOf = v => {
+    let specs = []
+    if (v.proxyjump && v.proxyjump.toLowerCase() !== 'none') specs = v.proxyjump.split(',')
+    else if (v.proxycommand) {
+      const words = v.proxycommand.trim().split(/\s+/)
+      if (/^(\S*\/)?ssh$/.test(words[0]) && words.includes('-W') && /^%h:%p$|^\[%h\]:%p$/.test(words[words.indexOf('-W') + 1] || '')) {
+        const rest = []
+        for (let i = 1; i < words.length; i++) {
+          if (words[i] === '-W') { i++; continue }
+          if (/^-[pl]$/.test(words[i])) { rest.push(words[i], words[i + 1]); i++; continue }
+          if (/^-[qvTCAa]+$/.test(words[i])) continue
+          rest.push(words[i])
+        }
+        const host = rest.filter((w, i) => !w.startsWith('-') && !/^-[pl]$/.test(rest[i - 1] || ''))
+        if (host.length === 1) {
+          const port = rest[rest.indexOf('-p') + 1], user = rest[rest.indexOf('-l') + 1]
+          specs = [(rest.includes('-l') ? user + '@' : '') + host[0] + (rest.includes('-p') ? ':' + port : '')]
+        }
+      }
+    }
+    return specs.length ? specs : undefined
+  }
+  // As OpenSSH does, the first jump host is reached with its own settings, its own ProxyJump included.
+  const routeOf = (alias, depth = 0) => {
+    const specs = jumpsOf(valuesOf(alias))
+    if (!specs) return []
+    const jumps = specs.map(jumpOf)
+    if (!jumps.every(Boolean) || depth > 8) return null
+    const first = aliases.find(a => a.toLowerCase() === jumps[0].name.toLowerCase())
+    const before = first && first.toLowerCase() !== alias.toLowerCase() ? routeOf(first, depth + 1) : []
+    return before ? [...before, ...jumps] : null
+  }
   return aliases.map(alias => {
-    const v = {}
-    for (const b of blocks) if (matches(b, alias)) for (const [k, x] of b.values) v[k] ??= x // first value wins, as in ssh
-    const host = (v.hostname || alias).replace(/%h/g, alias)
-    return { name: alias, type: 'ssh', host, port: +v.port || 22, user: v.user || localUser, key: v.identityfile || undefined, pw: 'none' }
+    const v = valuesOf(alias)
+    const route = routeOf(alias), jumps = route?.length ? route : undefined
+    return { name: alias, type: 'ssh', ...endpointOf(alias, v), pw: 'none', ...(jumps ? { jumps } : {}) }
   })
 }
 

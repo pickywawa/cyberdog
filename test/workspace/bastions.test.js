@@ -1,5 +1,5 @@
 const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),os=require('node:os'),path=require('node:path'),{EventEmitter}=require('node:events'),{PassThrough}=require('node:stream')
-const {createRoutes,access,validate}=require('../../src/workspace/bastions/route')
+const {createRoutes,access,validate,chain}=require('../../src/workspace/bastions/route')
 const b={id:'b',name:'Bastion',host:'jump.test',port:22,user:'jump'},target={id:'t',name:'Target',host:'private.test',port:22,user:'deploy',networkAccess:{version:1,mode:'bastion',bastionId:'b'}}
 const storage={isEncryptionAvailable:()=>true,encryptString:s=>Buffer.from(s).map(x=>x^51),decryptString:b=>Buffer.from(b).map(x=>x^51).toString()}
 function fixture({mfa=false,hold=false,denied=false,sftpError=false,authorize=async()=>{},permissionTTL=60000,promptTimeout=120000}={}){
@@ -14,11 +14,20 @@ function fixture({mfa=false,hold=false,denied=false,sftpError=false,authorize=as
  routes=createRoutes({Client,utils:{parseKey:()=>({})},authorize,resolve:async()=>({target,bastion:b}),credentials:async()=>({password:'password-never-in-event'}),send:(name,e)=>{events.push({name,...e});if(name==='bastions:challenge'&&!hold)setImmediate(()=>routes.respond(e.id,{accept:true,responses:e.type==='authentication'?['123456','test']:[]}))},storage,directory,promptTimeout,permissionTTL,networkTimeout:1000})
  return{routes,events,clients,rotate:()=>version='cd'.repeat(32),cleanup:()=>{routes.closeAll();fs.rmSync(directory,{recursive:true,force:true})}}
 }
-test('route validation denies malformed, self, cross-scope and multiple hops',()=>{
+test('route validation denies malformed, self, cross-scope, loops and overlong chains',()=>{
  for(const value of [{mode:'bastion',bastionId:'b'},{version:1,mode:'direct',bastionId:'b'},{version:1,mode:'bastion',bastionId:'b',token:'secret'}])assert.throws(()=>access(value),/invalid_route/)
  assert.equal(validate(target,[b]),b);assert.equal(validate({...target,id:undefined},[b]),b);assert.throws(()=>validate({...target,networkAccess:{version:1,mode:'bastion',bastionId:'t'}},[target]),/missing/)
  assert.throws(()=>validate({...target,teamId:'other'},[b]),/scope/)
- assert.throws(()=>validate(target,[{...b,networkAccess:{version:1,mode:'bastion',bastionId:'z'}}]),/chain/)
+ assert.throws(()=>validate(target,[{...b,networkAccess:{version:1,mode:'bastion',bastionId:'z'}}]),/missing/)
+ // a bastion may go through another bastion: the hops come in dialing order
+ const via=id=>({version:1,mode:'bastion',bastionId:id}),edge={id:'e',name:'Edge',host:'edge.test',port:22,user:'edge'},inner={...b,networkAccess:via('e')}
+ assert.deepEqual(chain(target,[inner,edge]).map(h=>h.id),['e','b']);assert.equal(validate(target,[inner,edge]).id,'b')
+ assert.throws(()=>validate(target,[{...b,networkAccess:via('t')},target]),/loop/)
+ assert.throws(()=>validate(target,[{...b,networkAccess:via('e')},{...edge,networkAccess:via('b')}]),/loop/)
+ const many=Array.from({length:6},(_,i)=>({id:'h'+i,host:'h'+i+'.test',port:22,user:'u',networkAccess:i<5?via('h'+(i+1)):undefined}))
+ assert.equal(chain({...target,networkAccess:via('h2')},many).length,4);assert.throws(()=>validate({...target,networkAccess:via('h0')},many),/too_many_hops/)
+ // shared (team) routes stay one hop
+ assert.throws(()=>validate({...target,teamId:'x'},[{...inner,teamId:'x'},{...edge,teamId:'x'}]),/chain/)
  assert.throws(()=>validate({...target,host:'user@host'},[b]),/invalid_server/)
 })
 test('two independently trusted hops, interactive MFA, SFTP test and no leaked credentials',async()=>{
@@ -44,3 +53,28 @@ test('a tab closed before metadata resolves cannot start a late route',async()=>
 
 test('SFTP failure and an expired prompt clean every route resource',async()=>{const f=fixture({sftpError:true});try{await assert.rejects(f.routes.open(target,{test:true}),/sftp_unavailable/);assert.equal(f.routes.active(),0);assert(f.clients.every(c=>c.ended))}finally{f.cleanup()}const g=fixture({hold:true,promptTimeout:15});try{await assert.rejects(g.routes.open(target),/prompt_expired/);assert.equal(g.routes.active(),0)}finally{g.cleanup()}})
 test('reset local trust requires an authorized exact endpoint confirmation',async()=>{const f=fixture();try{await f.routes.open(target,{test:true});await assert.rejects(f.routes.forgetTrust(target,'other.test'),/invalid_response/);await f.routes.forgetTrust(target,target.host);await f.routes.open(target,{test:true});assert.equal(f.events.filter(e=>e.type==='trust').length,4)}finally{f.cleanup()}})
+
+test('a route through two bastions: each SSH session from this device, each hop trusted in place',async()=>{
+ const directory=fs.mkdtempSync(path.join(os.tmpdir(),'cyberdog-route-hops-')),events=[],clients=[],channels=[]
+ const edge={id:'e',name:'Edge',host:'edge.test',port:22,user:'edge'},inner={...b,networkAccess:{version:1,mode:'bastion',bastionId:'e'}}
+ class Client extends EventEmitter{
+  constructor(){super();clients.push(this)}
+  connect(config){this.config=config;setImmediate(()=>config.hostVerifier('ef'.repeat(32),ok=>ok?this.emit('ready'):this.emit('error',Error('untrusted'))));return this}
+  forwardOut(_h,_p,host,port,cb){channels.push([this.config.host,host,port]);const ch=new PassThrough();ch.from=this.config.host;setImmediate(()=>cb(null,ch))}
+  sftp(cb){setImmediate(()=>cb(null,{end(){}}))}
+  end(){if(!this.ended){this.ended=true;this.emit('close')}}destroy(){this.end()}
+ }
+ const routes=createRoutes({Client,utils:{parseKey:()=>({})},authorize:async()=>{},resolve:async()=>({target,hops:[edge,inner]}),credentials:async()=>({password:'x'}),send:(name,e)=>{events.push({name,...e});if(name==='bastions:challenge')setImmediate(()=>routes.respond(e.id,{accept:true,responses:[]}))},storage,directory,networkTimeout:1000})
+ try{
+  const client=await routes.open(target)
+  assert.deepEqual(clients.map(c=>c.config.host),['edge.test','jump.test','private.test'])
+  assert.equal(clients[0].config.sock,undefined);assert.equal(clients[1].config.sock.from,'edge.test');assert.equal(clients[2].config.sock.from,'jump.test')
+  assert.deepEqual(channels,[['edge.test','jump.test',22],['jump.test','private.test',22]])
+  assert.equal(events.filter(e=>e.type==='trust').length,3)
+  assert.deepEqual(client.routeDescription.hops.map(h=>h.id),['e','b']);assert.equal(client.routeDescription.name,'Edge → Bastion')
+  assert(events.some(e=>e.phase==='connecting'&&e.hop===2&&e.hops===2&&e.name==='Bastion'))
+  clients[0].end();assert(client.ended,'losing the first hop closes the whole route');assert.equal(routes.active(),0)
+  await routes.open(target);assert.equal(events.filter(e=>e.type==='trust').length,3,'every hop stays trusted')
+  await routes.forgetTrust(target,'private.test');routes.closeAll();await routes.open(target);assert.equal(events.filter(e=>e.type==='trust').length,6,'forgetting trust covers every hop')
+ }finally{routes.closeAll();fs.rmSync(directory,{recursive:true,force:true})}
+})

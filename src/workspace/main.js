@@ -57,16 +57,18 @@ const resolveRoute=async target=>{
  const source=target[DRAFT]?target:ctx.servers.find(s=>s.id===target.id)
  if(!source)throw Error('bastion.missing')
  if(source.teamId){const fresh=await cloud.getRouteForDraft(source);return fresh}
- const all=[...ctx.servers,...vaultPins()];const b=routeTools.validate(source,all)
- if(!b)throw Error('bastion.missing');return{target:source,bastion:b}
+ const hops=routeTools.chain(source,[...ctx.servers,...vaultPins()])
+ if(!hops.length)throw Error('bastion.missing');return{target:source,hops}
 }
 const routes=routeTools.createRoutes({Client:ctx.ssh?.Client,utils:ctx.ssh?.utils,authorize:authorizeRoutes,resolve:resolveRoute,credentials:async s=>{const auth=await ctx.credentials(s);if(s.testPassword)auth.password=s.testPassword;return auth},send,storage:safeStorage,directory:app.getPath('userData')})
 async function validateServer(d){
  const existing=ctx.servers.find(s=>s.id===(d.id||d.copyFrom))
  const networkAccess=routeTools.access(d.networkAccess===undefined?existing?.networkAccess:d.networkAccess)
  const candidate={...existing,...d,id:d.id,port:d.port==null||d.port===''?22:+d.port,networkAccess}
- if(networkAccess.mode==='bastion'){await authorizeRoutes();routeTools.validate(candidate,[...ctx.servers,...cloudServers,...vaultPins()])}
- if(d.id&&ctx.servers.some(s=>s.id!==d.id&&routeTools.access(s.networkAccess).bastionId===d.id)&&networkAccess.mode!=='direct')throw Error('bastion.chain')
+ const all=[...ctx.servers,...cloudServers,...vaultPins()]
+ if(networkAccess.mode==='bastion'){await authorizeRoutes();routeTools.validate(candidate,all)}
+ // A bastion that becomes routed lengthens the routes going through it: none may loop or get too long.
+ if(d.id&&networkAccess.mode!=='direct'){const next=[...all.filter(s=>s.id!==d.id),candidate];for(const s of ctx.servers){if(s.id===d.id||routeTools.access(s.networkAccess).mode!=='bastion')continue;try{routeTools.chain(s,next)}catch(e){if(['bastion.loop','bastion.too_many_hops'].includes(e.message))throw e}}}
  return networkAccess
 }
 function beforeDeleteServer(id){if(ctx.servers.some(s=>routeTools.access(s.networkAccess).bastionId===id))throw Error('bastion.in_use');routes.closeDependency(id)}

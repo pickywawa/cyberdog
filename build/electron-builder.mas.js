@@ -15,6 +15,8 @@ const removed = [
   // secret-manager integrations (external command-line tools)
   'src/workspace/secret-vaults.js', 'src/workspace/enterprise-vaults.js', 'src/workspace/rdm-reader.ps1',
   'src/workspace/assets/vaults/**', 'src/workspace/ui/vault-ui.js',
+  // local terminal: a shell inside the App Sandbox would only see the app container
+  '**/node_modules/node-pty/**',
   // replaced by generated copies without the texts of the features above
   'src/i18n.js', 'src/locales/**', 'src/workspace/i18n.js', 'src/index.html',
 ]

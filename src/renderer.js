@@ -35,7 +35,7 @@ let tabs = []
 let restoringConnections = false
 function rememberConnections() {
   // the folder of each explorer (not the local pane); a folder still loading keeps the one it is opening
-  if (!restoringConnections && settings.restoreConnections) api.send('session:update', tabs.filter(tb => !tb.closed).map(tb => ({ serverId: tb.server.id, terminal: !!tb.term, paths: (tb.panes || []).filter(p => !p.localPane).map(p => p.path || p.wantedPath).filter(Boolean) })))
+  if (!restoringConnections && settings.restoreConnections) api.send('session:update', tabs.filter(tb => !tb.closed && tb.kind === 'files').map(tb => ({ serverId: tb.server.id, terminal: !!tb.term, paths: (tb.panes || []).filter(p => !p.localPane).map(p => p.path || p.wantedPath).filter(Boolean) })))
 }
 let activeId = null
 let toastTimer
@@ -59,7 +59,7 @@ const termTheme = () => {
 }
 function applyTheme() {
   document.documentElement.dataset.theme = theme === 'system' ? (mq.matches ? 'dark' : 'light') : theme
-  tabs.forEach(tb => tb.term && (tb.term.options.theme = termTheme()))
+  tabs.forEach(tb => tb.terms?.forEach(p => (p.term.options.theme = termTheme())))
   if (typeof refreshEditorTheme === 'function') refreshEditorTheme()
   $('#btn-theme .lbl').textContent = t('theme.' + theme)
 }
@@ -94,7 +94,8 @@ function refreshLanguage() {
 const AUTH_FAIL = /authentication methods failed|authentication failure/i
 function errText(e) {
   const m = e.message || String(e)
-  if(m.startsWith('vault.')||m.startsWith('bastion.'))return t(m)
+  if(m.startsWith('vault.')||m.startsWith('bastion.')||m.startsWith('tunnel.')||m.startsWith('lterm.')||m==='imp.route_conflict')return t(m)
+  if (/EADDRINUSE/.test(m)) return t('tunnel.port_in_use')
   if (['server_write_required','access_denied','owner_required','auth_required'].includes(m)) return t('err.denied')
   if(['group_in_use','invalid_group','invalid_asset','script_changed'].includes(m))return t('shared.'+m)
   if (m.includes('KEY_PASSPHRASE_REQUIRED')) return t('keys.unlock')
@@ -337,7 +338,7 @@ function serverRow(s, activeServer) {
   const hh = hue(s.name)
   const li = h('li', { className: 'srv' + (s.id === activeServer ? ' active' : ''), draggable: !s.teamId&&!s.vaultId },
     h('span', { className: 'tile', innerHTML: icon(isShell(s) ? 'server' : 'cloud'), style: `background: linear-gradient(135deg, hsl(${hh} 75% 58%), hsl(${(hh + 45) % 360} 75% 48%))` }),
-    h('div', { className: 'txt' }, h('span', { className: 'name', textContent: s.name }), h('span', { className: 'host', textContent: isShell(s) ? `${s.user}@${s.host}${s.port !== 22 ? ':' + s.port : ''}` : serverTarget(s) })),
+    h('div', { className: 'txt' }, h('span', { className: 'name', textContent: s.name }, ...(typeof activeTunnels === 'function' && activeTunnels(s.id) ? [h('span', { className: 'srv-tunnels', innerHTML: icon('tunnel'), title: t('tun.badge', { n: activeTunnels(s.id) }) })] : [])), h('span', { className: 'host', textContent: isShell(s) ? `${s.user}@${s.host}${s.port !== 22 ? ':' + s.port : ''}` : serverTarget(s) })),
     ...(!s.teamId&&!s.vaultId ? [starBtn(s.favorite, () => setFavorite(s, !s.favorite))] : []),
     h('button', { className: 'ib edit', innerHTML: icon('pencil'), disabled:!canManage&&!s.vaultId, title: t(s.vaultId?'vault.edit_server':canManage?'srv.edit_tip':'team.permissions'), onclick: e => { e.stopPropagation(); s.vaultId?editVaultServer(s):serverForm(s) } }))
   if(typeof connectionExtraLabel==='function'){const label=connectionExtraLabel(s);if(label)li.querySelector('.txt').append(h('small',{className:'srv-connection-label',textContent:label,title:label}))}
@@ -686,7 +687,7 @@ async function openSettingsModal(initialPage = 'general') {
 // ---------- Onglets ----------
 function renderTabs() {
   $('#tabs').replaceChildren(...tabs.map(tb => h('div', { className: 'tab' + (tb.id === activeId ? ' active' : ''), title: tb.server.name+(typeof connectionExtraLabel==='function'?' · '+connectionExtraLabel(tb.server):''), onclick: () => activate(tb.id), onauxclick: e => { if (e.button === 1) closeTab(tb.id) } },
-    h('span', { innerHTML: icon('folder'), style: 'display:inline-flex' }),
+    h('span', { innerHTML: icon(tb.kind === 'localterm' ? 'terminal' : 'folder'), style: 'display:inline-flex' }),
     h('span', { className: 't', textContent: tb.server.name }),
     h('span', { className: 'x', innerHTML: icon('x'), onclick: e => { e.stopPropagation(); closeTab(tb.id) } }))))
 }
@@ -697,7 +698,8 @@ function activate(id) {
   $('#empty').hidden = tabs.length > 0
   renderTabs()
   renderServers()
-  tabs.find(tb => tb.id === id)?.fit?.fit()
+  const shown = tabs.find(tb => tb.id === id)
+  if (shown) fitTerms(shown)
   syncPanels()
 }
 
@@ -726,10 +728,9 @@ function addTab(tb) {
 }
 
 api.on('conn:closed', id => {
-  const tb = tabs.find(x => x.connId === id || x.termId === id)
-  if (!tb) return
-  if (tb.connId === id) tb.connId = null
-  else tb.term?.write(`\r\n\x1b[31m${t('term.closed')}\x1b[0m\r\n`)
+  if (termClosed(id)) return
+  const tb = tabs.find(x => x.connId === id)
+  if (tb) tb.connId = null
 })
 // a file edited from Cyberdog was sent back: refresh the panes showing its folder so size and date are current
 api.on('sftp:changed', (id, dir, name) => tabs.forEach(tb => tb.panes.forEach(p => {
@@ -737,54 +738,211 @@ api.on('sftp:changed', (id, dir, name) => tabs.forEach(tb => tb.panes.forEach(p 
   if (p.sel.size === 1 && p.sel.has(name)) p.pendingSelect = name
   load(p, dir, false, true)
 })))
-api.on('term:data', (id, d) => tabs.find(tb => tb.termId === id)?.term?.write(d))
+api.on('term:data', (id, d) => termPanes.get(id)?.term.write(d))
 
-// ---------- Terminal (panneau du bas) ----------
-async function openTerminal(tab) {
-  if (tab.term) return
-  const { server } = tab
+// ---------- Terminals (bottom of a server tab, or the whole of a local terminal tab) ----------
+// A tab holds one or more terminal panes side by side: shells of its server (one SSH session each) and/or shells of
+// this computer. tab.term / tab.termId stay the focused pane, so the panels that type into "the" terminal keep working.
+const termPanes = new Map() // session id -> pane
+let localTermAvailable = false
+api.invoke('lterm:available').then(v => {
+  localTermAvailable = !!v
+  const b = $('#btn-localterm')
+  if (b) { b.hidden = !v; b.onclick = openLocalTerminal }
+  tabs.forEach(tb => tb.terms && paintTermHead(tb))
+}).catch(() => {})
+
+function buildTermDock(tab, resizable) {
+  tab.terms = []
+  tab.termBody = h('div', { className: 'term-body' })
+  tab.termTitle = h('span', { className: 'term-title' })
+  tab.termTools = h('span', { className: 'term-tools' })
+  const top = []
+  if (resizable) {
+    const splitter = h('div', { className: 'splitter' })
+    dragResize(splitter, { axis: 'y', dir: -1, min: 120, max: () => tab.wsMain.offsetHeight - 160, get: () => tab.termWrap.offsetHeight, set: v => (tab.termWrap.style.height = v + 'px'), done: () => fitTerms(tab) })
+    top.push(splitter)
+  }
+  tab.termWrap = h('div', { className: 'term-wrap' + (resizable ? '' : ' full'), hidden: resizable }, ...top,
+    h('div', { className: 'term-head' }, tab.termTitle, tab.termTools), tab.termBody)
+}
+const fitTerms = tab => { for (const p of tab.terms || []) if (p.screen.offsetParent) p.fit.fit() }
+const paneAlive = (tab, pane, id) => !tab.closed && tab.terms.includes(pane) && pane.id === id
+const toolButton = (name, key, fn, cls) => { const b = ib(name, key, fn, cls); b.title = t(key); return b }
+
+function focusPane(tab, pane) {
+  tab.termPane = pane || null
+  tab.term = pane?.term || null
+  tab.termId = pane?.id || null
+  for (const p of tab.terms) p.el.classList.toggle('focused', p === pane && tab.terms.length > 1)
+}
+function paneLabel(tab, p) { return p.kind === 'local' ? t('lterm.title') + (p.shell ? ' · ' + p.shell : '') : serverTarget(tab.server) }
+function paintTermHead(tab) {
+  const many = tab.terms.length > 1
+  if (!many) tab.broadcast = false
+  tab.termTitle.textContent = tab.kind === 'localterm' ? t('lterm.title') : `${t('term.title')} — ${serverTarget(tab.server)}`
+  tab.termTools.replaceChildren(
+    ...(isShell(tab.server) ? [toolButton('term-add', 'term.split_ssh', () => openTerminal(tab, { kind: 'ssh', split: true }))] : []),
+    ...(localTermAvailable ? [toolButton('split-local', 'term.split_local', () => openTerminal(tab, { kind: 'local', split: true }))] : []),
+    ...(many ? [toolButton('broadcast', tab.broadcast ? 'term.broadcast_off' : 'term.broadcast_on', () => { tab.broadcast = !tab.broadcast; paintTermHead(tab); tab.term?.focus() }, tab.broadcast ? 'on' : '')] : []),
+    toolButton('x', tab.kind === 'localterm' ? 'kb.close_tab' : 'term.close', () => (tab.kind === 'localterm' ? closeTab(tab.id) : closeTerminal(tab))))
+  tab.termWrap.classList.toggle('broadcast', !!tab.broadcast)
+  for (const p of tab.terms) { p.head.hidden = !many; p.label.textContent = paneLabel(tab, p) }
+}
+// Panes share the width; a separator moves the border between its two neighbours.
+function layoutTerms(tab) {
+  const kids = []
+  tab.terms.forEach((p, i) => {
+    if (i) {
+      const left = tab.terms[i - 1], sep = h('div', { className: 'term-sep' })
+      dragResize(sep, {
+        axis: 'x', min: 140,
+        max: () => left.el.offsetWidth + p.el.offsetWidth - 140,
+        get: () => { for (const x of tab.terms) x.el.style.flexGrow = x.el.offsetWidth; sep.total = left.el.offsetWidth + p.el.offsetWidth; return left.el.offsetWidth },
+        set: v => { left.el.style.flexGrow = v; p.el.style.flexGrow = sep.total - v },
+        done: () => fitTerms(tab),
+      })
+      kids.push(sep)
+    }
+    kids.push(p.el)
+  })
+  tab.termBody.replaceChildren(...kids)
+}
+
+// kind: 'ssh' (a shell of the tab's server) or 'local' (a shell of this computer); split: add a pane beside the others
+async function openTerminal(tab, { kind, split = false } = {}) {
+  if (tab.term && !split) return tab.term.focus()
+  kind ||= tab.kind !== 'localterm' && isShell(tab.server) ? 'ssh' : 'local'
+  if (kind === 'local' && !localTermAvailable) return toast(t('lterm.unavailable'), true)
   const term = new Terminal({ fontFamily: 'Menlo, Consolas, "Cascadia Mono", monospace', fontSize: 13, cursorBlink: true, theme: termTheme() })
   const fit = new FitAddon.FitAddon()
   term.loadAddon(fit)
-  Object.assign(tab, { term, fit, termId: uid() })
-  rememberConnections()
-  const id = tab.termId
+  const pane = { id: uid(), kind, term, fit, closed: false }
+  pane.label = h('span', { className: 'term-pane-label' })
+  pane.head = h('div', { className: 'term-pane-head', hidden: true }, pane.label, toolButton('x', 'term.close_pane', () => closeTermPane(tab, pane)))
+  pane.screen = h('div', { className: 'term-screen' })
+  pane.el = h('div', { className: 'term-pane' }, pane.head, pane.screen)
+  pane.el.addEventListener('mousedown', () => focusPane(tab, pane))
+  tab.terms.push(pane)
+  termPanes.set(pane.id, pane)
+  for (const p of tab.terms) p.el.style.flexGrow = ''
+  layoutTerms(tab)
   tab.termWrap.hidden = false
+  focusPane(tab, pane)
+  paintTermHead(tab)
+  rememberConnections()
   updateBar(tab)
-  term.open(tab.termBody)
+  term.open(pane.screen)
   fit.fit()
-  tab.termRO = new ResizeObserver(() => tab.termBody.offsetParent && fit.fit())
-  tab.termRO.observe(tab.termBody)
-  term.onData(d => api.send('term:write', id, d))
-  term.onResize(({ cols, rows }) => api.send('term:resize', id, cols, rows))
+  pane.ro = new ResizeObserver(() => pane.screen.offsetParent && fit.fit())
+  pane.ro.observe(pane.screen)
+  term.onData(d => typeIn(tab, pane, d))
+  term.onResize(({ cols, rows }) => api.send('term:resize', pane.id, cols, rows))
+  term.textarea?.addEventListener('focus', () => focusPane(tab, pane))
   term.focus()
+  await startPane(tab, pane)
+}
+
+async function startPane(tab, pane) {
+  const { term } = pane, id = pane.id
+  pane.closed = false
+  if (pane.kind === 'local') {
+    try {
+      const r = await api.invoke('lterm:open', id, term.cols, term.rows)
+      if (!paneAlive(tab, pane, id)) { api.invoke('conn:close', id); return }
+      pane.shell = r?.shell
+      paintTermHead(tab)
+      pane.fit.fit()
+      api.send('term:resize', id, term.cols, term.rows)
+    } catch (e) {
+      if (!paneAlive(tab, pane, id)) return
+      pane.closed = true
+      term.write(`\x1b[31m${errText(e)}\x1b[0m\r\n`)
+    }
+    return
+  }
+  const { server } = tab
   term.write(t('term.connecting', { target: `${server.user}@${server.host}` }) + '\r\n')
   for (;;) {
-    try { await api.invoke('term:open', id, server.id, term.cols, term.rows, tab.active?.path || undefined);
-      if (tab.termId !== id) { api.invoke('conn:close', id); return }
-      fit.fit()
+    try {
+      await api.invoke('term:open', id, server.id, term.cols, term.rows, tab.active?.path || undefined)
+      if (!paneAlive(tab, pane, id)) { api.invoke('conn:close', id); return }
+      pane.fit.fit()
       api.send('term:resize', id, term.cols, term.rows)
-      break } catch (e) {
-      if (tab.termId !== id) return
+      break
+    } catch (e) {
+      if (!paneAlive(tab, pane, id)) return
       if (await unlockServerKey(server, e)) continue
       if (AUTH_FAIL.test(e.message) && (await askPassword(server))) continue
-      term.write(`\x1b[31m${errText(e)}\x1b[0m\r\n`)
+      pane.closed = true
+      term.write(`\x1b[31m${errText(e)}\x1b[0m\r\n\x1b[2m${t('term.reconnect_hint')}\x1b[0m\r\n`)
       break
     }
   }
 }
 
-function closeTerminal(tab) {
-  if (!tab.term) return
-  api.invoke('conn:close', tab.termId)
-  tab.termRO.disconnect()
-  tab.term.dispose()
-  Object.assign(tab, { term: null, fit: null, termId: null })
+// What is typed goes to the pane, or to every open pane of the tab while broadcasting.
+// In a pane whose session ended, Enter starts a new one.
+function typeIn(tab, pane, d) {
+  if (pane.closed) { if (d === '\r') reconnectPane(tab, pane); return }
+  for (const p of tab.broadcast ? tab.terms.filter(x => !x.closed) : [pane]) api.send('term:write', p.id, d)
+}
+function reconnectPane(tab, pane) {
+  termPanes.delete(pane.id)
+  pane.id = uid()
+  termPanes.set(pane.id, pane)
+  if (tab.termPane === pane) focusPane(tab, pane)
+  pane.term.write('\r\n')
+  startPane(tab, pane)
+}
+// conn:closed of a terminal session -> true
+function termClosed(id) {
+  const pane = termPanes.get(id)
+  if (!pane) return false
+  if (!pane.closed) {
+    pane.closed = true
+    pane.term.write(`\r\n\x1b[31m${t('term.closed')}\x1b[0m\r\n\x1b[2m${t('term.reconnect_hint')}\x1b[0m\r\n`)
+  }
+  return true
+}
+
+function closeTermPane(tab, pane) {
+  if (!tab.terms.includes(pane)) return
+  termPanes.delete(pane.id)
+  api.invoke('conn:close', pane.id)
+  pane.ro?.disconnect()
+  pane.term.dispose()
+  pane.el.remove()
+  tab.terms = tab.terms.filter(p => p !== pane)
+  if (!tab.terms.length) {
+    focusPane(tab, null)
+    if (tab.kind === 'localterm' && !tab.closed) return closeTab(tab.id)
+    tab.termWrap.hidden = true
+  } else {
+    for (const p of tab.terms) p.el.style.flexGrow = ''
+    layoutTerms(tab)
+    focusPane(tab, tab.terms.includes(tab.termPane) ? tab.termPane : tab.terms[tab.terms.length - 1])
+    tab.term.focus()
+  }
+  paintTermHead(tab)
   rememberConnections()
-  tab.termWrap.hidden = true
   updateBar(tab)
 }
+function closeTerminal(tab) { for (const p of [...(tab.terms || [])]) closeTermPane(tab, p) }
 const toggleTerminal = tab => (tab.term ? closeTerminal(tab) : openTerminal(tab))
+
+// A tab with only terminals of this computer, without any server.
+function openLocalTerminal() {
+  if (!localTermAvailable) return toast(t('lterm.unavailable'), true)
+  const tab = { id: uid(), kind: 'localterm', server: { id: 'local-terminal', type: 'local', name: t('lterm.title') }, panes: [], panel: null, term: null, termId: null }
+  buildTermDock(tab, false)
+  tab.el = h('div', { className: 'pane ws localterm' }, tab.termWrap)
+  addTab(tab)
+  tab.termWrap.hidden = false
+  paintTermHead(tab)
+  openTerminal(tab, { kind: 'local' })
+  return tab
+}
 
 // ---------- Panneau de droite (un seul à la fois) ----------
 // Les fonctions render*/leave* vivent dans panels.js et ops.js (chargés après ce fichier).
@@ -802,8 +960,9 @@ const PANELS = {
   paths: { title: 'paths.title', render: t => renderPaths(t) },
   sync: { title: 'sync.title', render: t => renderSync(t) },
   actions: { title: 'qa.title', render: t => renderActions(t) },
+  tunnels: { title: 'tun.title', render: t => renderTunnels(t) },
 }
-const BAR = [['term', 'terminal', 'bar.terminal'], ['dashboard', 'activity', 'bar.dashboard'], ['processes', 'processes', 'proc.title'], ['services', 'cog', 'bar.services'], ['schedules', 'clock', 'cron.title'], ['logs', 'scroll', 'bar.logs'], ['docker', 'box', 'docker.title'], ['kube', 'kube', 'kube.title'], ['databases', 'database', 'db.title'], ['certificates', 'shield', 'cert.title'], ['keys', 'key', 'keys.title'], ['paths', 'bookmark', 'bar.paths'], ['sync', 'sync', 'bar.sync'], ['actions', 'zap', 'bar.actions']]
+const BAR = [['term', 'terminal', 'bar.terminal'], ['dashboard', 'activity', 'bar.dashboard'], ['processes', 'processes', 'proc.title'], ['services', 'cog', 'bar.services'], ['schedules', 'clock', 'cron.title'], ['logs', 'scroll', 'bar.logs'], ['docker', 'box', 'docker.title'], ['kube', 'kube', 'kube.title'], ['databases', 'database', 'db.title'], ['certificates', 'shield', 'cert.title'], ['keys', 'key', 'keys.title'], ['tunnels', 'tunnel', 'tun.title'], ['paths', 'bookmark', 'bar.paths'], ['sync', 'sync', 'bar.sync'], ['actions', 'zap', 'bar.actions']]
 
 // The bar can be customized (order, hidden views): one layout for every server, kept in localStorage.
 // A view missing from the saved order (added by an update) keeps its default place.
@@ -920,6 +1079,7 @@ function setPanel(tab, name) {
   syncPanels()
 }
 function renderPanel(tab) {
+  if (!tab.rpanel) return
   tab.rpanel.hidden = !tab.panel
   tab.rpanel.classList.toggle('wide', tab.panel === 'editor' || tab.panel === 'databases') // the editor has a width of its own, wider
   tab.rpanelActions.replaceChildren()
@@ -936,6 +1096,7 @@ function toggleRightBar() {
   tabs.forEach(updateBar)
 }
 function updateBar(tab) {
+  if (!tab.rightBar) return tab.terms && paintTermHead(tab)
   tab.rightBar.ariaLabel = t('bar.views')
   tab.rightBar.classList.toggle('expanded', rightBarExpanded || barConfig)
   tab.rightBar.classList.toggle('config', barConfig)
@@ -962,7 +1123,7 @@ function updateBar(tab) {
   }
   tab.bar.term?.classList.toggle('on', !barConfig && !!tab.term)
   for (const [key] of tab.barItems) if (key !== 'term') tab.bar[key].classList.toggle('on', !barConfig && tab.panel === key)
-  tab.termTitle.textContent = `${t('term.title')} — ${serverTarget(tab.server)}`
+  paintTermHead(tab)
 }
 
 // ---------- Explorateur ----------
@@ -1760,19 +1921,13 @@ function rememberFolder(server, path) {
 function openFiles(server, { terminal = false, path = null, split = null } = {}) {
   path ||= lastFolder(server)
   if(server.loading)return
-  const tab = { id: uid(), kind: 'files', opening: true, server, connId: null, panes: [], panel: null, term: null, termId: null, results: [], certificates: newCertificates(), keys: newKeys(), dash: newDash(), processes: newProcesses(), schedules: newSchedules(), svc: newSvc(), docker: newDocker(), kube: newKube(), dbs: newDbs(), logs: newLogs() }
+  const tab = { id: uid(), kind: 'files', opening: true, server, connId: null, panes: [], terms: [], panel: null, term: null, termId: null, results: [], certificates: newCertificates(), keys: newKeys(), dash: newDash(), processes: newProcesses(), schedules: newSchedules(), svc: newSvc(), docker: newDocker(), kube: newKube(), dbs: newDbs(), logs: newLogs() }
   tab.panes.push((tab.active = makeExplorer(tab)))
   tab.explorers = h('div', { className: 'explorers' })
   layoutExplorers(tab)
 
   // terminal (bas)
-  tab.termBody = h('div', { className: 'term-body' })
-  tab.termTitle = h('span', { className: 'term-title' })
-  const splitter = h('div', { className: 'splitter' })
-  dragResize(splitter, { axis: 'y', dir: -1, min: 120, max: () => tab.wsMain.offsetHeight - 160, get: () => tab.termWrap.offsetHeight, set: v => (tab.termWrap.style.height = v + 'px'), done: () => tab.fit?.fit() })
-  tab.termWrap = h('div', { className: 'term-wrap', hidden: true }, splitter,
-    h('div', { className: 'term-head' }, tab.termTitle, ib('x', 'term.close', () => closeTerminal(tab))),
-    tab.termBody)
+  buildTermDock(tab, true)
   const openingTitle = h('b', { textContent: t('srv.opening') })
   openingTitle.dataset.i18n = 'srv.opening'
   tab.openLoader = h('div', { className: 'connection-loader', role: 'status', ariaLive: 'polite' },
@@ -1813,6 +1968,7 @@ function openFiles(server, { terminal = false, path = null, split = null } = {})
     layoutExplorers(tab)
     open(second, split)
   }
+  if (isShell(server) && typeof autoStartTunnels === 'function') autoStartTunnels(server)
   open(tab.active, path).finally(() => {
     tab.opening = false
     tab.wsMain.classList.remove('opening')

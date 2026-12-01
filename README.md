@@ -184,7 +184,22 @@ Cyberdog looks for the clients installed on this computer: **Cyberduck**, **File
 
 Before anything is written, a **summary** lists the new servers (ticked) and the ones already imported (unticked: tick them to update them instead of creating a copy). Groups and folders follow, and SFTP, FTP/FTPS, S3, WebDAV, Azure and cloud drives are recognized.
 
-**Passwords** come along when the client keeps them readable: FileZilla, WinSCP, WebSSH and rclone (even an encrypted `rclone.conf`, with its password), SecureCRT and MobaXterm (with their master password / passphrase). They are encrypted with the system keychain, like the ones you type. The summary says why the others stay behind: Cyberduck and Transmit keep them in the system keychain, Tabby in its own vault, and FileZilla / WinSCP master passwords use a format Cyberdog does not read yet. Termius (encrypted database, no export) and Commander One cannot be imported.
+| Client | Auto import | Passwords |
+|---|---|---|
+| Cyberduck | Yes | No: they are in the macOS keychain |
+| FileZilla | Yes | Yes, except with a master password |
+| WebSSH | Yes | Yes |
+| VS Code / `~/.ssh/config` | Yes | This file has none |
+| Transmit | Yes | No: they are in the keychain |
+| WinSCP | Yes (Windows) | Yes, except with a master password |
+| rclone | Yes | Yes, even from an encrypted config (its password is asked) |
+| SecureCRT | Yes | Yes (passphrase asked if needed) |
+| MobaXterm | Yes (Windows) | Yes, with its master password |
+| PuTTY | Yes, and `.reg` files | PuTTY does not save any |
+| Tabby | Yes | No: they are in its own vault |
+| Termius, Commander One | No | Termius encrypts its hosts with no export; Commander One's storage is unknown |
+
+Imported passwords are encrypted with the system keychain, like the ones you type. The summary says why a server comes without its password.
 
 Saved paths live in the version-independent user data directory. Writes are atomic, with a `paths.json.bak` copy for recovery if the primary file becomes unreadable. An unavailable external configuration directory retains its saved location and shows a message instead of silently switching directories.
 
@@ -407,10 +422,39 @@ System, Light, Dark, Midnight, Dracula, Forest and Sunset — the terminal follo
 
 ## 🔒 Security & privacy
 
-- Passwords are **encrypted with your OS keychain** (macOS Keychain, Windows DPAPI, Linux secret service) and never leave your machine. Exports never contain passwords or host fingerprints.
-- **Host keys** are pinned on first connection (trust on first use); a changed key blocks the connection until you accept it.
+Cyberdog is open source (MIT): every line that touches your servers and passwords is in this repository.
+
+**Passwords and keys**
+- Saved passwords are **encrypted with your OS keychain** (macOS Keychain, Windows DPAPI, Linux secret service). If the keychain is unavailable, Cyberdog refuses to save the password rather than storing it in clear.
+- A password is decrypted in memory only when you connect, handed to the SSH library ([ssh2](https://github.com/mscdex/ssh2)), and the authentication fields are cleared once the connection is set up.
+- Exports never contain passwords or host fingerprints.
 - `sudo` passwords are sent over the encrypted SSH channel on stdin, never on a command line.
-- No telemetry. Configuration stays local; the optional account stores only the metadata you explicitly share with a team on Supabase.
+
+**Connections**
+- The app connects **directly** from your computer to your servers. Nothing goes through a Cyberdog relay.
+- **Host keys** are pinned on first connection (trust on first use, like OpenSSH's `known_hosts`); a changed key blocks the connection until you accept it.
+
+**No telemetry.** No analytics, no crash reporting, no tracking. The app only contacts:
+
+| Destination | When |
+|---|---|
+| GitHub (`api.github.com`) | Update checks and downloads |
+| Your servers | When you connect |
+| The services you add (S3, Azure, Google Drive, Dropbox, OneDrive, secret vaults…) | When you use them |
+| Supabase (Cyberdog account) | Only if you sign in |
+
+**Optional account and team sharing.** With a free account you can share servers, groups, actions and paths with a team. Shared servers carry name, host, port, user and group. The password or key is shared only if *Keep the credential synchronized* stays ticked (it is by default, untick it to keep it on your computer); it is then encrypted with AES-GCM server-side and available to authorized team members. Local servers and secrets read from vaults are never sent.
+
+**Compared with other clients (default settings)**
+
+| | Saved passwords |
+|---|---|
+| **Cyberdog** | Encrypted with the OS keychain, always |
+| FileZilla | Plain text (base64) in `sitemanager.xml` unless you set a master password |
+| WinSCP | Obfuscated unless you set a master password |
+| MobaXterm | Obfuscated unless you set a master password |
+
+**Check it yourself.** Don't take our word for it: read the code, or watch the app's traffic with [Little Snitch](https://www.obdev.at/products/littlesnitch/) (macOS) or Wireshark.
 
 Configuration lives in:
 

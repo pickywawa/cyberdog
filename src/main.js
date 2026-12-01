@@ -312,7 +312,7 @@ async function saveServer(d) {
 }
 ipcMain.handle('servers:save', (_, d) => saveServer(d))
 
-ipcMain.handle('servers:delete', async (_,id)=>{await extension.beforeDeleteServer?.(id);if(extension.owns(id))return extension.removeServer(id);servers=servers.filter(s=>s.id!==id);persist();return list()})
+ipcMain.handle('servers:delete', async (_,id)=>{await extension.beforeDeleteServer?.(id);tunnels.stopServer(id);if(tunnelDefs.some(d=>d.serverId===id)){tunnelDefs=tunnelDefs.filter(d=>d.serverId!==id);saveTunnels()}if(extension.owns(id))return extension.removeServer(id);servers=servers.filter(s=>s.id!==id);persist();return list()})
 
 ipcMain.handle('servers:reorder', (_, ids) => {
   servers.sort((a, b) => ids.indexOf(a.id) - ids.indexOf(b.id))
@@ -491,7 +491,7 @@ async function openLocal() {
 }
 ipcMain.handle('files:openLocal', () => openLocal())
 
-ipcMain.handle('conn:close', (_, id) => { const c = conns.get(id); if (c?.client) c.client.end(); else if (c) { c.sftp?.end?.(); drop(id) } })
+ipcMain.handle('conn:close', (_, id) => { const c = conns.get(id); if (c?.client) c.client.end(); else if (c) { if (c.pty) try { c.pty.kill() } catch {} c.sftp?.end?.(); drop(id) } })
 
 ipcMain.handle('sftp:list', async (_, id, dir, known) => {
   const s = S(id)
@@ -1184,7 +1184,7 @@ ipcMain.on('drag:start', (e, files) => {
   const icon = nativeImage.createFromPath(path.join(__dirname, 'assets/drag.png'))
   e.sender.startDrag({ file: files[0], files, icon })
 })
-app.on('will-quit', () => { syncManager.close(); for (const c of conns.values()) try { c.sftp?.end?.() } catch {} // unmounts SMB shares
+app.on('will-quit', () => { syncManager.close(); for (const c of conns.values()) try { c.pty?.kill(); c.sftp?.end?.() } catch {} // unmounts SMB shares
   if (dragRoot) fs.rmSync(dragRoot, { recursive: true, force: true }) })
 
 // sudo : mot de passe enregistré sur stdin (jamais en argument), sinon `sudo -n`
@@ -1628,8 +1628,79 @@ ipcMain.handle('term:open', async (_, id, sid, cols, rows, cwd) => {
     if(cwd)stream.write(`${cdCommand(cwd)}\n`)
   }catch(e){client?.end();throw e}finally{extension.endConnection?.(ticket)}
 })
-ipcMain.on('term:write', (_, id, d) => conns.get(id)?.stream?.write(d))
-ipcMain.on('term:resize', (_, id, cols, rows) => conns.get(id)?.stream?.setWindow(rows, cols, 0, 0))
+ipcMain.on('term:write', (_, id, d) => { const c = conns.get(id); if (c?.pty) c.pty.write(d); else c?.stream?.write(d) })
+ipcMain.on('term:resize', (_, id, cols, rows) => {
+  const c = conns.get(id)
+  if (!c || !(cols > 0 && rows > 0)) return
+  if (c.pty) { try { c.pty.resize(cols, rows) } catch {} } else c.stream?.setWindow(rows, cols, 0, 0)
+})
+
+// ---------- Local terminal (a shell of this computer) ----------
+// Not in the Mac App Store edition: a sandboxed shell would only see the app container.
+let pty = null
+if (!isMas) { try { pty = require('node-pty'); require('./pty-helper').fix() } catch (e) { console.warn('Local terminal unavailable:', e.message) } }
+const LOCAL_TERMINAL = { id: 'local-terminal', type: 'local', name: 'Local' }
+function localShell() {
+  if (isWin) return { file: process.env.COMSPEC && /powershell|pwsh/i.test(process.env.COMSPEC) ? process.env.COMSPEC : 'powershell.exe', args: ['-NoLogo'] }
+  let file = process.env.SHELL
+  try { file ||= os.userInfo().shell } catch {}
+  if (!file || !fs.existsSync(file)) file = fs.existsSync('/bin/zsh') ? '/bin/zsh' : '/bin/bash'
+  return { file, args: ['-l'] }
+}
+ipcMain.handle('lterm:available', () => !!pty)
+ipcMain.handle('lterm:open', (_, id, cols, rows, cwd) => {
+  if (!pty) throw new Error('lterm.unavailable')
+  if (typeof id !== 'string' || conns.has(id)) throw new Error('invalid')
+  const { file, args } = localShell()
+  const dir = typeof cwd === 'string' && cwd && fs.existsSync(cwd) && fs.statSync(cwd).isDirectory() ? cwd : os.homedir()
+  const env = { ...process.env, TERM: 'xterm-256color', COLORTERM: 'truecolor', TERM_PROGRAM: 'Cyberdog' }
+  delete env.ELECTRON_RUN_AS_NODE
+  const p = pty.spawn(file, args, { name: 'xterm-256color', cols: cols > 0 ? cols : 80, rows: rows > 0 ? rows : 24, cwd: dir, env })
+  conns.set(id, { pty: p, server: LOCAL_TERMINAL, tmp: [] })
+  p.onData(d => send('term:data', id, d))
+  p.onExit(() => drop(id))
+  return { shell: path.basename(file) }
+})
+
+// ---------- SSH tunnels (port forwarding) ----------
+const tunnelTools = require('./tunnels')
+const tunnelsFile = () => path.join(app.getPath('userData'), 'tunnels.json')
+let tunnelDefs = []
+try { tunnelDefs = readList(tunnelsFile()) } catch (e) { console.error('Cannot read tunnels:', e) }
+const saveTunnels = () => writeList(tunnelsFile(), tunnelDefs)
+const tunnels = tunnelTools.createTunnels({
+  send,
+  connect: async sid => {
+    const ticket = extension.beginConnection?.(sid)
+    let client
+    try {
+      const server = extension.owns(sid) ? await extension.resolveServer(sid) : find(sid)
+      if (!serverType.isShell(server)) throw new Error('tunnel.ssh_only')
+      client = await connect(server, { ticket })
+      return client
+    } catch (e) { client?.end(); throw e } finally { extension.endConnection?.(ticket) }
+  },
+})
+const tunnelDef = id => tunnelDefs.find(d => d.id === id) ?? (() => { throw new Error('tunnel.not_found') })()
+ipcMain.handle('tunnels:list', () => ({ defs: tunnelDefs, states: tunnels.states() }))
+ipcMain.handle('tunnels:save', (_, d) => {
+  const def = tunnelTools.normalize(d)
+  find(def.serverId)
+  const i = tunnelDefs.findIndex(x => x.id === def.id)
+  if (i >= 0 && tunnels.isRunning(def.id)) tunnels.stop(def.id)
+  tunnelDefs = i >= 0 ? tunnelDefs.map(x => x.id === def.id ? def : x) : [...tunnelDefs, def]
+  saveTunnels()
+  return { defs: tunnelDefs, states: tunnels.states(), id: def.id }
+})
+ipcMain.handle('tunnels:delete', (_, id) => {
+  tunnels.stop(id)
+  tunnelDefs = tunnelDefs.filter(d => d.id !== id)
+  saveTunnels()
+  return { defs: tunnelDefs, states: tunnels.states() }
+})
+ipcMain.handle('tunnels:start', (_, id) => tunnels.start(tunnelDef(id)))
+ipcMain.handle('tunnels:stop', (_, id) => { tunnels.stop(id); return tunnels.states() })
+app.on('before-quit', () => tunnels.stopAll())
 
 // ---------- Liens d'invitation (cyberdog://invite/<jeton>) ----------
 const INVITE_PREFIX = 'cyberdog://invite/'

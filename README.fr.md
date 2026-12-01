@@ -184,7 +184,22 @@ Cyberdog cherche les logiciels installés sur cet ordinateur : **Cyberduck**, **
 
 Avant toute écriture, un **résumé** liste les nouveaux serveurs (cochés) et ceux déjà importés (décochés : cochez-les pour les mettre à jour au lieu d'en créer une copie). Les groupes et dossiers suivent, et SFTP, FTP/FTPS, S3, WebDAV, Azure et les stockages cloud sont reconnus.
 
-Les **mots de passe** suivent quand le logiciel les garde lisibles : FileZilla, WinSCP, WebSSH et rclone (même un `rclone.conf` chiffré, avec son mot de passe), SecureCRT et MobaXterm (avec leur mot de passe principal / phrase secrète). Ils sont chiffrés avec le trousseau du système, comme ceux que vous saisissez. Le résumé explique pourquoi les autres restent de côté : Cyberduck et Transmit les gardent dans le trousseau du système, Tabby dans son propre coffre, et les mots de passe principaux de FileZilla / WinSCP utilisent un format que Cyberdog ne lit pas encore. Termius (base chiffrée, sans export) et Commander One ne peuvent pas être importés.
+| Logiciel | Import auto | Mots de passe |
+|---|---|---|
+| Cyberduck | Oui | Non : ils sont dans le trousseau macOS |
+| FileZilla | Oui | Oui, sauf avec mot de passe principal |
+| WebSSH | Oui | Oui |
+| VS Code / `~/.ssh/config` | Oui | Ce fichier n'en contient pas |
+| Transmit | Oui | Non : ils sont dans le trousseau |
+| WinSCP | Oui (Windows) | Oui, sauf avec mot de passe principal |
+| rclone | Oui | Oui, y compris si la config est chiffrée (mot de passe demandé) |
+| SecureCRT | Oui | Oui (phrase de passe demandée si besoin) |
+| MobaXterm | Oui (Windows) | Oui, avec le mot de passe principal |
+| PuTTY | Oui, et fichiers `.reg` | PuTTY n'en enregistre pas |
+| Tabby | Oui | Non : ils sont dans son propre coffre |
+| Termius, Commander One | Non | Termius chiffre ses hôtes sans proposer d'export ; l'emplacement des connexions de Commander One est inconnu |
+
+Les mots de passe importés sont chiffrés avec le trousseau du système, comme ceux que vous saisissez. Le résumé explique pourquoi un serveur arrive sans son mot de passe.
 
 Les chemins enregistrés sont conservés dans le dossier de données utilisateur, indépendant de la version de l’app. Les écritures sont atomiques et une copie `paths.json.bak` permet de récupérer le dernier état valide si le fichier principal devient illisible. Un dossier externe indisponible reste configuré et déclenche un message, sans basculer silencieusement vers un autre dossier.
 
@@ -408,10 +423,39 @@ Système, Clair, Sombre, Minuit, Dracula, Forêt et Coucher de soleil — le ter
 
 ## 🔒 Sécurité et vie privée
 
-- Les mots de passe sont **chiffrés par le trousseau de votre système** (Trousseau macOS, DPAPI Windows, service de secrets Linux) et ne quittent jamais votre machine. Les exports ne contiennent ni mots de passe ni empreintes d'hôte.
-- Les **clés d'hôte** sont mémorisées à la première connexion (trust on first use) ; une clé modifiée bloque la connexion tant que vous ne l'acceptez pas.
+Cyberdog est open source (MIT) : tout le code qui touche à vos serveurs et à vos mots de passe est dans ce dépôt.
+
+**Mots de passe et clés**
+- Les mots de passe enregistrés sont **chiffrés par le trousseau de votre système** (Trousseau macOS, DPAPI Windows, service de secrets Linux). Si le trousseau n'est pas disponible, Cyberdog refuse d'enregistrer le mot de passe plutôt que de le stocker en clair.
+- Un mot de passe n'est déchiffré en mémoire qu'au moment de la connexion, transmis à la bibliothèque SSH ([ssh2](https://github.com/mscdex/ssh2)), et les champs d'authentification sont vidés une fois la connexion établie.
+- Les exports ne contiennent ni mots de passe ni empreintes d'hôte.
 - Les mots de passe `sudo` transitent par le canal SSH chiffré, sur stdin, jamais en ligne de commande.
-- Aucune télémétrie, aucun compte obligatoire : votre configuration, ce sont des fichiers JSON sur votre disque. Le compte facultatif ne stocke que les métadonnées que vous partagez avec une équipe.
+
+**Connexions**
+- L'application se connecte **directement** de votre ordinateur à vos serveurs. Rien ne passe par un relais Cyberdog.
+- Les **clés d'hôte** sont mémorisées à la première connexion (trust on first use, comme le `known_hosts` d'OpenSSH) ; une clé modifiée bloque la connexion tant que vous ne l'acceptez pas.
+
+**Aucune télémétrie.** Pas d'analytics, pas de rapport de plantage, pas de suivi. L'application contacte uniquement :
+
+| Destination | Quand |
+|---|---|
+| GitHub (`api.github.com`) | Recherche et téléchargement des mises à jour |
+| Vos serveurs | Quand vous vous connectez |
+| Les services que vous ajoutez (S3, Azure, Google Drive, Dropbox, OneDrive, coffres de secrets…) | Quand vous les utilisez |
+| Supabase (compte Cyberdog) | Seulement si vous vous connectez à un compte |
+
+**Compte facultatif et partage en équipe.** Un compte gratuit permet de partager serveurs, groupes, actions et chemins avec une équipe. Les serveurs partagés contiennent le nom, l'hôte, le port, l'utilisateur et le groupe. Le mot de passe ou la clé n'est partagé que si *Conserver le secret synchronisé* reste cochée (c'est le cas par défaut, décochez-la pour le garder sur votre ordinateur) ; il est alors chiffré en AES-GCM côté serveur et accessible aux membres autorisés de l'équipe. Les serveurs locaux et les secrets lus dans les coffres ne sont jamais envoyés.
+
+**Comparé aux autres clients (réglages par défaut)**
+
+| | Mots de passe enregistrés |
+|---|---|
+| **Cyberdog** | Chiffrés par le trousseau du système, toujours |
+| FileZilla | En clair (base64) dans `sitemanager.xml`, sauf mot de passe principal |
+| WinSCP | Masqués (obfusqués), sauf mot de passe principal |
+| MobaXterm | Masqués (obfusqués), sauf mot de passe principal |
+
+**Vérifiez par vous-même.** Ne nous croyez pas sur parole : lisez le code, ou observez le trafic de l'application avec [Little Snitch](https://www.obdev.at/products/littlesnitch/) (macOS) ou Wireshark.
 
 La configuration se trouve dans :
 

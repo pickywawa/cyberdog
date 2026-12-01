@@ -83,7 +83,7 @@ async function importPreview(id, opts = {}) {
 
   const row = x => {
     const box = h('input', { type: 'checkbox', checked: selected.has(x.i), onchange: () => { box.checked ? selected.add(x.i) : selected.delete(x.i); sync() } })
-    const sub = [`${x.user ? x.user + '@' : ''}${x.host}${x.port && x.type !== 'ssh' && !String(x.host).includes('://') ? ':' + x.port : x.type === 'ssh' && x.port !== 22 ? ':' + x.port : ''}`, t('type.' + x.type), x.group, x.status === 'existing' && x.existingName !== x.name ? '↺ ' + x.existingName : '', x.keyDropped ? t('imp.key_dropped') : ''].filter(Boolean).join(' · ')
+    const sub = [`${x.user ? x.user + '@' : ''}${x.host}${x.port && x.type !== 'ssh' && !String(x.host).includes('://') ? ':' + x.port : x.type === 'ssh' && x.port !== 22 ? ':' + x.port : ''}`, t('type.' + x.type), x.group, x.status === 'existing' && x.existingName !== x.name ? '↺ ' + x.existingName : '', x.via?.length ? '↪ ' + t('imp.via', { route: x.via.join(' → ') }) : '', x.keyDropped ? t('imp.key_dropped') : ''].filter(Boolean).join(' · ')
     const badge = x.pw === 'ok' ? h('span', { className: 'imp-pw', title: t('imp.pw_badge'), innerHTML: icon('key') }) : ''
     return { box, el: h('label', { className: 'check config-item' }, box, h('span', { className: 'imp-item' }, h('span', { textContent: x.name }), h('small', { className: 'dim', textContent: sub })), badge) }
   }
@@ -110,7 +110,7 @@ async function importPreview(id, opts = {}) {
         const res = await api.invoke('import:apply', r.token, [...selected])
         servers = res.servers; groups = res.groups
         renderServers(); close()
-        const msg = t('imp.done', { added: res.added, updated: res.updated, passwords: res.passwords })
+        const msg = t('imp.done', { added: res.added, updated: res.updated, passwords: res.passwords }) + (res.bastions ? ' ' + t('imp.bastions_added', { n: res.bastions }) : '')
         if (res.failed.length) toast(`${msg} ${t('imp.failed', { n: res.failed.length, names: res.failed.map(f => `${f.name} (${errText(new Error(f.error))})`).join(', ') })}`, true, 10000)
         else toast(msg, false, 6000)
         scanImportSources()

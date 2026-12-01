@@ -36,7 +36,9 @@ function normalize(e, ev) {
   const host = storage ? storage.host : d.host, port = storage ? storage.port : d.port
   if (!host || /[\s/@]/.test(host) || !Number.isInteger(port) || port < 1 || port > 65535) return null
   if (!d.name) d.name = host
-  return { data: d, group: e.group ? String(e.group).trim().slice(0, 100) : '', pass: typeof e.pass === 'string' && e.pass ? e.pass : '', pw: e.pw || 'none', match: serverKey({ type, host, port, user: d.user }), keyDropped: !!e.key && !d.key && type === 'ssh' }
+  // jump hosts (OpenSSH ProxyJump), in dialing order: each one becomes a bastion server
+  const jumps = type === 'ssh' && Array.isArray(e.jumps) && e.jumps.length ? e.jumps.map(j => normalize({ ...j, type: 'ssh', group: '', pass: '', jumps: undefined }, ev)) : []
+  return { data: d, group: e.group ? String(e.group).trim().slice(0, 100) : '', pass: typeof e.pass === 'string' && e.pass ? e.pass : '', pw: e.pw || 'none', match: serverKey({ type, host, port, user: d.user }), keyDropped: !!e.key && !d.key && type === 'ssh', ...(jumps.length && jumps.every(Boolean) ? { jumps } : {}) }
 }
 
 function register({ ipcMain, dialog, getWin, servers, groups, groupByName, addGroup, saveServer, list }) {
@@ -102,7 +104,7 @@ function register({ ipcMain, dialog, getWin, servers, groups, groupByName, addGr
     sess.entries = r.entries
     const items = r.entries.map((n, i) => {
       const ex = existingOf(n)
-      return { i, name: n.data.name, group: n.group, type: n.data.type || 'ssh', host: n.data.url || n.data.host, port: n.data.port, user: n.data.user, pw: n.pw, keyDropped: n.keyDropped, status: ex ? 'existing' : 'new', existingName: ex?.name }
+      return { i, name: n.data.name, group: n.group, type: n.data.type || 'ssh', host: n.data.url || n.data.host, port: n.data.port, user: n.data.user, pw: n.pw, keyDropped: n.keyDropped, status: ex ? 'existing' : 'new', existingName: ex?.name, via: n.jumps?.map(j => existingOf(j)?.name || j.data.name) }
     })
     return { token: sess.token, id, label: s.label, file: sess.file, items, locked: r.locked, master: !!s.master }
   })
@@ -110,8 +112,29 @@ function register({ ipcMain, dialog, getWin, servers, groups, groupByName, addGr
   ipcMain.handle('import:apply', async (_, token, indices) => {
     const sess = sessions.get(token)
     if (!sess?.entries) throw new Error('Import expired')
-    let added = 0, updated = 0, passwords = 0
+    let added = 0, updated = 0, passwords = 0, bastions = 0
     const failed = []
+    // A jump host already saved is reused when it already goes through the jump before it (or directly, for the
+    // first one); a missing one is created with that route. A saved one with another route is never changed.
+    const routeOf = s => s?.networkAccess?.mode === 'bastion' ? s.networkAccess.bastionId : null
+    function checkHops(jumps) {
+      let previous = null, creating = false
+      for (const hop of jumps) {
+        const ex = existingOf(hop)
+        if (ex && (creating || routeOf(ex) !== previous)) throw new Error('imp.route_conflict')
+        if (!ex) creating = true
+        previous = ex?.id ?? null
+      }
+    }
+    async function hopServer(hop, previousId) {
+      const ex = existingOf(hop)
+      if (ex) return ex.id
+      await saveServer({ ...hop.data, authMode: hop.data.key ? 'key' : 'password', ...(previousId ? { networkAccess: { version: 1, mode: 'bastion', bastionId: previousId } } : {}) })
+      bastions++
+      const made = existingOf(hop)
+      if (!made) throw new Error('bastion.missing')
+      return made.id
+    }
     for (const i of new Set(indices)) {
       const n = sess.entries[i]
       if (!n) continue
@@ -122,13 +145,19 @@ function register({ ipcMain, dialog, getWin, servers, groups, groupByName, addGr
       if (n.pass) { d.pass = n.pass; if (!d.key) d.authMode = 'password' }
       else if (d.key) d.authMode = 'key'
       try {
+        if (n.jumps && (!ex || !ex.networkAccess || ex.networkAccess.mode === 'direct')) {
+          checkHops(n.jumps)
+          let previous = null
+          for (const hop of n.jumps) previous = await hopServer(hop, previous)
+          d.networkAccess = { version: 1, mode: 'bastion', bastionId: previous }
+        }
         await saveServer(d)
         ex ? updated++ : added++
         if (n.pass) passwords++
       } catch (e) { failed.push({ name: d.name, error: e.message }) }
     }
     sessions.delete(token)
-    return { servers: list(), groups: groups(), added, updated, passwords, failed }
+    return { servers: list(), groups: groups(), added, updated, passwords, bastions, failed }
   })
 }
 

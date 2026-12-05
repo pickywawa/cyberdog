@@ -3,7 +3,7 @@ const fs=require('node:fs'),path=require('node:path'),crypto=require('node:crypt
 function createExtension(ctx){
  require('./i18n').apply(require('../i18n').D)
  const {accountIPC,send,conns,pendingVaultClients,list,t,saveGroups,persistActions,writePaths,allGroups,allActions,allPaths}=ctx
-// Team permissions are enforced server-side from the verified Supabase session.
+// Team permissions are enforced server-side from the verified account session.
 const serverAuth=require('./server-auth').createServerAuth({storage:safeStorage,readPrivateKey:file=>ctx.readPrivateKey(file),keyPassphrase:id=>ctx.keyPassphrase?.(id)})
 const cloudConfig = fs.existsSync(path.join(__dirname,'config.json')) ? require('./config.json') : {}
 let cloudServers = []
@@ -18,7 +18,7 @@ const cloud = require('./cloud-account').createCloudAccount({config:cloudConfig,
   send('servers:changed',list())
   send('shared:changed',{groups:allGroups(),actions:allActions(),paths:allPaths()})
 }})
-// The Mac App Store edition ships an account stub (available:false) and registers no account channel.
+// An account stub (available:false, build/mas/removed.js) registers no account channel.
 if(cloud.available!==false){
 accountIPC('account:sign-in',value=>cloud.signIn(value))
 accountIPC('account:sign-up',value=>cloud.signUp(value))

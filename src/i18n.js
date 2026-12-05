@@ -10,7 +10,7 @@
   }
   const PACK_CODES = ['es', 'pt', 'zh', 'ar', 'hi', 'ru', 'ja', 'ko', 'tr', 'id']
   const RTL = new Set(['ar'])
-  // Packs de langue : prioritaires sur D, pour que les traductions additionnelles (workspace, premium)
+  // Packs de langue : prioritaires sur D, pour que les traductions additionnelles (workspace)
   // qui écrivent un repli anglais dans D[lang] ne les écrasent pas.
   const PACKS = {}
 

@@ -1,4 +1,4 @@
-// Shared metadata uses the licensed gateway; local entries remain independent.
+// Shared metadata goes through the Cyberdog cloud; local entries remain independent.
 function sharedLocationField(entry,preferred=''){
  const a=accountState,options=[['',t('space.local')],...(a.signedIn&&a.personalSpaceId?[[a.personalSpaceId,t('space.personal')]]:[]),...(a.teams||[]).filter(team=>team.role==='owner'||team.canEditServers||team.id===entry?.teamId).map(team=>[team.id,t('space.team',{name:team.name})])]
  const value=entry?.teamId||preferred

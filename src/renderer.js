@@ -612,7 +612,7 @@ async function openSettingsModal(initialPage = 'general') {
   let vaultsMounted=false
   const pages=[generalPage,accountPage,editorPage,updatesPage,vaultsPage]
   const sections=[['general','cog','settings.tab.general'],['account','user','account.connect'],['editor','file','settings.tab.editor'],['updates','download','settings.tab.updates'],['vaults','key','settings.vaults']]
-    // Sections whose code is absent from this edition (Mac App Store: no account, no secret vaults, App Store updates).
+    // sections whose code is not packaged in this edition
     .filter(([name])=>!((name==='updates'&&api.mas)||(name==='vaults'&&typeof buildVaultSettings!=='function')||(name==='account'&&typeof buildAccountSettings!=='function')))
   const buttons=new Map()
   const sidebar=h('nav',{className:'settings-nav',role:'tablist',ariaLabel:t('settings.title'),ariaOrientation:'vertical'})
@@ -963,6 +963,8 @@ const PANELS = {
   tunnels: { title: 'tun.title', render: t => renderTunnels(t) },
 }
 const BAR = [['term', 'terminal', 'bar.terminal'], ['dashboard', 'activity', 'bar.dashboard'], ['processes', 'processes', 'proc.title'], ['services', 'cog', 'bar.services'], ['schedules', 'clock', 'cron.title'], ['logs', 'scroll', 'bar.logs'], ['docker', 'box', 'docker.title'], ['kube', 'kube', 'kube.title'], ['databases', 'database', 'db.title'], ['certificates', 'shield', 'cert.title'], ['keys', 'key', 'keys.title'], ['tunnels', 'tunnel', 'tun.title'], ['paths', 'bookmark', 'bar.paths'], ['sync', 'sync', 'bar.sync'], ['actions', 'zap', 'bar.actions']]
+  // views whose code is not packaged in this edition
+  .filter(([id]) => id !== 'tunnels' || typeof renderTunnels === 'function')
 
 // The bar can be customized (order, hidden views): one layout for every server, kept in localStorage.
 // A view missing from the saved order (added by an update) keeps its default place.

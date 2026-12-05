@@ -7,7 +7,7 @@
 //   transfers the queue (transfers.js), whose jobs copy (transfer-files.js)
 //   side(ref) -> the side for an endpoint ({ disk: true } or { serverId })
 //   send(views) the pairs changed; notify(text, error) a message for the user; t(key, vars) translations
-//   access(pair) -> release()  lets the app read the folder (Mac App Store: security-scoped bookmark)
+//   access(pair) -> release()  lets the app read the folder (sandboxed build: security-scoped bookmark)
 //   watch(dir, onChange) -> { close }  defaults to fs.watch, recursive
 // }
 const crypto = require('crypto')

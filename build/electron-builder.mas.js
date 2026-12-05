@@ -1,29 +1,24 @@
 // Mac App Store build configuration (npm run dist:mas), derived from package.json → build.
 // electron-builder does not combine the top-level `files` with `mas.files` the way one would expect: as soon as the
 // platform adds patterns, the whole project (backend, docs, site, tests…) is packaged. This edition therefore declares
-// its complete file list here, and swaps in build/mas/stubs and build/mas/generated (see build/mas-prepare.js) for the
-// features that the App Sandbox does not allow.
+// its complete file list here, and swaps in build/mas/stubs and build/mas/generated (see build/mas/removed.js and
+// build/mas-prepare.js) for the features that the App Sandbox does not allow.
 const base = require('../package.json').build
 
-const removed = [
-  // self-update: the App Store delivers updates
-  'src/updater.js', 'src/update-version.js', '**/node_modules/electron-updater/**',
-  // SMB (mount_smbfs) and OAuth cloud drives (local loopback listener)
-  'src/smb-storage.js', 'src/cloud-drives.js', 'src/oauth.js',
-  // Cyberdog account, teams and shared servers
-  'src/workspace/cloud-account.js', 'src/workspace/config.json', 'src/workspace/ui/account-ui.js', 'src/workspace/ui/shared-ui.js',
-  // secret-manager integrations (external command-line tools)
-  'src/workspace/secret-vaults.js', 'src/workspace/enterprise-vaults.js', 'src/workspace/rdm-reader.ps1',
-  'src/workspace/assets/vaults/**', 'src/workspace/ui/vault-ui.js',
-  // local terminal: a shell inside the App Sandbox would only see the app container
-  '**/node_modules/node-pty/**',
-  // replaced by generated copies without the texts of the features above
-  'src/i18n.js', 'src/locales/**', 'src/workspace/i18n.js', 'src/index.html',
-]
+const fs = require('fs')
+const path = require('path')
+
+// Generated copies (build/mas-prepare.js) replace their source file.
+const generatedDir = path.join(__dirname, 'mas', 'generated')
+const generated = dir => fs.readdirSync(path.join(generatedDir, dir), { withFileTypes: true })
+  .flatMap(e => e.isDirectory() ? generated(path.join(dir, e.name)) : [path.join(dir, e.name)])
+const removed = [...require('./mas/removed'), ...generated('src')]
 
 module.exports = {
   ...base,
   publish: null,
+  // no camera / microphone / Bluetooth declarations, no App Transport Security exception
+  afterPack: 'build/mas-afterPack.js',
   // team invitation links (cyberdog://): no account in this edition
   protocols: [],
   files: [

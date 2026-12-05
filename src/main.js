@@ -37,7 +37,7 @@ const transfers = new Transfers((...args) => send(...args), path.join(app.getPat
 const posix = path.posix
 const isMac = process.platform === 'darwin'
 const isWin = process.platform === 'win32'
-// Mac App Store build: sandboxed, updated by the App Store, no access outside the container except user-picked files.
+// process.mas: sandboxed build, no access outside the container except user-picked files.
 const isMas = !!process.mas
 let win
 let servers = []
@@ -312,7 +312,7 @@ async function saveServer(d) {
 }
 ipcMain.handle('servers:save', (_, d) => saveServer(d))
 
-ipcMain.handle('servers:delete', async (_,id)=>{await extension.beforeDeleteServer?.(id);tunnels.stopServer(id);if(tunnelDefs.some(d=>d.serverId===id)){tunnelDefs=tunnelDefs.filter(d=>d.serverId!==id);saveTunnels()}if(extension.owns(id))return extension.removeServer(id);servers=servers.filter(s=>s.id!==id);persist();return list()})
+ipcMain.handle('servers:delete', async (_,id)=>{await extension.beforeDeleteServer?.(id);tunnelsMain.removeServer(id);if(extension.owns(id))return extension.removeServer(id);servers=servers.filter(s=>s.id!==id);persist();return list()})
 
 ipcMain.handle('servers:reorder', (_, ids) => {
   servers.sort((a, b) => ids.indexOf(a.id) - ids.indexOf(b.id))
@@ -569,7 +569,7 @@ const { sftpSide, uniqueTarget } = require('./transfer-files')
 // ---------- Synchronized folders (sync-manager.js) ----------
 // A local folder kept in sync with a folder on a server: compare + preview, or watch and send every change.
 const { SyncManager } = require('./sync-manager')
-const pickedBookmarks = new Map() // folder -> security-scoped bookmark (Mac App Store: access after a restart)
+const pickedBookmarks = new Map() // folder -> security-scoped bookmark (sandboxed build: access after a restart)
 const syncManager = new SyncManager({
   file: path.join(app.getPath('userData'), 'sync-pairs.json'),
   dir: path.join(app.getPath('userData'), 'sync'),
@@ -1636,93 +1636,19 @@ ipcMain.on('term:resize', (_, id, cols, rows) => {
 })
 
 // ---------- Local terminal (a shell of this computer) ----------
-// Not in the Mac App Store edition: a sandboxed shell would only see the app container.
-let pty = null
-if (!isMas) { try { pty = require('node-pty'); require('./pty-helper').fix() } catch (e) { console.warn('Local terminal unavailable:', e.message) } }
-const LOCAL_TERMINAL = { id: 'local-terminal', type: 'local', name: 'Local' }
-function localShell() {
-  if (isWin) return { file: process.env.COMSPEC && /powershell|pwsh/i.test(process.env.COMSPEC) ? process.env.COMSPEC : 'powershell.exe', args: ['-NoLogo'] }
-  let file = process.env.SHELL
-  try { file ||= os.userInfo().shell } catch {}
-  if (!file || !fs.existsSync(file)) file = fs.existsSync('/bin/zsh') ? '/bin/zsh' : '/bin/bash'
-  return { file, args: ['-l'] }
-}
-ipcMain.handle('lterm:available', () => !!pty)
-ipcMain.handle('lterm:open', (_, id, cols, rows, cwd) => {
-  if (!pty) throw new Error('lterm.unavailable')
-  if (typeof id !== 'string' || conns.has(id)) throw new Error('invalid')
-  const { file, args } = localShell()
-  const dir = typeof cwd === 'string' && cwd && fs.existsSync(cwd) && fs.statSync(cwd).isDirectory() ? cwd : os.homedir()
-  const env = { ...process.env, TERM: 'xterm-256color', COLORTERM: 'truecolor', TERM_PROGRAM: 'Cyberdog' }
-  delete env.ELECTRON_RUN_AS_NODE
-  const p = pty.spawn(file, args, { name: 'xterm-256color', cols: cols > 0 ? cols : 80, rows: rows > 0 ? rows : 24, cwd: dir, env })
-  conns.set(id, { pty: p, server: LOCAL_TERMINAL, tmp: [] })
-  p.onData(d => send('term:data', id, d))
-  p.onExit(() => drop(id))
-  return { shell: path.basename(file) }
-})
+require('./local-terminal').register({ ipcMain, conns, send, drop, isWin })
 
 // ---------- SSH tunnels (port forwarding) ----------
-const tunnelTools = require('./tunnels')
-const tunnelsFile = () => path.join(app.getPath('userData'), 'tunnels.json')
-let tunnelDefs = []
-try { tunnelDefs = readList(tunnelsFile()) } catch (e) { console.error('Cannot read tunnels:', e) }
-const saveTunnels = () => writeList(tunnelsFile(), tunnelDefs)
-const tunnels = tunnelTools.createTunnels({
-  send,
-  connect: async sid => {
-    const ticket = extension.beginConnection?.(sid)
-    let client
-    try {
-      const server = extension.owns(sid) ? await extension.resolveServer(sid) : find(sid)
-      if (!serverType.isShell(server)) throw new Error('tunnel.ssh_only')
-      client = await connect(server, { ticket })
-      return client
-    } catch (e) { client?.end(); throw e } finally { extension.endConnection?.(ticket) }
-  },
-})
-const tunnelDef = id => tunnelDefs.find(d => d.id === id) ?? (() => { throw new Error('tunnel.not_found') })()
-ipcMain.handle('tunnels:list', () => ({ defs: tunnelDefs, states: tunnels.states() }))
-ipcMain.handle('tunnels:save', (_, d) => {
-  const def = tunnelTools.normalize(d)
-  find(def.serverId)
-  const i = tunnelDefs.findIndex(x => x.id === def.id)
-  if (i >= 0 && tunnels.isRunning(def.id)) tunnels.stop(def.id)
-  tunnelDefs = i >= 0 ? tunnelDefs.map(x => x.id === def.id ? def : x) : [...tunnelDefs, def]
-  saveTunnels()
-  return { defs: tunnelDefs, states: tunnels.states(), id: def.id }
-})
-ipcMain.handle('tunnels:delete', (_, id) => {
-  tunnels.stop(id)
-  tunnelDefs = tunnelDefs.filter(d => d.id !== id)
-  saveTunnels()
-  return { defs: tunnelDefs, states: tunnels.states() }
-})
-ipcMain.handle('tunnels:start', (_, id) => tunnels.start(tunnelDef(id)))
-ipcMain.handle('tunnels:stop', (_, id) => { tunnels.stop(id); return tunnels.states() })
-app.on('before-quit', () => tunnels.stopAll())
+const tunnelsMain = require('./tunnels-main').register({ ipcMain, app, send, extension, find, connect: (...a) => connect(...a), serverType, readList, writeList })
 
-// ---------- Liens d'invitation (cyberdog://invite/<jeton>) ----------
-const INVITE_PREFIX = 'cyberdog://invite/'
-const inviteFrom = args => args.find(a => typeof a === 'string' && a.startsWith(INVITE_PREFIX) && a.length < 200)
-let pendingInvite = inviteFrom(process.argv) || null
-function receiveInvite(link) {
-  if (!link) return
-  if (win && !win.isDestroyed() && !win.webContents.isLoading()) {
-    send('invite:received', link)
-    if (win.isMinimized()) win.restore()
-    win.focus()
-  } else pendingInvite = link
-}
-accountIPC('invite:take', () => { const link = pendingInvite; pendingInvite = null; return link })
+// ---------- Invitation links (cyberdog://invite/<token>) ----------
+const invites = require('./invite-links').register({ app, accountIPC, send, getWindow: () => win })
 if (!app.requestSingleInstanceLock()) app.quit()
-else app.on('second-instance', (_, argv) => receiveInvite(inviteFrom(argv)))
-app.on('open-url', (event, url) => { event.preventDefault(); if (url.startsWith(INVITE_PREFIX) && url.length < 200) receiveInvite(url) })
-if (app.isPackaged && !isMas) app.setAsDefaultProtocolClient('cyberdog') // team invitations: no account in the Mac App Store edition
+else app.on('second-instance', (_, argv) => invites.fromArgs(argv))
 
 // ---------- Fenêtre ----------
 app.whenReady().then(() => {
-  if (!isMas) require('./smb-storage').cleanupStaleMounts().catch(() => {}) // shares left mounted by a crash (no SMB in the Mac App Store edition)
+  if (!isMas) require('./smb-storage').cleanupStaleMounts().catch(() => {}) // shares left mounted by a crash
   powerMonitor.on('resume', () => syncManager.rescanAll()) // events may have been missed while asleep
   loadSettings()
   setInterval(() => { extension.refresh().catch(() => {}) }, 6 * 60 * 60 * 1000).unref()

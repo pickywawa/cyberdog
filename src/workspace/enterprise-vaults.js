@@ -1,4 +1,4 @@
-// Proprietary adapters. Read-only secret access; no automatic approval or checkout.
+// Enterprise vault adapters. Read-only secret access; no automatic approval or checkout.
 const fs=require('node:fs'),path=require('node:path')
 const PROVIDERS=['teampass','keeper','manageengine','devolutions','rdm']
 const GUID=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i

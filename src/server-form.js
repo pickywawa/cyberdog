@@ -1,12 +1,14 @@
 // Connection fields of the server types other than SSH. One definition feeds the server form and the workspace editor,
 // so every type is available (and looks the same) in both.
-const SERVER_TYPES = [['ssh', 'type.ssh'], ['ftp', 'type.ftp'], ['smb', 'type.smb'], ['s3', 'type.s3'], ['azure', 'type.azure'], ['azurefiles', 'type.azurefiles'], ['webdav', 'type.webdav'], ['dropbox', 'type.dropbox'], ['onedrive', 'type.onedrive'], ['gdrive', 'type.gdrive']]
-const PROXIED = ['ftp', 's3', 'azure', 'azurefiles', 'webdav', 'dropbox', 'onedrive', 'gdrive']
+const SERVER_TYPES = [['ssh', 'type.ssh'], ['ftp', 'type.ftp'], ['s3', 'type.s3'], ['azure', 'type.azure'], ['azurefiles', 'type.azurefiles'], ['webdav', 'type.webdav']]
+const PROXIED = ['ftp', 's3', 'azure', 'azurefiles', 'webdav']
+// <mas-omit> SMB and OAuth cloud drives (see build/mas/removed.js)
 const DRIVES = ['dropbox', 'onedrive', 'gdrive']
-// Mac App Store sandbox: SMB needs mount_smbfs (forbidden) and the cloud drives need a loopback listener for the OAuth
-// redirect (com.apple.security.network.server, which the App Store review rejects). The other editions keep all of them.
-const MAS_HIDDEN = ['smb', 'dropbox', 'onedrive', 'gdrive']
-const serverTypeOptions = () => SERVER_TYPES.filter(([value]) => !(window.api?.mas && MAS_HIDDEN.includes(value))).map(([value, key]) => [value, t(key)])
+SERVER_TYPES.splice(2, 0, ['smb', 'type.smb'])
+SERVER_TYPES.push(...DRIVES.map(type => [type, 'type.' + type]))
+PROXIED.push(...DRIVES)
+// </mas-omit>
+const serverTypeOptions = () => SERVER_TYPES.map(([value, key]) => [value, t(key)])
 
 // s: server being edited (or the template of a duplicate); keepPass: placeholder of the secret fields.
 // name is unique across types; map is the key sent to servers:save (default: name); when: [controlling field, value].
@@ -25,12 +27,14 @@ function storageFieldDefs(s, keepPass) {
     { name: 'ftpinsecure', map: 'insecureTls', label: t('f.tls_insecure'), type: 'checkbox', value: !!s?.insecureTls, types: ['ftp'] },
     { name: 'ftpuser', map: 'user', label: t('f.user'), value: s?.user, placeholder: 'anonymous', types: ['ftp'] },
     { name: 'ftppass', map: 'pass', label: t('f.pass'), type: 'password', placeholder: secret, types: ['ftp'] },
+    // <mas-omit>
     { name: 'smbhost', map: 'host', label: t('f.host'), value: s?.host, placeholder: 'nas.local', types: ['smb'] },
     { name: 'smbport', map: 'port', label: t('f.port'), value: s?.port ?? '', placeholder: '445', types: ['smb'] },
     { name: 'smbshare', map: 'bucket', label: t('f.share'), value: s?.bucket, placeholder: 'documents', types: ['smb'] },
     { name: 'smbdomain', map: 'domain', label: t('f.domain'), value: s?.domain, placeholder: t('f.optional'), types: ['smb'] },
     { name: 'smbuser', map: 'user', label: t('f.user'), value: s?.user, types: ['smb'] },
     { name: 'smbpass', map: 'pass', label: t('f.pass'), type: 'password', placeholder: secret, types: ['smb'] },
+    // </mas-omit>
     { name: 'preset', label: t('f.preset'), type: 'select', value: s?.preset || '', options: presets, types: ['s3'] },
     { name: 's3url', map: 'url', label: t('f.url_s3'), value: s?.url, placeholder: 'https://s3.eu-west-1.amazonaws.com', types: ['s3'] },
     { name: 'region', label: t('f.region'), value: s?.region || '', placeholder: 'us-east-1', types: ['s3'] },
@@ -54,10 +58,12 @@ function storageFieldDefs(s, keepPass) {
     { name: 'davuser', map: 'user', label: t('f.user'), value: s?.user, types: ['webdav'], when: ['davauth', ['auto', 'basic', 'digest']] },
     { name: 'davpass', map: 'pass', label: t('f.pass_or_token'), type: 'password', placeholder: secret, types: ['webdav'] },
     { name: 'davinsecure', map: 'insecureTls', label: t('f.tls_insecure'), type: 'checkbox', value: !!s?.insecureTls, types: ['webdav'] },
+    // <mas-omit>
     { name: 'drvclient', map: 'clientId', label: t('f.app_id'), value: s?.clientId, placeholder: t('f.app_id_ph'), types: DRIVES },
     { name: 'drvtenant', map: 'tenant', label: t('f.tenant'), value: s?.tenant, placeholder: 'common', types: ['onedrive'] },
     { name: 'gsecret', map: 'token', label: t('f.client_secret'), type: 'password', placeholder: s?.hasToken ? keepPass : t('f.optional'), types: ['gdrive'] },
     { name: 'drvreset', map: 'resetAuth', label: t('f.reset_auth'), type: 'checkbox', value: false, types: DRIVES },
+    // </mas-omit>
     // network: reached through an HTTP (CONNECT) or SOCKS5 proxy
     { name: 'proxyType', label: t('f.proxy'), type: 'select', value: s?.proxyType || 'none', options: proxies, types: PROXIED, tab: 'options' },
     { name: 'proxyHost', label: t('f.proxy_host'), value: s?.proxyHost, placeholder: 'proxy.example.com', types: PROXIED, when: viaProxy, tab: 'options' },

@@ -4,6 +4,7 @@ import { toast } from '../ui/toast'
 import { registerDashboard } from './dashboard'
 import { registerDocker } from './docker'
 import { registerLogs } from './logs'
+import { registerProcesses } from './processes'
 import { registerSavedPaths } from './saved-paths'
 import { registerServices } from './services'
 import { registerServerEditor } from './server-editor'
@@ -26,6 +27,7 @@ export function registerFeatures(): void {
   registerServerViews()
   registerTerminal()
   registerDashboard()
+  registerProcesses()
   registerServices()
   registerLogs()
   registerDocker()

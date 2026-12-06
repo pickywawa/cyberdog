@@ -37,16 +37,81 @@ export interface ProcessSnapshot {
   memUsed: number
 }
 
-export interface ScheduleSnapshot {
-  me: string
-  entries: Array<{ id: string; raw: string; user?: string; command: string; [field: string]: unknown }>
-  periodic: Array<{ id: string; file: string; [field: string]: unknown }>
-  [field: string]: unknown
+/** a line of a crontab (the user's, or a file of /etc/cron.d run as the user it names) */
+export interface CronEntry {
+  id: string
+  source: 'user' | 'file'
+  file: string | null
+  /** its line in the crontab, and the text it had (an edit checks both) */
+  line: number
+  raw: string
+  /** commented out by Cyberdog */
+  disabled: boolean
+  /** the comment just above it */
+  name: string
+  labelLine: number | null
+  env: Record<string, string>
+  schedule: string
+  user: string | null
+  command: string
 }
 
-export interface ScheduleEdit {
-  [field: string]: unknown
+/** a script of /etc/cron.hourly, daily, weekly or monthly */
+export interface PeriodicJob {
+  id: string
+  source: 'periodic'
+  period: string
+  file: string
+  user: string
+  command: string
 }
+
+export interface SystemdTimer {
+  id: string
+  source: 'timer'
+  name: string
+  /** the service it starts */
+  unit: string
+  description: string
+  active: string
+  enabled: string
+  schedule: string
+  persistent: boolean
+  /** seconds since the epoch */
+  next: number | null
+  last: number | null
+  /** the result of the service's last run ('success'…) */
+  result: string
+  status: number | null
+  running: boolean
+  fragment: string
+}
+
+export interface ScheduleSnapshot {
+  /** the server's clock (seconds) and its offset to UTC (seconds): its wall clock */
+  now: number
+  offset: number
+  tz: string
+  me: string
+  cron: { available: boolean; text?: string }
+  entries: CronEntry[]
+  periodic: PeriodicJob[]
+  /** the unit of the cron daemon, for its journal */
+  cronService: string
+  timers: SystemdTimer[]
+}
+
+export interface CronDraft {
+  name: string
+  schedule: string
+  command: string
+}
+
+/** an edit of the connected user's crontab; but for a new line, the line must still be the one shown */
+export type ScheduleEdit =
+  | { type: 'add'; entry: CronDraft }
+  | { type: 'update'; entry: CronDraft; line: number; raw: string }
+  | { type: 'toggle' | 'delete'; line: number; raw: string }
 
 export interface TaskRef {
   source?: 'periodic' | 'cron' | string

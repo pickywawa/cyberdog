@@ -5,6 +5,7 @@ import archiveModule from '@shared/files/archive.js'
 import fileToolsModule from '@shared/files/file-tools.js'
 import logsModule from '@shared/logs/logs.js'
 import processesModule from '@shared/processes/processes.js'
+import schedulesModule from '@shared/schedules/schedules.js'
 import shortcutsModule from '@shared/shortcuts/shortcuts.js'
 
 export interface I18nCatalog {
@@ -129,6 +130,23 @@ export interface ProcessTools {
 }
 
 export const processTools = processesModule as unknown as ProcessTools
+
+/** a parsed cron schedule (@reboot has no runs) */
+export interface CronSchedule {
+  expr: string
+  reboot?: boolean
+}
+
+export interface ScheduleTools {
+  /** throws a CronError (with the field and value at fault) for an invalid expression */
+  parseSchedule(expression: string): CronSchedule
+  /** the next runs after a time of the server's wall clock (ms, read through the UTC getters) */
+  nextRuns(schedule: CronSchedule, from: number, count?: number): number[]
+  describe(schedule: CronSchedule, t: (key: string, vars?: Record<string, unknown>) => string, lang?: string): string
+  CronError: new (...args: never[]) => Error & { field: number; value: string }
+}
+
+export const scheduleTools = schedulesModule as unknown as ScheduleTools
 export const fileTools = fileToolsModule as unknown as FileTools
 export const archiveTools = archiveModule as unknown as ArchiveTools
 export const shortcuts = shortcutsModule as unknown as Shortcuts

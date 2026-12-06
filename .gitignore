@@ -11,3 +11,7 @@ build/*.provisionprofile
 
 __pycache__/
 build/mas/generated/
+
+# Playwright
+test-results/
+playwright-report/

@@ -23,9 +23,11 @@ import { registerTransfers } from './transfers'
 import { registerTunnels } from './tunnels'
 import { openSettings } from './settings/open-settings'
 import { addSettingsPage } from './settings/settings-pages'
+import { registerShortcutsHelp } from './shortcuts'
 import { installShortcuts, onShortcut } from './shortcuts/keyboard'
 import { installTabShortcuts } from './tabs/tab-shortcuts'
 import UpdatesPage from './updates/UpdatesPage.vue'
+import { registerWhatsNew } from './whats-new'
 
 export function registerFeatures(): void {
   api.on('toast', (message, error, ms) => toast(message, error, ms))
@@ -36,6 +38,7 @@ export function registerFeatures(): void {
   registerServerTab()
   registerServerViews()
   registerTerminal()
+  registerShortcutsHelp()
   registerEditor()
   registerDashboard()
   registerProcesses()
@@ -52,6 +55,7 @@ export function registerFeatures(): void {
   registerSavedPaths()
   registerSync()
   registerActions()
+  registerWhatsNew()
   if (!api.mas)
     addSettingsPage({
       name: 'updates',

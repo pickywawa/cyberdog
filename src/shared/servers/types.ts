@@ -130,8 +130,12 @@ export interface QuickAction {
   id: string
   name: string
   script: string
+  /** for one server only */
   serverId?: string
+  /** shared through a team (or the personal space) */
   teamId?: string
+  /** a shared action the user may change */
+  canEditServers?: boolean
   [key: string]: unknown
 }
 

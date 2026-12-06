@@ -76,13 +76,14 @@ export async function uploadPicker(pane: Pane, x: number, y: number): Promise<vo
 
 const SHOW_IN_FOLDER: Record<string, string> = { darwin: 'dl.show_mac', win32: 'dl.show_win' }
 
+/** "Show in Finder", "Show in Explorer"… */
+export const revealLabel = (): string => t(SHOW_IN_FOLDER[api.platform] ?? 'dl.show_other')
+
+export const revealFile = (path: string): Promise<void> => api.invoke('files:reveal', path).catch(toastError)
+
 /** "Downloaded to …" with a button that shows the file in the Finder / Explorer */
-function downloadedToast(path: string): void {
-  const platformKey = SHOW_IN_FOLDER[api.platform] ?? 'dl.show_other'
-  toast(t('t.downloaded', { path }), false, 8000, {
-    label: t(platformKey),
-    run: () => void api.invoke('files:reveal', path).catch(toastError),
-  })
+export function downloadedToast(path: string): void {
+  toast(t('t.downloaded', { path }), false, 8000, { label: revealLabel(), run: () => void revealFile(path) })
 }
 
 export async function download(pane: Pane, entries: FileEntry[], hold = false): Promise<void> {

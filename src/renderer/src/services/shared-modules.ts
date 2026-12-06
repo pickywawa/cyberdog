@@ -1,6 +1,7 @@
 // The pure modules of src/shared/ shared with the main process, typed for the interface.
 import i18nModule from '@shared/i18n/i18n.js'
 import workspaceI18nModule from '@shared/i18n/workspace-i18n.js'
+import actionCommandsModule from '@shared/actions/action-commands.js'
 import archiveModule from '@shared/files/archive.js'
 import fileToolsModule from '@shared/files/file-tools.js'
 import kubeModule from '@shared/kube/kube.js'
@@ -169,3 +170,27 @@ export interface KubeTools {
 }
 
 export const kubeTools = kubeModule as unknown as KubeTools
+
+/** a value the script asks for before it runs again (cyberdog:select / input / buttons) */
+export type ActionField =
+  | { type: 'select'; name: string; label: string; options: Array<{ value: string; label: string }> }
+  | { type: 'input'; name: string; label: string; value: string }
+  | { type: 'buttons'; name: string; label: string; buttons: Array<{ value: string; label: string }> }
+
+export interface ActionForm {
+  title: string
+  fields: ActionField[]
+}
+
+export interface ActionCommand {
+  name: 'download' | 'open' | 'terminal' | 'refresh' | 'notify' | 'url'
+  arg: string
+}
+
+export interface ActionCommands {
+  COMMANDS: ReadonlyArray<ActionCommand['name']>
+  /** the output without the form lines, the cyberdog: commands to run, the form asked */
+  parse(out: string): { output: string; commands: ActionCommand[]; form: ActionForm | null }
+}
+
+export const actionCommands = actionCommandsModule as unknown as ActionCommands

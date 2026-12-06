@@ -23,7 +23,8 @@ import {
   repaintTerminals,
 } from './terminal-dock'
 
-export { runInServerTerminal } from './server-terminals'
+export { openServerTerminal, runInServerTerminal } from './server-terminals'
+export { onTerminalStarted, type TerminalDock, type TerminalPane } from './terminal-dock'
 
 export function openLocalTerminal(): void {
   if (!localTerminalAvailable.value) return toast(t('lterm.unavailable'), true)

@@ -246,6 +246,8 @@ function modal(title, fields, okLabel, { wide = false, tabs = [], cls = '', expa
       h('div', { className: 'btns' },
         h('button', { type: 'button', textContent: t('btn.cancel'), onclick: () => close(null) }),
         h('button', { className: 'primary', textContent: okLabel })))
+    form.querySelector('.btns .primary').dataset.testid = 'dialog-submit'
+    form.setAttribute('role', 'dialog')
     m.onmousedown = e => { if (e.target === m) close(null) }
     m.replaceChildren(form)
     m.hidden = false
@@ -357,6 +359,8 @@ function serverRow(s, activeServer) {
     h('div', { className: 'txt' }, h('span', { className: 'name', textContent: s.name }, ...(typeof activeTunnels === 'function' && activeTunnels(s.id) ? [h('span', { className: 'srv-tunnels', innerHTML: icon('tunnel'), title: t('tun.badge', { n: activeTunnels(s.id) }) })] : [])), h('span', { className: 'host', textContent: isShell(s) ? `${s.user}@${s.host}${s.port !== 22 ? ':' + s.port : ''}` : serverTarget(s) })),
     ...(!s.teamId&&!s.vaultId ? [starBtn(s.favorite, () => setFavorite(s, !s.favorite))] : []),
     h('button', { className: 'ib edit', innerHTML: icon('pencil'), disabled:!canManage&&!s.vaultId, title: t(s.vaultId?'vault.edit_server':canManage?'srv.edit_tip':'team.permissions'), onclick: e => { e.stopPropagation(); s.vaultId?editVaultServer(s):serverForm(s) } }))
+  li.dataset.testid = 'server-row'
+  li.querySelector('.name').dataset.testid = 'server-name'
   if(typeof connectionExtraLabel==='function'){const label=connectionExtraLabel(s);if(label)li.querySelector('.txt').append(h('small',{className:'srv-connection-label',textContent:label,title:label}))}
   // a double-click is one click: the second click of it (detail 2) opens nothing more
   li.onclick = e => { if (e.detail <= 1 && !e.target.closest('button')) openFiles(s) }
@@ -1057,6 +1061,7 @@ function barButton(tab, key, ic, title) {
     if (key !== 'editor') toggleBarItem(key)
   })
   b.dataset.key = key
+  b.dataset.testid = 'view-button-' + key
   b.ondragstart = e => {
     if (!barConfig || key === 'editor') return e.preventDefault()
     barDrag = { key, tab, dropped: false, start: barKeysIn(tab) }
@@ -1325,6 +1330,8 @@ function draw(tab) {
       h('div', { className: 'dim', textContent: typeOf(e) }),
       h('div', { className: 'dim', textContent: extOf(e) }))
     row.dataset.name = e.name
+    row.dataset.testid = 'file-row'
+    row.querySelector('.nt').dataset.testid = 'file-name'
     row.onclick = ev => {
       if (ev.shiftKey && tab.last != null) {
         const [a, b] = [tab.last, i].sort((x, y) => x - y)
@@ -1357,7 +1364,7 @@ function draw(tab) {
     return row
   })
   tab.body.append(...tab.rowEls)
-  if (!tab.entries.length) tab.body.append(h('div', { className: 'msg', textContent: t('ex.empty') }))
+  if (!tab.entries.length) { const empty = h('div', { className: 'msg', textContent: t('ex.empty') }); empty.dataset.testid = 'explorer-empty'; tab.body.append(empty) }
   else if (!tab.view.length) tab.body.append(h('div', { className: 'msg', textContent: t('filter.all_hidden') }))
   paintSel(tab)
   paintCut()
@@ -1816,6 +1823,8 @@ function makeExplorer(tab) {
     onblur: () => ex.pathBox.classList.remove('editing') })
   ex.crumbs = h('div', { className: 'crumbs', onclick: e => { if (!e.target.closest('.crumb')) editPath(ex) } })
   ex.crumbs.dataset.i18nTitle = 'crumbs.hint'
+  ex.crumbs.dataset.testid = 'path-crumbs'
+  ex.pathInput.dataset.testid = 'path-input'
   new ResizeObserver(() => fitCrumbs(ex)).observe(ex.crumbs)
   ex.head = h('div', { className: 'row head' })
   ex.body = h('div')
@@ -1848,6 +1857,7 @@ function makeExplorer(tab) {
     ex.pathsBox,
     table,
     h('div', { className: 'status' }, ex.statusL, ex.transfer, ex.statusR))
+  ex.explorer.dataset.testid = 'explorer'
   ex.explorer.addEventListener('mousedown', () => { tab.active = ex; tab.panes.forEach(p => p.explorer.classList.toggle('active', p === ex && tab.panes.length > 1)) })
   ex.explorer.ondragover = e => {
     if (!acceptsDrop(e)) return

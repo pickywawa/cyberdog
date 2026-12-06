@@ -12,7 +12,7 @@
   <aside id="sidebar">
     <div class="brand"><img src="assets/icon.svg" alt=""><span class="brand-name">Cyberdog</span><span class="app-version" id="app-version"></span><button class="update-badge" id="app-update" type="button" hidden></button></div>
     <div class="side-head">
-      <span data-i18n="app.servers"></span>
+      <span data-i18n="app.servers" data-testid="servers-heading"></span>
       <div class="actions">
         <button class="ib" id="btn-search" data-icon="search" data-i18n-title="srvs.search"></button>
         <button class="ib" id="btn-group" data-icon="folder-plus" data-i18n-title="grp.new"></button>
@@ -41,7 +41,7 @@
       </nav>
     </div>
     <div id="panes">
-      <div id="empty">
+      <div id="empty" data-testid="empty-state">
         <div class="hero">
           <img class="logo" src="assets/icon.svg" alt="">
           <h1 data-i18n="empty.title"></h1>

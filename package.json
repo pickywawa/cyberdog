@@ -18,7 +18,8 @@
     "dev": "electron .",
     "test:portable": "node test/run-portable.cjs",
     "dist:mas": "node build/mas-prepare.js && electron-builder --mac mas --universal --publish never --config build/electron-builder.mas.js",
-    "dist:mac:signed": "electron-builder --mac --publish never -c.mac.identity=\"Alexis PICARD (C68LA5KQ8J)\" -c.mac.hardenedRuntime=true -c.mac.gatekeeperAssess=false -c.mac.notarize=true -c.mac.entitlements=build/entitlements.mac.plist -c.mac.entitlementsInherit=build/entitlements.mac.plist"
+    "dist:mac:signed": "electron-builder --mac --publish never -c.mac.identity=\"Alexis PICARD (C68LA5KQ8J)\" -c.mac.hardenedRuntime=true -c.mac.gatekeeperAssess=false -c.mac.notarize=true -c.mac.entitlements=build/entitlements.mac.plist -c.mac.entitlementsInherit=build/entitlements.mac.plist",
+    "test:e2e": "playwright test"
   },
   "build": {
     "appId": "com.pickywawa.cyberdog",
@@ -159,6 +160,7 @@
     "tweetnacl": "^0.14.5"
   },
   "devDependencies": {
+    "@playwright/test": "^1.65.2",
     "azurite": "^3.37.0",
     "electron": "^45.0.0",
     "electron-builder": "^26.15.3",

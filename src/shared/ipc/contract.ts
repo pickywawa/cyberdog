@@ -83,7 +83,7 @@ import type {
   TransferPriority,
   TransferView,
 } from '../transfers/types'
-import type { AccountState, ImportSource, Payload, TunnelView } from '../workspace/types'
+import type { AccountState, ImportSource, Payload, TunnelDraft, TunnelList, TunnelStatus } from '../workspace/types'
 
 export type ConfigCatalog = { groups: Group[]; servers: PublicServer[]; actions: QuickAction[]; paths: SavedPath[] }
 
@@ -240,11 +240,11 @@ export interface InvokeContract {
   'db:backup': (connId: string, instanceId: string, db: string) => { path: string; size: number }
   'db:log': (connId: string, instanceId: string) => DbLogSource
   // tunnels
-  'tunnels:list': () => TunnelView[]
-  'tunnels:save': (draft: Payload) => TunnelView[]
-  'tunnels:delete': (id: string) => TunnelView[]
-  'tunnels:start': (id: string) => void
-  'tunnels:stop': (id: string) => void
+  'tunnels:list': () => TunnelList
+  'tunnels:save': (draft: TunnelDraft) => TunnelList
+  'tunnels:delete': (id: string) => TunnelList
+  'tunnels:start': (id: string) => TunnelStatus
+  'tunnels:stop': (id: string) => TunnelStatus[]
   // account, teams, vaults, bastions, invitations (workspace extension)
   'account:sign-in': (value: Payload) => AccountState
   'account:sign-up': (value: Payload) => AccountState
@@ -300,7 +300,7 @@ export interface EventContract {
   'teams:changed': (state: Payload) => void
   'vaults:changed': () => void
   'invite:received': (link: string) => void
-  'tunnels:state': (state: Payload) => void
+  'tunnels:state': (state: TunnelStatus) => void
   'bastions:challenge': (challenge: Payload) => void
   'bastions:challenge-closed': (challenge: { id: string }) => void
   'bastions:progress': (progress: Payload) => void

@@ -5,6 +5,7 @@ import { registerActions } from './actions'
 import { registerCertificates } from './certificates'
 import { registerDashboard } from './dashboard'
 import { registerDocker } from './docker'
+import { registerEditor } from './editor'
 import { registerKube } from './kube'
 import { registerLogs } from './logs'
 import { registerProcesses } from './processes'
@@ -34,6 +35,7 @@ export function registerFeatures(): void {
   registerServerTab()
   registerServerViews()
   registerTerminal()
+  registerEditor()
   registerDashboard()
   registerProcesses()
   registerServices()

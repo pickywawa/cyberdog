@@ -1,0 +1,100 @@
+<script setup lang="ts">
+// One view of the editor: a Monaco editor showing the file of its part. It is created with the panel and keeps,
+// for each file, where it was (cursor, scroll, folds) for the next time.
+import { computed, markRaw, onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import { useSettings } from '../settings/settings-store'
+import type { ServerSession } from '../server-tab/server-session'
+import { closeFile, saveFile } from './editor-save'
+import {
+  attachEditor,
+  editorOf,
+  focusView,
+  rememberView,
+  viewStateOf,
+  type EditorDoc,
+  type EditorPart,
+} from './editor-store'
+import { editorOptions, loadMonaco, type CodeEditor } from './monaco'
+
+const props = defineProps<{ session: ServerSession; index: number }>()
+
+const state = editorOf(props.session)
+const part = computed(() => state.views[props.index] as EditorPart)
+const settings = useSettings()
+const host = ref<HTMLElement>()
+let editor: CodeEditor | null = null
+/** the part the editor was attached to (a closed split removes it first) */
+let attached: EditorPart | null = null
+
+/** the status bar follows the cursor of the view with the focus */
+function trackCursor(): void {
+  const position = editor?.getPosition()
+  if (position && state.current === props.index) state.position = { line: position.lineNumber, column: position.column }
+}
+
+function show(doc: EditorDoc | null, previous?: EditorDoc | null): void {
+  if (!editor) return
+  if (previous && previous !== doc && state.files.includes(previous))
+    rememberView(part.value, previous, editor.saveViewState())
+  editor.setModel(doc?.model ?? null)
+  const saved = doc && viewStateOf(part.value, doc)
+  if (saved) editor.restoreViewState(saved)
+  trackCursor()
+}
+
+function bindKeys(monaco: Awaited<ReturnType<typeof loadMonaco>>, created: CodeEditor): void {
+  const { KeyMod, KeyCode } = monaco
+  created.addCommand(KeyMod.CtrlCmd | KeyCode.KeyS, () => part.value.file && void saveFile(part.value.file))
+  created.addCommand(
+    KeyMod.CtrlCmd | KeyCode.KeyW,
+    () => part.value.file && void closeFile(props.session, part.value.file),
+  )
+  created.onDidFocusEditorWidget(() => {
+    focusView(state, props.index)
+    trackCursor()
+  })
+  created.onDidChangeCursorPosition(trackCursor)
+}
+
+onMounted(async () => {
+  const monaco = await loadMonaco()
+  if (!host.value) return
+  const created = monaco.editor.create(host.value, {
+    ...editorOptions(settings.settings),
+    model: null,
+    theme: 'cyberdog',
+    automaticLayout: true,
+    fixedOverflowWidgets: true,
+    scrollBeyondLastLine: false,
+    fontFamily: 'Menlo, Consolas, "Cascadia Mono", monospace',
+    renderWhitespace: 'selection',
+  })
+  editor = markRaw(created)
+  attached = part.value
+  attachEditor(attached, editor)
+  bindKeys(monaco, created)
+  show(part.value.file)
+  if (state.current === props.index) editor.focus()
+})
+
+watch(
+  () => part.value?.file,
+  (doc, previous) => show(doc ?? null, previous),
+)
+watch(
+  () => editorOptions(settings.settings),
+  options => editor?.updateOptions(options),
+)
+
+onBeforeUnmount(() => {
+  const doc = attached?.file
+  if (editor && attached && doc && state.files.includes(doc)) rememberView(attached, doc, editor.saveViewState())
+  if (attached) attachEditor(attached, null)
+  editor?.dispose()
+  editor = null
+})
+</script>
+
+<template>
+  <div ref="host" class="ed-host"></div>
+</template>

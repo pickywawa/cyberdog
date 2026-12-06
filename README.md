@@ -18,7 +18,7 @@ A free, open-source alternative to Cyberduck, WinSCP and Termius: SFTP explorer,
 
 **English** · [Français](README.fr.md)
 
-<a href="https://pickywawa.github.io/cyberdog/"><img src="docs/demo.gif" alt="Cyberdog tour: open a server, split view, edit and save a file in the built-in editor, terminal, Docker containers and live logs, a custom action with a form, TLS certificates and SSH keys" width="100%"></a>
+<a href="https://pickywawa.github.io/cyberdog/"><img src="docs/demo.gif" alt="Cyberdog tour: set a server to open its terminal and run an action on its own, open it, split view, edit and save a file in the built-in editor, terminal, Docker containers and live logs, a custom action with a form, TLS certificates and SSH keys" width="100%"></a>
 
 </div>
 
@@ -30,17 +30,17 @@ A free, open-source alternative to Cyberduck, WinSCP and Termius: SFTP explorer,
 |---|---|
 | 📁 **A real file explorer** | Browse any server like a local folder: sortable columns, clickable path, drag & drop, **copy / cut / paste between servers**, a transfer queue that asks what to do with existing files, **instant remote search**, name filter, **split view**, properties, **archives created and extracted on the server** and **keyboard shortcuts** for everything. |
 | ✍️ **Built-in editor** | Double-click a file to edit it in the editor of VS Code, with syntax colours, tabs and split view. Encodings and line endings are kept as they are. |
-| 🖥️ **Terminal included** | One click opens an SSH terminal *under* the explorer, already `cd`'d into the folder you are browsing. No more juggling windows. |
+| 🖥️ **Terminal included** | One click opens an SSH terminal *under* the explorer, already `cd`'d into the folder you are browsing — or let it open on its own when the server opens. No more juggling windows. |
 | 📈 **Server health at a glance** | Online/offline, CPU, RAM, load, disks with alerts, uptime and SSH latency. |
 | 🔄 **Folder synchronization** | Keep a local folder in sync with the server: compare with a preview of added, modified and deleted files, or let every save go up on its own. |
 | ⚙️ **Services, logs, Docker, Kubernetes & databases** | Start/stop/restart `systemctl` services, read and run **cron jobs and systemd timers**, follow `journalctl` / Nginx / app logs live (level filters, error highlighting, favorite searches), manage Docker containers (live logs, CPU/RAM, restart, recreate, shell) browse **Kubernetes** with the server's `kubectl`, and open the server's **databases** (PostgreSQL, MySQL / MariaDB, Redis). Test and reload nginx, Apache or sshd configs right from the editor. |
-| ⚡ **Quick actions** | Save bash scripts once, run them on one server — or on **all open servers** — with one click. Actions can ask questions (lists, text, buttons), download files and drive Cyberdog. |
+| ⚡ **Quick actions** | Save bash scripts once, run them on one server — or on **all open servers** — with one click. Actions can ask questions (lists, text, buttons), download files and drive Cyberdog, and run on their own when a server or a terminal opens. |
 | 🔌 **Many protocols** | SFTP, FTP/FTPS, S3 and compatibles (AWS, Google Cloud Storage, Backblaze B2, Wasabi…), Azure Blob and Files, WebDAV, SMB, Dropbox, OneDrive and Google Drive, all in the same explorer. |
 | 🛡️ **Bastions** | Reach private servers through a reusable bastion, with a route test and fingerprint checks. |
 | 👥 **Free teams** | Share servers, scripts and paths with roles, invitation links and history. The account is optional. |
 | 🔐 **Secret vaults** | 1Password, Bitwarden, HashiCorp Vault, AWS Secrets Manager, Azure Key Vault and five more: credentials are read at connection time. |
 | 🔁 **Share your setup** | Selectively export groups, servers, actions and paths to ZIP. Import from **Cyberduck, FileZilla, WinSCP, Transmit, WebSSH, MobaXterm, SecureCRT, PuTTY, Tabby, rclone** and your SSH config, found on their own, passwords included when the client allows it. |
-| 🎨 **Made to look good** | 7 themes, 14 languages, discreet scrollbars, tabs for as many servers as you like. |
+| 🎨 **Made to look good** | 11 themes, 14 languages, discreet scrollbars, tabs for as many servers as you like. |
 
 ---
 
@@ -73,12 +73,12 @@ FTP, S3, Azure, WebDAV and the cloud drives can go through an **HTTP (CONNECT) o
 
 ## 🛡️ Bastions (jump hosts)
 
-Reach servers that are only visible from a bastion, without opening a terminal on the bastion first. In a server's form, choose **Network access → Via a bastion** and pick the bastion among your servers.
+Reach servers that are only visible from a bastion, without opening a terminal on the bastion first. In the **Bastion** section of a server's editor, pick the bastion among your servers in **Network access** (it stays *Direct* otherwise).
 
 <img src="docs/screenshots/bastion.png" alt="Server form with Via a bastion selected: this device, bastion, target" width="100%">
 
 - **How it works:** Cyberdog connects to the bastion over SSH, opens a channel to the target's SSH port, then starts a **second SSH session from your computer** through that channel. The final session stays end-to-end encrypted: the bastion sees where you connect, not what you do, and never receives the target's private key. Nothing to install on the bastion, whose SSH server must allow TCP forwarding.
-- **Reusable:** a bastion is an ordinary server entry, with its own credentials, used by as many servers as you like. One hop per server: a bastion cannot itself go through another bastion. The bastion and the target must live in the same space (local, personal or the same team).
+- **Reusable:** a bastion is an ordinary server entry, with its own credentials, used by as many servers as you like. A bastion can itself go through another bastion, up to 4 hops. The bastion and the target must live in the same space (local, personal or the same team).
 - **Test the route before saving:** configuration, SSH connection to the bastion, channel to the target, target authentication and an SFTP check. The test saves nothing and closes its temporary connections.
 - **Fingerprints:** the bastion and target host keys are shown for verification the first time, a changed fingerprint blocks the connection, and trust can be reset from the server's form.
 - **Interactive authentication:** passphrases and keyboard-interactive or MFA prompts appear when connecting.
@@ -121,7 +121,7 @@ See the [setup guide and provider comparison](./docs/secret-vaults.md) for CLI p
 
 ## ⚙️ Settings
 
-The **Settings** button beside the language selector — or **Cyberdog → Settings…** on macOS — groups language, theme, default editor and update preferences. You can also select an external configuration folder to share servers, groups, quick actions, saved paths and favorite searches while keeping personal preferences local to each computer.
+The **Settings** button beside the language selector — or **Cyberdog → Settings…** on macOS — groups language, theme, default editor and update preferences, one page per topic (General, Servers, Quick actions, Explorer, Transfers, Editor…). You can also select an external configuration folder to share servers, groups, quick actions, saved paths and favorite searches while keeping personal preferences local to each computer.
 
 Window size, position and maximized state are restored at the next launch. If a monitor is disconnected, the window returns to an available screen.
 
@@ -209,6 +209,10 @@ Click a server (or press Enter on a focused server) to open it. An animated Cybe
 
 Add servers with a name, host, login and password (or rely on your SSH agent / key). Drag them to reorder, sort A→Z, and **import your servers from the clients you already use** in one click. The welcome page walks you through the options.
 
+The server editor has one page per topic: **Connection** (type, host, login, password or key), **Behavior**, **Bastion** and **Options**. A summary on the right sums up the server, and **Test the connection** checks it before you save, with each step shown.
+
+<img src="docs/screenshots/server-editor.png" alt="Server editor, Behavior page: open the terminal automatically and run Disk report at connection, with the summary and the Test the connection button" width="100%">
+
 Keep a long list tidy: **groups** (collapsible, remembered between launches), **favorites** (★ on a server or a whole group: they float to the top under a *Favorites* separator), a **live search** box (🔍) that filters servers and groups as you type, and **Duplicate** in the right-click menu to create a new server pre-filled from an existing one. Drag a server onto a group to move it.
 
 <img src="docs/screenshots/groups.png" alt="Server list organized into groups and favorites" width="100%">
@@ -290,6 +294,8 @@ The file group is preserved. Changes use your SSH account’s permissions; denie
 ### Terminal, right where you work
 
 The terminal opens under the explorer, starts in the current folder and stays open while you switch panels. Drag the splitter to resize it.
+
+**When a server opens**, Cyberdog can do the routine for you: **open the terminal automatically**, run a quick action **at connection** (its result appears in the Quick actions view) and type an action's script **into each new terminal**, e.g. to `cd` into a folder or load an environment. Set it for every server in *Settings → Servers*, or for one server in the **Behavior** page of its editor.
 
 ### Server health dashboard
 
@@ -377,7 +383,7 @@ fi
 echo "cyberdog:download $FILE"
 ```
 
-`cyberdog:input VAR|Label|default` asks for text and `cyberdog:buttons VAR|Question|Yes=yes|No=no` shows buttons. Actions can be made for a single server, and a right-click on a server lists its actions to run them directly.
+`cyberdog:input VAR|Label|default` asks for text and `cyberdog:buttons VAR|Question|Yes=yes|No=no` shows buttons. Actions can be made for a single server, and a right-click on a server lists its actions to run them directly. An action can also run on its own when a server or a terminal opens (see [Terminal](#terminal-right-where-you-work)).
 
 ### Transfer manager and remote navigation
 
@@ -408,7 +414,7 @@ The ⚙️ button at the bottom of the right bar switches it to **configuration 
 
 ### Themes & languages
 
-System, Light, Dark, Midnight, Dracula, Forest and Sunset — the terminal follows. The interface is available in **14 languages**: English, Français, Deutsch, Italiano, Español, Português, 中文, العربية (right-to-left), हिन्दी, Русский, 日本語, 한국어, Türkçe and Bahasa Indonesia.
+System, Light, Lavender, Sand, Mint, Dark, Nebula, Midnight, Dracula, Forest and Sunset — the terminal and the editor follow. The interface is available in **14 languages**: English, Français, Deutsch, Italiano, Español, Português, 中文, العربية (right-to-left), हिन्दी, Русский, 日本語, 한국어, Türkçe and Bahasa Indonesia.
 
 <table>
   <tr>

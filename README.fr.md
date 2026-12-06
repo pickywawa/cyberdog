@@ -18,7 +18,7 @@ Une alternative gratuite et open source à Cyberduck, WinSCP et Termius : explor
 
 [English](README.md) · **Français**
 
-<a href="https://pickywawa.github.io/cyberdog/"><img src="docs/demo.gif" alt="Tour de Cyberdog : ouvrir un serveur, vue scindée, modifier et enregistrer un fichier dans l'éditeur intégré, terminal, conteneurs Docker et logs en direct, action personnalisée avec formulaire, certificats TLS et clés SSH" width="100%"></a>
+<a href="https://pickywawa.github.io/cyberdog/"><img src="docs/demo.gif" alt="Tour de Cyberdog : régler un serveur pour ouvrir son terminal et lancer une action tout seul, l'ouvrir, vue scindée, modifier et enregistrer un fichier dans l'éditeur intégré, terminal, conteneurs Docker et logs en direct, action personnalisée avec formulaire, certificats TLS et clés SSH" width="100%"></a>
 
 </div>
 
@@ -30,17 +30,17 @@ Une alternative gratuite et open source à Cyberduck, WinSCP et Termius : explor
 |---|---|
 | 📁 **Un vrai explorateur de fichiers** | Naviguez sur un serveur comme dans un dossier local : colonnes triables, chemin cliquable, glisser-déposer, **copier / couper / coller entre serveurs**, une file de transferts qui demande quoi faire des fichiers existants, **recherche distante instantanée**, filtre par nom, **vue scindée**, propriétés, **archives créées et extraites sur le serveur** et **raccourcis clavier** pour tout. |
 | ✍️ **Éditeur intégré** | Double-cliquez sur un fichier pour le modifier dans l'éditeur de VS Code, avec coloration syntaxique, onglets et vue scindée. Encodages et fins de ligne sont conservés tels quels. |
-| 🖥️ **Terminal inclus** | Un clic ouvre un terminal SSH *sous* l'explorateur, déjà placé dans le dossier que vous parcourez. Fini la jonglerie entre fenêtres. |
+| 🖥️ **Terminal inclus** | Un clic ouvre un terminal SSH *sous* l'explorateur, déjà placé dans le dossier que vous parcourez — ou laissez-le s'ouvrir tout seul à l'ouverture du serveur. Fini la jonglerie entre fenêtres. |
 | 📈 **La santé du serveur d'un coup d'œil** | En ligne/hors ligne, CPU, RAM, charge, disques avec alertes, uptime et latence SSH. |
 | 🔄 **Synchronisation de dossiers** | Gardez un dossier local synchronisé avec le serveur : comparez avec un aperçu des fichiers ajoutés, modifiés et supprimés, ou laissez chaque enregistrement partir tout seul. |
 | ⚙️ **Services, logs, Docker, Kubernetes et bases de données** | Démarrez/arrêtez/redémarrez les services `systemctl`, lisez et lancez vos **tâches cron et timers systemd**, suivez en direct `journalctl`, Nginx ou vos logs applicatifs (filtres par niveau, erreurs en évidence, recherches favorites), gérez vos conteneurs Docker (logs en direct, CPU/RAM, redémarrage, recréation, shell) , parcourez **Kubernetes** avec le `kubectl` du serveur et ouvrez les **bases de données** du serveur (PostgreSQL, MySQL / MariaDB, Redis). Testez et rechargez vos configurations nginx, Apache ou sshd depuis l’éditeur. |
-| ⚡ **Actions rapides** | Enregistrez vos scripts bash une fois, lancez-les sur un serveur — ou sur **tous les serveurs ouverts** — en un clic. Les actions peuvent poser des questions (listes, texte, boutons), télécharger des fichiers et piloter Cyberdog. |
+| ⚡ **Actions rapides** | Enregistrez vos scripts bash une fois, lancez-les sur un serveur — ou sur **tous les serveurs ouverts** — en un clic. Les actions peuvent poser des questions (listes, texte, boutons), télécharger des fichiers, piloter Cyberdog et se lancer toutes seules à l'ouverture d'un serveur ou d'un terminal. |
 | 🔌 **Nombreux protocoles** | SFTP, FTP/FTPS, S3 et compatibles (AWS, Google Cloud Storage, Backblaze B2, Wasabi…), Azure Blob et Files, WebDAV, SMB, Dropbox, OneDrive et Google Drive, dans le même explorateur. |
 | 🛡️ **Bastions** | Atteignez les serveurs privés par un bastion réutilisable, avec test du trajet et vérification des empreintes. |
 | 👥 **Équipes gratuites** | Partagez serveurs, scripts et chemins avec des rôles, des liens d'invitation et un historique. Le compte est facultatif. |
 | 🔐 **Coffres de secrets** | 1Password, Bitwarden, HashiCorp Vault, AWS Secrets Manager, Azure Key Vault et cinq autres : les identifiants sont lus à la connexion. |
 | 🔁 **Partagez votre configuration** | Export ZIP sélectif des groupes, serveurs, actions et chemins. Import depuis **Cyberduck, FileZilla, WinSCP, Transmit, WebSSH, MobaXterm, SecureCRT, PuTTY, Tabby, rclone** et votre configuration SSH, détectés tout seuls, mots de passe compris quand le logiciel le permet. |
-| 🎨 **Pensé pour être beau** | 7 thèmes, 14 langues, barres de défilement discrètes, autant d'onglets de serveurs que vous voulez. |
+| 🎨 **Pensé pour être beau** | 11 thèmes, 14 langues, barres de défilement discrètes, autant d'onglets de serveurs que vous voulez. |
 
 ---
 
@@ -73,12 +73,12 @@ FTP, S3, Azure, WebDAV et les drives cloud peuvent passer par un **proxy HTTP (C
 
 ## 🛡️ Bastions (rebonds SSH)
 
-Atteignez les serveurs visibles uniquement depuis un bastion, sans ouvrir d'abord un terminal sur le bastion. Dans la fiche d'un serveur, choisissez **Accès réseau → Via un bastion** et sélectionnez le bastion parmi vos serveurs.
+Atteignez les serveurs visibles uniquement depuis un bastion, sans ouvrir d'abord un terminal sur le bastion. Dans la section **Bastion** de la fiche d'un serveur, choisissez le bastion parmi vos serveurs dans **Accès réseau** (sinon il reste *Direct*).
 
 <img src="docs/screenshots/bastion.png" alt="Fiche serveur avec Via un bastion : ce poste, bastion, cible" width="100%">
 
 - **Principe :** Cyberdog se connecte au bastion en SSH, ouvre un canal vers le port SSH de la cible, puis démarre une **seconde session SSH depuis votre poste** à travers ce canal. La session finale reste chiffrée de bout en bout : le bastion voit où vous vous connectez, pas ce que vous faites, et ne reçoit jamais la clé privée de la cible. Rien à installer sur le bastion, dont le serveur SSH doit autoriser la redirection TCP.
-- **Réutilisable :** un bastion est une fiche serveur ordinaire, avec ses propres identifiants, utilisée par autant de serveurs que vous voulez. Un saut par serveur : un bastion ne peut pas passer lui-même par un autre bastion. Le bastion et la cible doivent se trouver dans le même espace (local, personnel ou la même équipe).
+- **Réutilisable :** un bastion est une fiche serveur ordinaire, avec ses propres identifiants, utilisée par autant de serveurs que vous voulez. Un bastion peut lui-même passer par un autre bastion, jusqu'à 4 rebonds. Le bastion et la cible doivent se trouver dans le même espace (local, personnel ou la même équipe).
 - **Testez le trajet avant d'enregistrer :** configuration, connexion SSH au bastion, canal vers la cible, authentification de la cible et vérification SFTP. Le test n'enregistre rien et ferme ses connexions temporaires.
 - **Empreintes :** les clés d'hôte du bastion et de la cible sont présentées pour vérification la première fois, une empreinte modifiée bloque la connexion, et la confiance peut être réinitialisée depuis la fiche du serveur.
 - **Authentification interactive :** phrases secrètes, invites keyboard-interactive ou MFA apparaissent à la connexion.
@@ -121,7 +121,7 @@ Voir le [guide de configuration et les fournisseurs étudiés](./docs/secret-vau
 
 ## ⚙️ Paramètres
 
-Le bouton **Paramètres** à côté de la langue — ou **Cyberdog → Paramètres…** sur macOS — regroupe la langue, le thème, l'éditeur par défaut et les mises à jour. Vous pouvez aussi choisir un dossier de configuration externe pour partager serveurs, groupes, actions rapides, chemins enregistrés et recherches favorites, tout en gardant les préférences personnelles sur chaque poste.
+Le bouton **Paramètres** à côté de la langue — ou **Cyberdog → Paramètres…** sur macOS — regroupe la langue, le thème, l'éditeur par défaut et les mises à jour, avec une page par sujet (Général, Serveurs, Actions rapides, Explorateur, Transferts, Éditeur…). Vous pouvez aussi choisir un dossier de configuration externe pour partager serveurs, groupes, actions rapides, chemins enregistrés et recherches favorites, tout en gardant les préférences personnelles sur chaque poste.
 
 La taille, la position et l’état maximisé de la fenêtre sont restaurés au lancement suivant. Si un écran est débranché, la fenêtre revient sur un écran disponible.
 
@@ -213,6 +213,10 @@ Gardez une longue liste lisible : **groupes** repliables (l'état est mémorisé
 
 <img src="docs/screenshots/groups.png" alt="Liste des serveurs organisée en groupes et favoris" width="100%">
 
+La fiche d'un serveur a une page par sujet : **Connexion** (type, hôte, identifiant, mot de passe ou clé), **Comportement**, **Bastion** et **Options**. Un récapitulatif à droite résume le serveur, et **Tester la connexion** le vérifie avant d'enregistrer, étape par étape.
+
+<img src="docs/screenshots/server-editor.png" alt="Fiche serveur, page Comportement : ouvrir le terminal automatiquement et lancer Disk report à la connexion, avec le récapitulatif et le bouton Tester la connexion" width="100%">
+
 Le menu clic droit permet aussi de dupliquer un serveur : les champs sont préremplis, sans créer de connexion ni recopier son identifiant.
 
 <img src="docs/screenshots/server-menu.png" alt="Menu d'un serveur avec l'action Dupliquer" width="100%">
@@ -290,6 +294,8 @@ Le groupe du fichier est conservé. Les modifications utilisent les droits du co
 ### Le terminal, là où vous travaillez
 
 Le terminal s'ouvre sous l'explorateur, démarre dans le dossier courant et reste ouvert quand vous changez de panneau. Un splitter permet de le redimensionner.
+
+**À l'ouverture d'un serveur**, Cyberdog peut faire la routine à votre place : **ouvrir le terminal automatiquement**, lancer une action rapide **à la connexion** (son résultat s'affiche dans la vue Actions rapides) et taper le script d'une action **dans chaque nouveau terminal**, par exemple pour changer de dossier ou charger un environnement. Réglez-le pour tous les serveurs dans *Paramètres → Serveurs*, ou pour un seul dans la page **Comportement** de sa fiche.
 
 ### Tableau de bord de santé
 
@@ -377,7 +383,7 @@ fi
 echo "cyberdog:download $FILE"
 ```
 
-`cyberdog:input VAR|Libellé|défaut` demande un texte et `cyberdog:buttons VAR|Question|Oui=yes|Non=no` affiche des boutons. Une action peut être réservée à un serveur, et un clic droit sur un serveur liste ses actions pour les lancer directement.
+`cyberdog:input VAR|Libellé|défaut` demande un texte et `cyberdog:buttons VAR|Question|Oui=yes|Non=no` affiche des boutons. Une action peut être réservée à un serveur, et un clic droit sur un serveur liste ses actions pour les lancer directement. Une action peut aussi se lancer toute seule à l'ouverture d'un serveur ou d'un terminal (voir [Le terminal](#le-terminal-là-où-vous-travaillez)).
 
 ### Gestionnaire de transferts et navigation distante
 
@@ -409,7 +415,7 @@ Le bouton ⚙️ en bas de la barre de droite la passe en **mode configuration**
 
 ### Thèmes et langues
 
-Système, Clair, Sombre, Minuit, Dracula, Forêt et Coucher de soleil — le terminal suit. L'interface existe en **14 langues** : English, Français, Deutsch, Italiano, Español, Português, 中文, العربية (de droite à gauche), हिन्दी, Русский, 日本語, 한국어, Türkçe et Bahasa Indonesia.
+Système, Clair, Lavande, Sable, Menthe, Sombre, Nébuleuse, Minuit, Dracula, Forêt et Coucher de soleil — le terminal et l'éditeur suivent. L'interface existe en **14 langues** : English, Français, Deutsch, Italiano, Español, Português, 中文, العربية (de droite à gauche), हिन्दी, Русский, 日本語, 한국어, Türkçe et Bahasa Indonesia.
 
 <table>
   <tr>

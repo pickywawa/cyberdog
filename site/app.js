@@ -6,6 +6,7 @@ try { const asked = new URLSearchParams(location.search).get('lang'); if (asked 
 const views = {
   explorer: { image:'assets/explorer.png', fr:'Fichiers distants, recherche, copier-coller entre serveurs et raccourcis clavier : un explorateur pensé pour le quotidien.', en:'Remote files, search, copy and paste between servers, keyboard shortcuts: an explorer built for everyday work.' },
   editor: { image:'assets/editor-split.png', fr:'L’éditeur de VS Code intégré : onglets, côte à côte, ⌘S enregistre directement sur le serveur.', en:'The VS Code editor, built in: tabs, side by side, ⌘S saves straight to the server.' },
+  server: { image:'assets/server-editor.png', fr:'Une fiche serveur par pages : connexion, comportement à l’ouverture, bastion et options, avec un récapitulatif et le test de connexion.', en:'A server editor in pages: connection, what happens when it opens, bastion and options, with a summary and a connection test.' },
   dashboard: { image:'assets/dashboard.png', fr:'CPU, mémoire, stockage et alertes : prenez le pouls de votre serveur.', en:'CPU, memory, storage and alerts: take your server’s pulse.' },
   docker: { image:'assets/docker-logs.png', fr:'Conteneurs et logs en direct, sans quitter votre espace de travail.', en:'Containers and live logs, without leaving your workspace.' },
   actions: { image:'assets/actions.png', fr:'Vos scripts enregistrés, lancés sur un serveur ou sur tous les serveurs ouverts, avec le résultat de chacun.', en:'Your saved scripts, run on one server or on every open server, with each result.' },

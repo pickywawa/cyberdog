@@ -1509,6 +1509,7 @@
 "imp.card_fresh_one":"가져올 서버 {n}개",
 "imp.card_done":"모든 서버를 이미 가져왔습니다",
 "imp.card_empty":"서버를 찾을 수 없습니다",
+"imp.card_deferred":"열어서 서버 찾기",
 "imp.card_locked":"마스터 비밀번호로 보호됨",
 "imp.menu_file":"파일에서",
 "imp.unsupported":"지원되지 않음",

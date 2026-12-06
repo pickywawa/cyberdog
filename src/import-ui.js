@@ -8,6 +8,7 @@ async function scanImportSources() {
 
 function importCardText(s) {
   if (s.error) return s.error
+  if (s.deferred) return t('imp.card_deferred')
   if (s.locked) return t('imp.card_locked')
   if (!s.total) return t('imp.card_empty')
   return s.fresh ? t('imp.card_fresh', { n: s.fresh }) : t('imp.card_done')

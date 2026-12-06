@@ -43,6 +43,9 @@ function normalize(e, ev) {
 
 function register({ ipcMain, dialog, getWin, servers, groups, groupByName, addGroup, saveServer, list }) {
   const sessions = new Map() // token -> { source, read, file }
+  // sources whose import the user opened in this session: macOS already asked for their app container, so the
+  // home page may count their servers from now on
+  const opened = new Set()
   const existingOf = n => servers().find(s => !s.teamId && serverKey(s) === n.match)
 
   async function load(source, read, opts = {}) {
@@ -59,11 +62,15 @@ function register({ ipcMain, dialog, getWin, servers, groups, groupByName, addGr
   }
 
   ipcMain.handle('import:sources', async () => {
-    const ev = env(), out = []
-    for (const s of sources(ev)) {
-      let loader = null, installed = false
+    const out = []
+    for (const s of sources(env())) {
+      // no access to other apps' containers until the user opens that import (see client-sources.js)
+      const ev = { ...env(), scan: !opened.has(s.id) }
+      let loader = null, installed = false, deferred = false
       try { installed = !!s.installed?.(ev) } catch {}
       try { loader = s.auto ? await s.auto(ev) : null } catch {}
+      try { deferred = !loader && installed && !!s.deferred?.(ev) } catch {}
+      if (deferred) { out.push({ id: s.id, label: s.label, installed: true, auto: true, deferred: true, pick: !!s.pick, master: !!s.master }); continue }
       if (!installed && !loader) { if (s.pick || s.unsupported) out.push({ id: s.id, label: s.label, installed: false, pick: !!s.pick, unsupported: s.unsupported }); continue }
       const item = { id: s.id, label: s.label, installed: true, auto: !!loader, pick: !!s.pick, unsupported: s.unsupported, master: !!s.master }
       if (loader) {
@@ -83,6 +90,7 @@ function register({ ipcMain, dialog, getWin, servers, groups, groupByName, addGr
   ipcMain.handle('import:preview', async (_, id, opts = {}) => {
     const ev = env(), s = sources(ev).find(x => x.id === id)
     if (!s || s.unsupported) throw new Error('Unsupported import source')
+    if (!opts.pick) opened.add(id)
     let sess = opts.token && sessions.get(opts.token)
     if (!sess || sess.source !== id) {
       const loader = !opts.pick && s.auto ? await s.auto(ev) : null

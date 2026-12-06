@@ -1509,6 +1509,7 @@
 "imp.card_fresh_one":"{n} server siap diimpor",
 "imp.card_done":"Semua server sudah diimpor",
 "imp.card_empty":"Tidak ada server",
+"imp.card_deferred":"Buka untuk mencari servernya",
 "imp.card_locked":"Dilindungi kata sandi utama",
 "imp.menu_file":"Dari berkas",
 "imp.unsupported":"tidak didukung",

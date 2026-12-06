@@ -1519,6 +1519,7 @@
 "imp.card_fresh_one":"Серверов для импорта: {n}",
 "imp.card_done":"Все серверы уже импортированы",
 "imp.card_empty":"Серверы не найдены",
+"imp.card_deferred":"Откройте, чтобы найти серверы",
 "imp.card_locked":"Защищено мастер-паролем",
 "imp.menu_file":"Из файла",
 "imp.unsupported":"не поддерживается",

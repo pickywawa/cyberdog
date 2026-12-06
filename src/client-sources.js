@@ -32,6 +32,12 @@ function walk(dir, re, rel = '', out = [], depth = 0) {
 const app = (env, mac, win = []) => env.platform === 'darwin'
   ? mac.some(n => exists(path.join('/Applications', n)) || exists(path.join(env.home, 'Applications', n)))
   : env.platform === 'win32' ? win.some(exists) : false
+// macOS asks the user before an app reads another app's container ("Cyberdog would like to access data from other
+// apps"), even for a mere existence check. The home page scan (env.scan) therefore leaves these folders alone: the
+// source shows as `deferred` and its data is read only when the user opens its import.
+const appContainer = (env, p) => env.platform === 'darwin' && ['Library/Containers', 'Library/Group Containers']
+  .some(dir => String(p).startsWith(path.join(env.home, dir) + path.sep))
+const reachable = env => p => !(env.scan && appContainer(env, p))
 const reg = async (env, key) => { try { return await env.exec('reg', ['query', key, '/s']) } catch { return '' } }
 
 // .reg export (regedit) -> the INI form `reg query` gives: [Sessions\name] + key=value
@@ -91,7 +97,8 @@ const SOURCES = [
   {
     id: 'cyberduck', label: 'Cyberduck', os: ['darwin', 'win32'],
     installed: env => app(env, ['Cyberduck.app'], [path.join(env.programFiles, 'Cyberduck')]),
-    auto: env => { const dir = duckDirs(env).find(d => listDir(d, /\.duck$/i).length); return dir ? { file: dir, read: () => readDucks(env, listDir(dir, /\.duck$/i)) } : null },
+    deferred: env => duckDirs(env).some(d => !reachable(env)(d)),
+    auto: env => { const dir = duckDirs(env).filter(reachable(env)).find(d => listDir(d, /\.duck$/i).length); return dir ? { file: dir, read: () => readDucks(env, listDir(dir, /\.duck$/i)) } : null },
     pick: { multi: true, extensions: ['duck'], read: (env, files) => readDucks(env, files) },
   },
   {
@@ -126,8 +133,9 @@ const SOURCES = [
   {
     id: 'transmit', label: 'Transmit', os: ['darwin'],
     installed: env => app(env, ['Transmit.app']),
+    deferred: env => transmitStores(env).some(p => !reachable(env)(p)),
     auto: env => {
-      const store = transmitStores(env).find(isFile)
+      const store = transmitStores(env).filter(reachable(env)).find(isFile)
       if (store) return { file: store, read: () => readTransmitStore(env, store) }
       const meta = listDir(transmitDir(env), /\.favoriteMetadata$/i)
       return meta.length ? { file: transmitDir(env), read: () => readTransmit(env, meta) } : null
@@ -136,8 +144,9 @@ const SOURCES = [
   },
   {
     id: 'webssh', label: 'WebSSH', os: ['darwin'],
-    installed: env => app(env, ['WebSSH.app']) || isFile(websshDb(env)),
-    auto: env => isFile(websshDb(env)) ? { file: websshDb(env), read: () => readWebssh(env, websshDb(env)) } : null,
+    installed: env => app(env, ['WebSSH.app']) || (reachable(env)(websshDb(env)) && isFile(websshDb(env))),
+    deferred: env => !reachable(env)(websshDb(env)),
+    auto: env => reachable(env)(websshDb(env)) && isFile(websshDb(env)) ? { file: websshDb(env), read: () => readWebssh(env, websshDb(env)) } : null,
     pick: { extensions: ['db'], read: (env, [f]) => readWebssh(env, f) },
   },
   { id: 'termius', label: 'Termius', os: ['darwin', 'win32', 'linux'], unsupported: 'termius', installed: env => app(env, ['Termius.app'], [path.join(env.localAppData, 'Programs', 'Termius')]) },
@@ -201,4 +210,4 @@ function readCrt(dir, opts) {
   return parsers.securecrt(files, opts)
 }
 
-module.exports = { SOURCES, regFileToIni, readText }
+module.exports = { SOURCES, regFileToIni, readText, appContainer }

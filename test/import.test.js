@@ -135,3 +135,45 @@ assert.strictEqual(normalize({ type: 'ssh', host: 'bad host', user: 'u' }, ev), 
 assert.strictEqual(normalize({ type: 'ssh', host: 'h', user: 'u', key: '/nonexistent/key' }, ev).keyDropped, true)
 assert.strictEqual(normalize({ type: 's3', host: 's3.amazonaws.com', url: 'https://s3.amazonaws.com', user: 'AK' }, ev).match, 's3|s3.amazonaws.com|443|ak')
 console.log('ok')
+
+// ---------- macOS: the home page scan never touches another app's container ----------
+// (macOS would ask "Cyberdog would like to access data from other apps" on every launch)
+;(async () => {
+  const fs = require('fs'), os = require('os'), path = require('path')
+  const { SOURCES, appContainer } = require('../src/client-sources')
+  const home = fs.mkdtempSync(path.join(os.tmpdir(), 'cyberdog-scan-'))
+  const put = (rel, text = '') => { const f = path.join(home, rel); fs.mkdirSync(path.dirname(f), { recursive: true }); fs.writeFileSync(f, text) }
+  put('Library/Containers/com.itimeteo.webssh/Data/Library/Application Support/webssh.db')
+  put('Library/Containers/com.panic.transmit.mas/Data/Library/Application Support/Transmit/Connections.transmitstore')
+  put('Library/Group Containers/G69SCX94XU.duck/Library/Application Support/duck/Bookmarks/a.duck', duck)
+  for (const app of ['WebSSH.app', 'Transmit.app', 'Cyberduck.app']) fs.mkdirSync(path.join(home, 'Applications', app), { recursive: true })
+  const ev = { home, appData: '', localAppData: '', programFiles: '', programFilesX86: '', platform: 'darwin', localUser: 'me', exec: async () => '' }
+  assert.ok(appContainer(ev, path.join(home, 'Library/Group Containers/x/y')))
+  assert.ok(!appContainer(ev, path.join(home, 'Library/Application Support/duck')))
+  assert.ok(!appContainer({ ...ev, platform: 'linux' }, path.join(home, 'Library/Containers/x')))
+
+  const touched = []
+  const spied = ['existsSync', 'statSync', 'readdirSync', 'readFileSync']
+  const original = Object.fromEntries(spied.map(name => [name, fs[name]]))
+  for (const name of spied) fs[name] = function (p, ...rest) { touched.push(String(p)); return original[name].call(fs, p, ...rest) }
+  const found = {}
+  try {
+    for (const s of SOURCES.filter(x => x.os.includes('darwin'))) {
+      const scan = { ...ev, scan: true }
+      const installed = !!s.installed?.(scan)
+      const loader = s.auto ? await s.auto(scan) : null
+      found[s.id] = { installed, auto: !!loader, deferred: !loader && installed && !!s.deferred?.(scan) }
+    }
+  } finally { Object.assign(fs, original) }
+  assert.deepStrictEqual(touched.filter(p => appContainer(ev, p)), [], 'scan read inside an app container')
+  for (const id of ['webssh', 'transmit', 'cyberduck']) assert.deepStrictEqual(found[id], { installed: true, auto: false, deferred: true }, id)
+
+  // once the user opens the import, the containers are read as before
+  for (const id of ['webssh', 'transmit', 'cyberduck']) assert.ok(await SOURCES.find(s => s.id === id).auto(ev), id + ' after opening')
+  // bookmarks outside the container: counted on the home page as usual
+  put('Library/Application Support/duck/Bookmarks/b.duck', duck)
+  const cyberduck = SOURCES.find(s => s.id === 'cyberduck')
+  assert.strictEqual((await cyberduck.auto({ ...ev, scan: true })).file, path.join(home, 'Library/Application Support/duck/Bookmarks'))
+  fs.rmSync(home, { recursive: true, force: true })
+  console.log('ok scan')
+})().catch(error => { console.error(error); process.exitCode = 1 })

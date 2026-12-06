@@ -1509,6 +1509,7 @@
 "imp.card_fresh_one":"İçe aktarılacak {n} sunucu",
 "imp.card_done":"Tüm sunucular zaten içe aktarıldı",
 "imp.card_empty":"Sunucu bulunamadı",
+"imp.card_deferred":"Sunucuları aramak için açın",
 "imp.card_locked":"Ana parolayla korunuyor",
 "imp.menu_file":"Bir dosyadan",
 "imp.unsupported":"desteklenmiyor",

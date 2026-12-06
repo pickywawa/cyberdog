@@ -1509,6 +1509,7 @@
 "imp.card_fresh_one":"{n} 台服务器待导入",
 "imp.card_done":"所有服务器均已导入",
 "imp.card_empty":"未找到服务器",
+"imp.card_deferred":"打开以查找其服务器",
 "imp.card_locked":"受主密码保护",
 "imp.menu_file":"从文件导入",
 "imp.unsupported":"不支持",

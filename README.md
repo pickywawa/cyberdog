@@ -529,6 +529,14 @@ The bilingual showcase is hosted at [pickywawa.github.io/cyberdog](https://picky
 
 Every version is on the [GitHub releases](https://github.com/pickywawa/cyberdog/releases) page.
 
+### 1.19.0
+
+- **When a server opens**: open the terminal automatically, run a quick action at connection (its result shows in the Quick actions view) and type an action's script into each new terminal, e.g. to change folder or load an environment. Set them for every server in Settings › Servers, or per server in its Behavior section ([#6](https://github.com/pickywawa/cyberdog/issues/6)).
+- **New server editor**: Connection, Behavior, Bastion and Options pages, server type cards, a live summary and a **Test the connection** button, now for direct SSH servers too. Network access stays direct unless you pick a bastion.
+- **Redesigned settings**, in the same style as the server editor.
+- **New themes**: Lavender, Sand and Mint (light) and Nebula (dark).
+- Fixed: no more black frame around the terminal.
+
 ### 1.18.0
 
 - **Local terminal**: open a shell of your own computer in a tab, or split the terminal to keep it next to the SSH session (not in the Mac App Store edition).

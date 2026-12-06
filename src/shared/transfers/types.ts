@@ -61,11 +61,19 @@ export interface SyncPairDraft {
   watch?: boolean
 }
 
+export type SyncState = 'idle' | 'stopped' | 'watching' | 'syncing' | 'error'
+
 export interface SyncPairView extends SyncPairDraft {
   id: string
-  state?: string
+  state: SyncState
   error?: string
-  [key: string]: unknown
+  /** deletions held back until the user reviews them */
+  pendingDeletes: number
+  conflicts: number
+  /** ms since the epoch of the last synchronization */
+  lastSync?: number
+  lastCount?: number
+  created?: number
 }
 
 export interface PaneComparison {
@@ -76,14 +84,25 @@ export interface PaneComparison {
 }
 
 /** A difference found by a comparison: what would be sent, deleted or is in conflict. */
+export type SyncKind = 'add' | 'modify' | 'delete' | 'conflict'
+
+/** a file or folder as it is on one side */
+export interface SyncSide {
+  dir?: boolean
+  size?: number
+  mtime?: number
+}
+
+/** A difference found by a comparison: what would be sent, deleted or is in conflict. */
 export interface SyncChange {
   rel: string
-  kind: string
+  kind: SyncKind
   dir?: boolean
   checked: boolean
   reason?: string
   localChanged?: boolean
-  [key: string]: unknown
+  local?: SyncSide
+  remote?: SyncSide
 }
 
 export interface SyncComparison {

@@ -1,5 +1,6 @@
 // Synchronized folders (sync-manager.js): a local folder kept in sync with a folder on a server, compared with a
 // preview, or watched and every change sent.
+import type { SyncComparison } from '@shared/transfers/types'
 import os from 'node:os'
 import path from 'node:path'
 import type { AppContext } from '../../core/app-context'
@@ -68,7 +69,7 @@ export function registerSync(ctx: AppContext, queue: TransferQueue, fileConnecti
   handle('sync:remove', id => manager.remove(String(id)))
   // target: a pair's id, or the two panes of a tab
   handle('sync:compare', target => {
-    if (typeof target === 'string') return manager.compare(target)
+    if (typeof target === 'string') return manager.compare(target) as Promise<SyncComparison>
     const local = connections.get(target?.localConn)?.local
     if (!local) throw new Error(t('sync.err_local'))
     return manager.compare({
@@ -76,7 +77,7 @@ export function registerSync(ctx: AppContext, queue: TransferQueue, fileConnecti
       remote: target.remote,
       local: local.nativePath(target.localPath),
       deleteRemote: false,
-    })
+    }) as Promise<SyncComparison>
   })
   handle('sync:apply', (token, rels, options) =>
     manager.apply(String(token), Array.isArray(rels) ? rels.map(String) : [], { watch: !!options?.watch }),

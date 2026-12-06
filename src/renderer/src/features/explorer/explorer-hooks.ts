@@ -15,6 +15,8 @@ export interface ExplorerHooks {
   managePaths: ((pane: Pane) => void) | null
   /** shown in the status line of each pane (the transfers) */
   statusWidget: Component | null
+  /** shown in the path bar of each pane, receiving the prop `pane` (the synchronized folder) */
+  pathBadge: Component | null
 }
 
 export const explorerHooks: ExplorerHooks = {
@@ -23,6 +25,7 @@ export const explorerHooks: ExplorerHooks = {
   openTab: () => {},
   managePaths: null,
   statusWidget: null,
+  pathBadge: null,
 }
 
 export function provideExplorerHooks(hooks: Partial<ExplorerHooks>): void {

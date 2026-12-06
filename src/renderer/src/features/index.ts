@@ -14,6 +14,7 @@ import { registerSshKeys } from './ssh-keys'
 import { registerServerEditor } from './server-editor'
 import { registerServerTab } from './server-tab'
 import { registerServerViews } from './server-views'
+import { registerSync } from './sync'
 import { registerTerminal } from './terminal'
 import { registerTunnels } from './tunnels'
 import { openSettings } from './settings/open-settings'
@@ -42,6 +43,7 @@ export function registerFeatures(): void {
   registerSshKeys()
   if (!api.mas) registerTunnels()
   registerSavedPaths()
+  registerSync()
   if (!api.mas)
     addSettingsPage({
       name: 'updates',

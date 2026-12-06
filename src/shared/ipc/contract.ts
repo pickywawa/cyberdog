@@ -186,7 +186,7 @@ export interface InvokeContract {
   'transfer:copyToServer': (connId: string, paths: string[], serverId: string, dir: string) => boolean
   'sync:list': (serverId?: string) => SyncPairView[]
   'sync:pick-local': (current?: string) => string | null
-  'sync:save': (pair: SyncPairDraft) => SyncPairView[]
+  'sync:save': (pair: SyncPairDraft) => SyncPairView
   'sync:remove': (id: string) => void
   'sync:compare': (target: string | PaneComparison) => SyncComparison
   'sync:apply': (token: string, rels: string[], options?: { watch?: boolean }) => SyncResult

@@ -1,13 +1,15 @@
 <script setup lang="ts">
 // Settings › Updates: download (or install) updates by themselves, and the state of the current one.
-import { computed } from 'vue'
+import { computed, onMounted } from 'vue'
 import { t } from '../../i18n'
+import { appVersion } from '../../layout/brand'
 import SettingCheck from '../../ui/settings/SettingCheck.vue'
 import type { SettingsDraft } from '../settings/settings-draft'
 import { useUpdate } from './update-store'
 
 const draft = defineModel<SettingsDraft>({ required: true })
 const update = useUpdate()
+onMounted(() => void update.load())
 
 const state = computed(() => update.state ?? { state: 'current' })
 /** where this copy can replace itself when Cyberdog quits, the setting reads "install automatically" */
@@ -21,7 +23,7 @@ const SUMMARY: Record<string, string> = {
 
 const summary = computed(() => {
   const current = state.value
-  if (current.state === 'current') return t('settings.update_current', { version: 'v' + update.version })
+  if (current.state === 'current') return t('settings.update_current', { version: 'v' + appVersion.value })
   if (current.state === 'ready')
     return t(current.installOnQuit ? 'settings.update_ready_quit' : 'settings.update_ready', {
       version: current.version,

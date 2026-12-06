@@ -40,7 +40,7 @@ module.exports = tseslint.config(
     ],
   },
   js.configs.recommended,
-  { languageOptions: { globals: { ...globals.node, ...globals.browser } } },
+  { languageOptions: { globals: { ...globals.node, ...globals.browser, __MAS__: 'readonly' } } },
   ...tseslint.configs.strict,
   ...vue.configs['flat/recommended'],
   {

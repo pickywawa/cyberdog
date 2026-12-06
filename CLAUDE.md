@@ -21,10 +21,13 @@ When asked to release or publish a version, every release ships its release note
 
 ## Mac App Store edition
 
-`build/mas/removed.js` and `build/mas-prepare.js` strip from that package what the App Sandbox does not allow
-(self-update, release notes, local terminal, tunnels, accounts…) together with their interface texts. A new text for a
-GitHub-only feature must be pruned there too; `node build/mas-prepare.js` fails when the package would still name
-the App Store or keep a removed key.
+`npm run build:mas` bundles the edition without what the App Sandbox does not allow (self-update, release notes,
+local terminal, tunnels, accounts, vaults, SMB and cloud drives), code and texts alike, as `build/mas/edition.js`
+lists it: main-process modules are replaced by `build/mas/stubs`, the interface registers those features under
+`if (!__MAS__)` (a build constant, so their code is left out), `// <mas-omit>` blocks are dropped and the texts of
+removed keys pruned (`build-tools/mas-edition.ts`). A new GitHub-only feature is registered under `!__MAS__` and its
+keys added to `REMOVED_KEYS`; `build/mas-check.js` fails when the bundles would still name the App Store, keep a
+removed text or module, or a vault logo. `npm run dist:mas` builds, checks and packages it.
 
 ## Running the app from the sources without touching the user's data
 

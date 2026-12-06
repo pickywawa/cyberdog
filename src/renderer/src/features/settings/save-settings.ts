@@ -1,5 +1,5 @@
 // Saving the settings dialog: a new configuration folder (copy the current configuration there?) reloads
-// everything that lives in it; turning on automatic downloads fetches an update already announced.
+// everything that lives in it; features follow the settings saved (onSettingsSaved).
 import { t } from '../../i18n'
 import { api } from '../../services/api'
 import { confirmChoice } from '../../ui/dialogs/ask'
@@ -7,7 +7,7 @@ import { toastError } from '../../ui/toast'
 import { useQuickActions } from '../actions/actions-store'
 import { useSavedPaths } from '../explorer/saved-paths-store'
 import { useServers } from '../servers/servers-store'
-import { useUpdate } from '../updates/update-store'
+import type { Settings } from '@shared/settings/types'
 import { patchOf, type SettingsDraft } from './settings-draft'
 import { useSettings } from './settings-store'
 
@@ -27,6 +27,15 @@ async function reloadConfiguration(): Promise<void> {
   ])
 }
 
+type SettingsPatch = ReturnType<typeof patchOf>
+
+/** what a feature does once the settings are saved, from the settings before and the changes */
+const savedHooks: Array<(before: Settings, patch: SettingsPatch) => void> = []
+
+export function onSettingsSaved(hook: (before: Settings, patch: SettingsPatch) => void): void {
+  savedHooks.push(hook)
+}
+
 /** -> saved */
 export async function saveSettings(draft: SettingsDraft): Promise<boolean> {
   const store = useSettings()
@@ -43,9 +52,7 @@ export async function saveSettings(draft: SettingsDraft): Promise<boolean> {
     }
     await store.update(patch)
     if (configChanged) await reloadConfiguration()
-    const update = useUpdate()
-    if (!before.autoDownload && patch.autoDownload && update.state?.state === 'available')
-      api.invoke('app:update:download').catch(toastError)
+    for (const hook of savedHooks) hook(before, patch)
     return true
   } catch (error) {
     toastError(error)

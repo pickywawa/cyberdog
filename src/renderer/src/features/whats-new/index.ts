@@ -1,16 +1,13 @@
 // "What's new" in a tab: opened by itself on the first launch of a newer version, and from the version beside the
-// logo. The Mac App Store edition has no release notes: nothing is shown there.
+// logo. Not in the Mac App Store edition (the App Store shows its own release notes).
 import type { Changelog } from '@shared/settings/types'
-import { ref } from 'vue'
 import { t } from '../../i18n'
+import { versionAction } from '../../layout/brand'
 import { api } from '../../services/api'
 import { onStarted } from '../../startup'
 import { toastError } from '../../ui/toast'
 import { useTabs } from '../tabs/tabs-store'
 import WhatsNewTab from './WhatsNewTab.vue'
-
-/** release notes exist in this edition: the version label opens them */
-export const hasReleaseNotes = ref(false)
 
 export async function openWhatsNew(changelog?: Changelog): Promise<void> {
   const tabs = useTabs()
@@ -36,7 +33,7 @@ export async function openWhatsNew(changelog?: Changelog): Promise<void> {
 async function checkWhatsNew(): Promise<void> {
   const changelog = await api.invoke('app:changelog').catch(() => null)
   if (!changelog?.entries.length) return
-  hasReleaseNotes.value = true
+  versionAction.value = { title: 'whatsnew.title', run: () => void openWhatsNew() }
   if (changelog.show) await openWhatsNew(changelog)
 }
 

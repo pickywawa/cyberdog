@@ -3,8 +3,10 @@
 import type { PublicServer } from '@shared/servers/types'
 import { t } from '../../i18n'
 import { api } from '../../services/api'
+import { confirmChoice } from '../../ui/dialogs/ask'
 import { openDialog } from '../../ui/dialogs/dialogs'
 import { formDialog } from '../../ui/dialogs/form'
+import type { MenuEntry } from '../../ui/menu/menu'
 import { toast, toastError } from '../../ui/toast'
 import { useServers } from '../servers/servers-store'
 import { connectorFields, mappingFields, unlockLabel, type VaultConnector, type VaultItem } from './vault-form'
@@ -92,3 +94,14 @@ export async function editVaultServer(server: PublicServer): Promise<void> {
     toastError(error)
   }
 }
+
+async function unpinVaultServer(server: PublicServer): Promise<void> {
+  if (!(await confirmChoice(t('srv.delete'), t('vault.confirm_unpin'), t('ctx.delete'), t('btn.cancel')))) return
+  useServers().servers = (await api.invoke('vaults:unpin', server.id)) as unknown as PublicServer[]
+}
+
+/** the menu of a server pinned from a vault: edit it, or unpin it */
+export const vaultEntries = (server: PublicServer): MenuEntry[] => [
+  { label: t('vault.edit_server'), icon: 'pencil', run: () => void editVaultServer(server) },
+  { label: t('vault.unpin'), icon: 'trash', run: () => void unpinVaultServer(server) },
+]

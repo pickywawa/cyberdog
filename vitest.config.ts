@@ -4,6 +4,7 @@ import { defineConfig } from 'vitest/config'
 
 export default defineConfig({
   plugins: [vue()],
+  define: { __MAS__: 'false' },
   resolve: {
     alias: {
       '@shared': resolve(__dirname, 'src/shared'),

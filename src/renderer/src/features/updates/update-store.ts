@@ -1,19 +1,18 @@
 // The state of the application's update, pushed by the main process (not in the Mac App Store edition).
 import type { UpdateState } from '@shared/settings/types'
 import { defineStore } from 'pinia'
-import { computed, ref, shallowRef } from 'vue'
+import { computed, shallowRef } from 'vue'
 import { api } from '../../services/api'
 import { toastError } from '../../ui/toast'
 
-export const useUpdate = defineStore('update', () => {
+// pure: left out of the bundles of the Mac App Store edition, where nothing uses it
+export const useUpdate = /* @__PURE__ */ defineStore('update', () => {
   const state = shallowRef<UpdateState>()
-  const version = ref('')
 
   api.on('app:update', next => (state.value = next))
 
   async function load(): Promise<void> {
-    version.value = await api.invoke('app:version')
-    if (!api.mas) state.value = await api.invoke('app:update:status').catch(() => undefined)
+    state.value = await api.invoke('app:update:status').catch(() => undefined)
   }
 
   /** with "install updates automatically", the update installs at quit without a word: no badge */
@@ -24,5 +23,5 @@ export const useUpdate = defineStore('update', () => {
 
   const act = (): Promise<void> => api.invoke('app:update:action').catch(toastError)
 
-  return { state, version, load, badgeShown, act }
+  return { state, load, badgeShown, act }
 })

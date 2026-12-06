@@ -19,12 +19,15 @@ export interface ServerHooks {
   edit(server: PublicServer | null, options?: { duplicate?: boolean }): void | Promise<void>
   /** the changes made to a team server */
   history(server: PublicServer): void
-  /** a server pinned from a vault */
+  /** a server pinned from a vault: its pencil, and the entries of its menu */
   editVaultServer(server: PublicServer): void
+  vaultEntries(server: PublicServer): MenuEntry[]
   /** the tunnels running for the server */
   activeTunnels(serverId: string): number
   /** how the server is reached (a bastion), shown under its address */
   connectionLabel(server: PublicServer): string
+  /** the logo of a secret vault, beside the servers pinned from it */
+  vaultLogo(provider: string | undefined): string | undefined
 }
 
 export const serverHooks: ServerHooks = {
@@ -33,8 +36,10 @@ export const serverHooks: ServerHooks = {
   edit: () => {},
   history: () => {},
   editVaultServer: () => {},
+  vaultEntries: () => [],
   activeTunnels: () => 0,
   connectionLabel: () => '',
+  vaultLogo: () => undefined,
 }
 
 export function provideServerHooks(hooks: Partial<ServerHooks>): void {

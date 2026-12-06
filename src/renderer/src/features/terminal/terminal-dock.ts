@@ -205,10 +205,12 @@ export function listenToTerminals(): void {
     pane.closed = true
     pane.term.write('\r\n' + RED(t('term.closed')) + DIM(t('term.reconnect_hint')))
   })
-  api
-    .invoke('lterm:available')
-    .then(available => (localTerminalAvailable.value = !!available))
-    .catch(() => {})
+  // the Mac App Store edition has no terminal of this computer
+  if (!__MAS__)
+    api
+      .invoke('lterm:available')
+      .then(available => (localTerminalAvailable.value = !!available))
+      .catch(() => {})
 }
 
 /** the themes of every terminal follow the theme of the application */

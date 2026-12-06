@@ -4,6 +4,7 @@ import workspaceI18nModule from '@shared/i18n/workspace-i18n.js'
 import actionCommandsModule from '@shared/actions/action-commands.js'
 import archiveModule from '@shared/files/archive.js'
 import configProfilesModule from '@shared/editor/config-profiles.js'
+import databasesModule from '@shared/databases/databases.js'
 import editorFilesModule from '@shared/editor/editor-files.js'
 import fileToolsModule from '@shared/files/file-tools.js'
 import kubeModule from '@shared/kube/kube.js'
@@ -235,3 +236,25 @@ export interface ConfigProfiles {
 }
 
 export const configProfiles = configProfilesModule as unknown as ConfigProfiles
+
+/** a Redis database of INFO keyspace: db0 → { name: '0', keys: 12, expires: 1 } */
+export interface RedisKeyspace {
+  name: string
+  keys?: number
+  expires?: number
+}
+
+export interface DatabaseTools {
+  SYSTEM_DBS: Record<'postgres' | 'mysql', string[]>
+  keyspace(info: Record<string, string>): RedisKeyspace[]
+  /** the commands of a Redis script, without comments */
+  redisLines(text: string): string[]
+  isReadRedis(line: string): boolean
+  splitSql(text: string, engine: string): string[]
+  isReadSql(statement: string, engine: string): boolean
+  /** a name quoted for PostgreSQL ("…") or MySQL (`…`) */
+  pgId(name: string): string
+  myId(name: string): string
+}
+
+export const databaseTools = databasesModule as unknown as DatabaseTools

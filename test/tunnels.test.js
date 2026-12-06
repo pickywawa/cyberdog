@@ -2,7 +2,7 @@
 const assert = require('assert')
 const net = require('net')
 const { EventEmitter } = require('events')
-const { normalize, describe, exposed, createTunnels } = require('../src/tunnels')
+const { normalize, describe, exposed, createTunnels } = require('../src/main/features/tunnels/tunnels')
 
 // ---------- definitions ----------
 assert.throws(() => normalize({ serverId: 's', type: 'nope', bindPort: 1 }), /tunnel.invalid_type/)

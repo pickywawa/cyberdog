@@ -1,5 +1,5 @@
 const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),os=require('node:os'),path=require('node:path'),{EventEmitter}=require('node:events'),{PassThrough}=require('node:stream')
-const {createRoutes,access,validate,chain}=require('../../src/workspace/bastions/route')
+const {createRoutes,access,validate,chain}=require('../../src/main/features/workspace/bastions/route')
 const b={id:'b',name:'Bastion',host:'jump.test',port:22,user:'jump'},target={id:'t',name:'Target',host:'private.test',port:22,user:'deploy',networkAccess:{version:1,mode:'bastion',bastionId:'b'}}
 const storage={isEncryptionAvailable:()=>true,encryptString:s=>Buffer.from(s).map(x=>x^51),decryptString:b=>Buffer.from(b).map(x=>x^51).toString()}
 function fixture({mfa=false,hold=false,denied=false,sftpError=false,authorize=async()=>{},permissionTTL=60000,promptTimeout=120000}={}){

@@ -7,10 +7,8 @@ import { startSshd, type Sshd } from './sshd'
 
 const LAUNCHER = path.join(__dirname, '..', 'launcher.cjs')
 
-export interface SeedServer {
-  id: string
-  name: string
-}
+/** The server saved in the profile when a scenario asks for an SSH server. */
+export const SEED_SERVER = { id: 'e2e-lab', name: 'E2E Lab' } as const
 
 export interface LaunchOptions {
   lang?: string
@@ -24,7 +22,6 @@ export interface CyberdogApp {
   temp: string
   /** A folder on the SSH server (the local disk), empty at start. */
   remote: string
-  server?: SeedServer
   close(): Promise<void>
 }
 
@@ -35,10 +32,9 @@ function writeProfile(profile: string, lang: string) {
   return data
 }
 
-function saveServer(data: string, sshd: Sshd): SeedServer {
+function saveServer(data: string, sshd: Sshd) {
   const server = {
-    id: 'e2e-lab',
-    name: 'E2E Lab',
+    ...SEED_SERVER,
     host: '127.0.0.1',
     port: sshd.port,
     user: os.userInfo().username,
@@ -47,7 +43,6 @@ function saveServer(data: string, sshd: Sshd): SeedServer {
     order: 0,
   }
   fs.writeFileSync(path.join(data, 'servers', `${server.id}.json`), JSON.stringify(server, null, 2))
-  return { id: server.id, name: server.name }
 }
 
 export async function launchCyberdog(options: LaunchOptions = {}): Promise<CyberdogApp> {
@@ -57,10 +52,9 @@ export async function launchCyberdog(options: LaunchOptions = {}): Promise<Cyber
   fs.mkdirSync(remote)
   const data = writeProfile(profile, options.lang ?? 'en')
   let sshd: Sshd | undefined
-  let server: SeedServer | undefined
   if (options.ssh) {
     sshd = await startSshd(temp)
-    server = saveServer(data, sshd)
+    saveServer(data, sshd)
   }
   const app = await electron.launch({
     args: [LAUNCHER],
@@ -73,7 +67,6 @@ export async function launchCyberdog(options: LaunchOptions = {}): Promise<Cyber
     page,
     temp,
     remote,
-    server,
     async close() {
       await app.close().catch(() => {})
       sshd?.stop()

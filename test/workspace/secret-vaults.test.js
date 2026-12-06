@@ -2,7 +2,7 @@ const assert = require('node:assert/strict')
 const fs = require('node:fs')
 const os = require('node:os')
 const path = require('node:path')
-const { createVaults, normalize, fieldsOf, endpoint, segments, cliExecutable } = require('../../src/workspace/secret-vaults')
+const { createVaults, normalize, fieldsOf, endpoint, segments, cliExecutable } = require('../../src/main/features/workspace/secret-vaults')
 const directory = fs.mkdtempSync(path.join(os.tmpdir(), 'cyberdog-vault-test-'))
 const safeStorage = { isEncryptionAvailable:()=>true, encryptString:s=>Buffer.from(s).map(n=>n^93), decryptString:b=>Buffer.from(b).map(n=>n^93).toString() }
 let allowed=true, requests=[],password='initial-password', cliCalls=[]

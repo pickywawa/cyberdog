@@ -3,7 +3,7 @@ const fs = require('fs')
 const os = require('os')
 const path = require('path')
 const { spawn } = require('child_process')
-const { HEALTH_SCRIPT, parseHealth, parseServices, UNIT_RE } = require('../src/health')
+const { HEALTH_SCRIPT, parseHealth, parseServices, UNIT_RE } = require('../src/main/features/health/health')
 
 // faux /proc : le CPU passe de (busy=100, idle=900) à (busy=150, idle=950) pendant le sleep => 50 %
 const proc = fs.mkdtempSync(path.join(os.tmpdir(), 'proc-'))

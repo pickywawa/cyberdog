@@ -1,10 +1,10 @@
 const assert = require('assert')
 const crypto = require('crypto')
-const { parseDuck } = require('../src/duck')
-const imp = require('../src/client-import')
-const sec = require('../src/client-secrets')
-const { regFileToIni } = require('../src/client-sources')
-const { normalize, serverKey } = require('../src/import-main')
+const { parseDuck } = require('../src/main/features/import/duck')
+const imp = require('../src/main/features/import/client-import')
+const sec = require('../src/main/features/import/client-secrets')
+const { regFileToIni } = require('../src/main/features/import/client-sources')
+const { normalize, serverKey } = require('../src/main/features/import/import-main')
 
 // ---------- Cyberduck ----------
 const duck = `<?xml version="1.0" encoding="UTF-8"?><plist version="1.0"><dict>
@@ -140,7 +140,7 @@ console.log('ok')
 // (macOS would ask "Cyberdog would like to access data from other apps" on every launch)
 ;(async () => {
   const fs = require('fs'), os = require('os'), path = require('path')
-  const { SOURCES, appContainer } = require('../src/client-sources')
+  const { SOURCES, appContainer } = require('../src/main/features/import/client-sources')
   const home = fs.mkdtempSync(path.join(os.tmpdir(), 'cyberdog-scan-'))
   const put = (rel, text = '') => { const f = path.join(home, rel); fs.mkdirSync(path.dirname(f), { recursive: true }); fs.writeFileSync(f, text) }
   put('Library/Containers/com.itimeteo.webssh/Data/Library/Application Support/webssh.db')

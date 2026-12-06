@@ -10,4 +10,10 @@ app.setPath('appData', profile)
 app.setVersion(require('../../package.json').version)
 
 const entry = process.env.CYBERDOG_E2E_MAIN || path.resolve(__dirname, '../..', require('../../package.json').main)
-require(entry)
+try {
+  require(entry)
+} catch (error) {
+  // fail fast: otherwise the test runner waits for a window that never opens
+  console.error(error)
+  app.exit(1)
+}

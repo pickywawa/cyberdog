@@ -5167,7 +5167,12 @@
   for(const [key,values] of Object.entries({"settings.vaults": ["Coffres de secrets", "Secret vaults"], "settings.vaults_desc": ["Connectez vos coffres et retrouvez vos serveurs dans Cyberdog.", "Connect vaults and access their servers in Cyberdog."]}))for(const language of Object.keys(D))D[language][key]=values[language==='fr'?0:1]
 
   for (const code of PACK_CODES) D[code] = {}
-  if (typeof module !== 'undefined') for (const code of PACK_CODES) PACKS[code] = require('./locales/' + code)
+  // explicit requires: the bundler of the main process follows only static paths
+  if (typeof module !== 'undefined') Object.assign(PACKS, {
+    es: require('./locales/es'), pt: require('./locales/pt'), zh: require('./locales/zh'), ar: require('./locales/ar'),
+    hi: require('./locales/hi'), ru: require('./locales/ru'), ja: require('./locales/ja'), ko: require('./locales/ko'),
+    tr: require('./locales/tr'), id: require('./locales/id'),
+  })
 
   const rules = {}
   function pluralKey(lang, key, n, has) {

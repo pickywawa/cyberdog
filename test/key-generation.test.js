@@ -1,6 +1,6 @@
 const assert = require('assert')
 const { utils } = require('ssh2')
-const { generateValidatedKeyPair } = require('../src/ssh-keys')
+const { generateValidatedKeyPair } = require('../src/main/features/keys/ssh-keys')
 ;(async () => {
   const good = await generateValidatedKeyPair('ed25519', { comment:'regression' })
   const blob = Buffer.from(good.public.split(' ')[1], 'base64')

@@ -3,7 +3,7 @@ const assert = require('assert')
 const fs = require('fs')
 const os = require('os')
 const path = require('path')
-const imp = require('../src/client-import')
+const imp = require('../src/main/features/import/client-import')
 
 // ---------- parser ----------
 const text = `Host bastion
@@ -46,8 +46,8 @@ const home = fs.mkdtempSync(path.join(os.tmpdir(), 'cyberdog-proxyjump-'))
 fs.mkdirSync(path.join(home, '.ssh'))
 fs.writeFileSync(path.join(home, '.ssh', 'config'), text)
 process.env.HOME = home; process.env.USERPROFILE = home // os.homedir() reads USERPROFILE on Windows
-const { validate } = require('../src/workspace/bastions/route')
-const { register } = require('../src/import-main')
+const { validate } = require('../src/main/features/workspace/bastions/route')
+const { register } = require('../src/main/features/import/import-main')
 const handlers = {}
 let store = [{ id: 'existing-bastion', name: 'My jump', host: 'jump.example.com', port: 2222, user: 'ops' }], n = 0
 register({

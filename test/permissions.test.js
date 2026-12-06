@@ -1,5 +1,5 @@
 const assert = require('node:assert/strict')
-const { parseUsers, applyAttributes } = require('../src/permissions')
+const { parseUsers, applyAttributes } = require('../src/main/features/files/permissions')
 const users = parseUsers('root:x:0:0::/root:/bin/bash\napp:x:1000:1000::/srv:/bin/bash\nalias:x:1000:1000::::\nbad:x:no:0::::\n')
 assert.deepEqual(users,[{name:'app',uid:1000},{name:'root',uid:0}])
 ;(async () => {

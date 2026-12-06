@@ -2,7 +2,7 @@
 // Monaco, the editor of VS Code, in the right panel of a server tab: several files open at once, one tab each, with
 // syntax colours, search / replace, multiple cursors and the VS Code shortcuts. Monaco is loaded the first time a
 // file is opened. Files keep their encoding and line endings (see editor-files.js and main.js editor:read / write).
-const MONACO = '../node_modules/monaco-editor/min/vs'
+const MONACO = '../../node_modules/monaco-editor/min/vs'
 let monacoReady = null
 function loadMonaco() {
   if (monacoReady) return monacoReady

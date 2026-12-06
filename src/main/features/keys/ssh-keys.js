@@ -2,7 +2,7 @@ const fs = require('fs')
 const path = require('path')
 const crypto = require('crypto')
 const { utils } = require('ssh2')
-const { readList, writeList } = require('./persistent-list')
+const { readList, writeList } = require('../../core/persistent-list')
 function publicInfo(text) {
   const line = text.trim()
   if (line.length > 64000 || /[\r\n\0]/.test(line) || !/^(ssh-|ecdsa-)/.test(line)) throw new Error('Invalid SSH public key')

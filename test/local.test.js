@@ -3,9 +3,9 @@ const assert = require('assert')
 const fs = require('fs')
 const os = require('os')
 const path = require('path')
-const { local } = require('../src/local-storage')
-const { smb, mountUrl } = require('../src/smb-storage')
-const { sftpOver } = require('../src/object-storage')
+const { local } = require('../src/main/features/storage/local-storage')
+const { smb, mountUrl } = require('../src/main/features/storage/smb-storage')
+const { sftpOver } = require('../src/main/features/storage/object-storage')
 
 const call = (s, m, ...a) => new Promise((ok, ko) => s[m](...a, (e, v) => e ? ko(e) : ok(v)))
 const text = async stream => { const c = []; for await (const x of stream) c.push(x); return Buffer.concat(c).toString() }

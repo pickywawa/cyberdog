@@ -1,9 +1,9 @@
 const assert = require('node:assert/strict')
 const fs = require('fs'), os = require('os'), path = require('path')
 const AdmZip = require('adm-zip')
-const c = require('../src/config-transfer')
-const { readList, writeList } = require('../src/persistent-list')
-const clients = require('../src/client-import')
+const c = require('../src/main/features/config-transfer/config-transfer')
+const { readList, writeList } = require('../src/main/core/persistent-list')
+const clients = require('../src/main/features/import/client-import')
 const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'cyberdog-bundle-'))
 try {
   const data = { groups: [{id:'g',name:'Production',favorite:true}], servers: [{id:'s',name:'API',host:'example.org',port:22,user:'app',group:'g',website:'https://example.org',tags:['production'],downloadDir:'/tmp/downloads',pass:'SECRET',fp:'HOSTKEY',key:'/key'}], actions: [{id:'a',name:'Status',script:'uptime'}], paths: [{id:'p',name:'Logs',path:'/srv/logs',serverId:'s'},{id:'p2',name:'Tmp',path:'/tmp'}] }

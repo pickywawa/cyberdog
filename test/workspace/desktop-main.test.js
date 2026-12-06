@@ -10,17 +10,17 @@ const cloud={state,init:async()=>state(),refresh:async()=>state(),
  async saveAsset(data){assets=[{...data,id:'shared-group'}];cloudHooks.onChange(state());return{serverId:'shared-group'}},
  async action(action,payload){if(action==='server_delete')cloudServers=cloudServers.filter(s=>s.id!==payload.id);if(action==='asset_delete')assets=assets.filter(a=>a.id!==payload.id);cloudHooks.onChange(state());return state()},
 }
-const mainFile=path.join(__dirname,'../../src/workspace/main.js'),stub={exports:{}}
+const mainFile=path.join(__dirname,'../../src/main/features/workspace/index.js'),stub={exports:{}}
 vm.runInNewContext(fs.readFileSync(mainFile,'utf8'),{module:stub,__dirname:path.dirname(mainFile),setInterval,Error,Buffer,require:name=>{
  if(name==='electron')return{app:{getPath:()=>directory},safeStorage:{isEncryptionAvailable:()=>true,encryptString:value=>Buffer.from(value),decryptString:value=>value.toString()},shell:{openExternal:async()=>{}},net:{fetch:async()=>{throw Error('unexpected request')}}}
  if(name==='./cloud-account')return{createCloudAccount:options=>{cloudHooks=options;return cloud}}
- if(name==='./config.json')return require('../../src/workspace/config.json')
- if(name==='../i18n')return{D}
- if(name==='./i18n')return require('../../src/workspace/i18n')
- if(name==='./server-auth')return require('../../src/workspace/server-auth')
- if(name==='./bastions/config')return require('../../src/workspace/bastions/config')
- if(name==='./bastions/route')return require('../../src/workspace/bastions/route')
- if(name==='./secret-vaults')return require('../../src/workspace/secret-vaults')
+ if(name==='./config.json')return require('../../src/main/features/workspace/config.json')
+ if(name==='../../../shared/i18n/i18n')return{D}
+ if(name==='../../../shared/i18n/workspace-i18n')return require('../../src/shared/i18n/workspace-i18n')
+ if(name==='./server-auth')return require('../../src/main/features/workspace/server-auth')
+ if(name==='./bastions/config')return require('../../src/main/features/workspace/bastions/config')
+ if(name==='./bastions/route')return require('../../src/main/features/workspace/bastions/route')
+ if(name==='./secret-vaults')return require('../../src/main/features/workspace/secret-vaults')
  return require(name)
 }})
 const ctx={readPrivateKey:()=>({text:'-----BEGIN PRIVATE KEY-----\nfixture-key\n-----END PRIVATE KEY-----'}),serverOptions:(v,f={})=>({website:v.website??f.website??'',tags:v.tags??f.tags??[],downloadDir:v.downloadDir??f.downloadDir??''}),servers:[{id:'local',name:'Local',host:'host',port:22,user:'user'}],groups:[],actions:[],savedPaths:[],conns:new Map(),pendingVaultClients:new Set(),accountIPC:(name,fn)=>handlers.set(name,fn),send:(...event)=>events.push(event),t:key=>key,persist:()=>saved++,saveGroups:()=>{},persistActions:()=>{},writePaths:()=>{},list:()=>[...ctx.servers,...(extension?.servers()||[])],allGroups:()=>[...ctx.groups,...(extension?.groups()||[])],allActions:()=>ctx.actions,allPaths:()=>ctx.savedPaths}

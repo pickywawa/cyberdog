@@ -1,5 +1,5 @@
 const assert = require('assert')
-const archive = require('../src/archive')
+const archive = require('../src/shared/files/archive')
 
 const q = s => `'${s.replace(/'/g, `'\\''`)}'`
 

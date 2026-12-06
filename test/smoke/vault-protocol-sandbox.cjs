@@ -1,7 +1,7 @@
 // Protocol sandbox, not vendor servers: real TLS and child processes with vendor-shaped fixtures.
 const fs=require('node:fs'),path=require('node:path'),os=require('node:os'),https=require('node:https'),assert=require('node:assert/strict')
 const {execFile,execFileSync}=require('node:child_process'),{Readable}=require('node:stream')
-const {createVaults}=require('../../src/workspace/secret-vaults')
+const {createVaults}=require('../../src/main/features/workspace/secret-vaults')
 const directory=fs.mkdtempSync(path.join(os.tmpdir(),'cyberdog-protocol-sandbox-'))
 const GUID='11111111-1111-4111-8111-111111111111',ENTRY='22222222-2222-4222-8222-222222222222'
 const safeStorage={isEncryptionAvailable:()=>true,encryptString:s=>Buffer.from(s).map(x=>x^77),decryptString:b=>Buffer.from(b).map(x=>x^77).toString()}

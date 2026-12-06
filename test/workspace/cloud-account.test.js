@@ -1,5 +1,5 @@
 const assert=require('node:assert/strict'),fs=require('node:fs'),os=require('node:os'),path=require('node:path')
-const{createCloudAccount,parseInvite}=require('../../src/workspace/cloud-account')
+const{createCloudAccount,parseInvite}=require('../../src/main/features/workspace/cloud-account')
 const directory=fs.mkdtempSync(path.join(os.tmpdir(),'cyberdog-account-'))
 const safeStorage={isEncryptionAvailable:()=>true,encryptString:s=>Buffer.from('protected:'+s),decryptString:b=>b.toString().replace(/^protected:/,'')}
 const config={supabaseUrl:'https://example.supabase.co',supabaseAnonKey:'public-only'}

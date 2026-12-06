@@ -1,5 +1,5 @@
-const {serverOptions}=require('./server-options')
-const {storageFields}=require('./server-type')
+const {serverOptions}=require('../servers/server-options')
+const {storageFields}=require('../../../shared/servers/server-type')
 const AdmZip = require('adm-zip')
 const fs = require('fs')
 const crypto = require('crypto')

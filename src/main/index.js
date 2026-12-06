@@ -1,10 +1,10 @@
-const localSshKeys=require('./local-ssh-keys')
-const {serverOptions}=require('./server-options')
-const serverType=require('./server-type')
-const objectStorage=require('./object-storage')
+const localSshKeys=require('./features/keys/local-ssh-keys')
+const {serverOptions}=require('./features/servers/server-options')
+const serverType=require('../shared/servers/server-type')
+const objectStorage=require('./features/storage/object-storage')
 const { app, BrowserWindow, Menu, ipcMain, dialog, safeStorage, nativeTheme, nativeImage, shell, screen, net, clipboard, powerMonitor } = require('electron')
 const path = require('path')
-const { hasCyberdogConfig, copyCyberdogConfig, initializeUserData } = require('./config-path')
+const { hasCyberdogConfig, copyCyberdogConfig, initializeUserData } = require('./core/config-path')
 app.setName('Cyberdog')
 // Keep the data location independent of the application bundle and release version.
 initializeUserData(app)
@@ -13,26 +13,27 @@ const { execFile } = require('child_process')
 const fs = require('fs')
 const os = require('os')
 const crypto = require('crypto')
-const { exportZip, readZip } = require('./share')
-const configTransfer = require('./config-transfer')
-const permissions = require('./permissions')
-const certificateTools = require('./certificates')
-const sshKeys = require('./ssh-keys')
+const { exportZip, readZip } = require('./features/config-transfer/share')
+const configTransfer = require('./features/config-transfer/config-transfer')
+const permissions = require('./features/files/permissions')
+const certificateTools = require('./features/certificates/certificates')
+const sshKeys = require('./features/keys/ssh-keys')
 const keyPassphrases = new Map()
-const { readList, writeList } = require('./persistent-list')
-const i18n = require('./i18n')
-const archive = require('./archive')
-const logfmt = require('./logs')
-const dockerfmt = require('./docker')
-const processModel = require('./processes')
-const scheduleModel = require('./schedules')
-const kubeModel = require('./kube')
-const dbModel = require('./databases')
-const { HEALTH_SCRIPT, parseHealth, SERVICES_CMD, parseServices, UNIT_RE, SVC_ACTIONS } = require('./health')
-const { restoreWindow } = require('./window-state')
-const whatsNew = require('./whats-new')
+const { readList, writeList } = require('./core/persistent-list')
+const i18n = require('../shared/i18n/i18n')
+const archive = require('../shared/files/archive')
+const logfmt = require('../shared/logs/logs')
+const dockerfmt = require('./features/docker/docker')
+const processModel = require('../shared/processes/processes')
+const scheduleModel = require('../shared/schedules/schedules')
+const kubeModel = require('../shared/kube/kube')
+const dbModel = require('../shared/databases/databases')
+const { HEALTH_SCRIPT, parseHealth, SERVICES_CMD, parseServices, UNIT_RE, SVC_ACTIONS } = require('./features/health/health')
+const { restoreWindow } = require('./core/window-state')
+const paths = require('./core/paths')
+const whatsNew = require('./features/updates/whats-new')
 
-const { Transfers } = require('./transfers')
+const { Transfers } = require('./features/transfers/transfers')
 let transferEngine
 const transfers = new Transfers((...args) => send(...args), path.join(app.getPath('userData'), 'transfers.json'), (job, resuming) => transferEngine.runJob(job, resuming))
 const posix = path.posix
@@ -56,11 +57,11 @@ const currentConfigRoot = () => {
 }
 
 const accountIPC = (channel, handler) => ipcMain.handle(channel, (event,...args) => {
-  const expected = require('node:url').pathToFileURL(path.join(__dirname,'index.html')).href
+  const expected = require('node:url').pathToFileURL(paths.rendererIndex()).href
   if(!win || event.sender!==win.webContents || event.senderFrame!==win.webContents.mainFrame || event.senderFrame.url.split(/[?#]/)[0]!==expected) throw new Error('access_denied')
   return handler(...args)
 })
-const extension=require('./workspace/main').createExtension({
+const extension=require('./features/workspace/index').createExtension({
  accountIPC,send:(...args)=>send(...args),conns,pendingVaultClients,list:()=>list(),t:(...a)=>t(...a),
  get servers(){return servers},set servers(value){servers=value},persist:()=>persist(),
  get groups(){return groups},set groups(value){groups=value},saveGroups:()=>saveGroups(),
@@ -182,7 +183,7 @@ ipcMain.handle('settings:set', (_, patch) => {
   return settings
 })
 const sessionFile = () => path.join(app.getPath('userData'), 'session.json')
-const { normalizeSession } = require('./session-state')
+const { normalizeSession } = require('./core/session-state')
 ipcMain.handle('session:get', () => {
   if (!settings.restoreConnections) return []
   try { const saved = JSON.parse(fs.readFileSync(sessionFile(), 'utf8')); return saved.configRoot === currentConfigRoot() ? normalizeSession(saved.tabs, servers) : [] } catch { return [] }
@@ -219,7 +220,7 @@ const send = (...a) => win && !win.isDestroyed() && win.webContents.send(...a)
 ipcMain.handle('app:version', () => app.getVersion())
 // ---------- "What's new" tab (src/changelog.json, built from the README release notes) ----------
 let changelog = []
-try { changelog = require('./changelog.json') } catch {}
+try { changelog = require('../shared/changelog.json') } catch {}
 let showWhatsNew = false
 function recordVersionLaunch() {
   // before this version, nothing recorded the version: a saved settings or window state means an update
@@ -236,7 +237,7 @@ ipcMain.handle('app:changelog', () => {
   showWhatsNew = false
   return { entries: changelog, current: app.getVersion(), installedOn: settings.installedOn || '', today: whatsNew.localDate(), show }
 })
-const updater = require('./updater')({ app, ipcMain, net, shell, dialog, send, t: (...a) => t(...a), getWindow: () => win, getSettings: () => settings })
+const updater = require('./features/updates/updater')({ app, ipcMain, net, shell, dialog, send, t: (...a) => t(...a), getWindow: () => win, getSettings: () => settings })
 
 async function connect(s, options = {}) {
   if(s.networkAccess&&s.networkAccess.mode!=='direct'){
@@ -448,7 +449,7 @@ ipcMain.handle('paths:delete', async (_, id) => { if(await extension.deleteAsset
 
 // ajoute un serveur venant d'un import (Cyberduck ou zip) sauf doublon host/port/user
 // ---------- Import from other clients (FileZilla, WinSCP, Cyberduck...) : see import-main.js ----------
-require('./import-main').register({ ipcMain, dialog, safeStorage, getWin: () => win, t, servers: () => servers, groups: () => groups, groupByName, addGroup: name => { const g = { id: crypto.randomUUID(), name }; groups.push(g); saveGroups(); return g }, saveServer, list, isMas })
+require('./features/import/import-main').register({ ipcMain, dialog, safeStorage, getWin: () => win, t, servers: () => servers, groups: () => groups, groupByName, addGroup: name => { const g = { id: crypto.randomUUID(), name }; groups.push(g); saveGroups(); return g }, saveServer, list, isMas })
 
 // ---------- Configuration bundles ----------
 const configData = () => ({ groups, servers, actions, paths: savedPaths })
@@ -520,8 +521,8 @@ ipcMain.handle('files:open', async (_, sid) => { const r = await openConn(sid); 
 // The local file system as a connection (local pane): '/' is the root, or the list of drives on Windows
 const LOCAL_SERVER = { id: 'local', type: 'local', name: 'Local' }
 async function openLocal() {
-  const id = crypto.randomUUID(), be = require('./local-storage').local()
-  conns.set(id, { sftp: require('./object-storage').sftpOver(be), tmp: [], server: LOCAL_SERVER, local: be })
+  const id = crypto.randomUUID(), be = require('./features/storage/local-storage').local()
+  conns.set(id, { sftp: require('./features/storage/object-storage').sftpOver(be), tmp: [], server: LOCAL_SERVER, local: be })
   const home = os.homedir().replace(/\\/g, '/')
   return { id, home: /^[A-Za-z]:/.test(home) ? '/' + home : home }
 }
@@ -531,7 +532,7 @@ ipcMain.handle('conn:close', (_, id) => { const c = conns.get(id); if (c?.client
 
 ipcMain.handle('sftp:list', async (_, id, dir, known) => {
   const s = S(id)
-  const resolved = await require('./sftp-navigation').resolveDirectory(s, dir, !!known)
+  const resolved = await require('./features/storage/sftp-navigation').resolveDirectory(s, dir, !!known)
   dir = resolved.path
   const selected = resolved.selected
   const items = (await P(s, 'readdir', dir)).filter(f => f.filename !== '.' && f.filename !== '..')
@@ -599,18 +600,18 @@ async function resolveRef(ref) {
   ref.connId = id
   return conns.get(id).sftp
 }
-transferEngine = require('./transfer-files')(transfers, resolveRef)
-const { sftpSide, uniqueTarget } = require('./transfer-files')
+transferEngine = require('./features/transfers/transfer-files')(transfers, resolveRef)
+const { sftpSide, uniqueTarget } = require('./features/transfers/transfer-files')
 
 // ---------- Synchronized folders (sync-manager.js) ----------
 // A local folder kept in sync with a folder on a server: compare + preview, or watch and send every change.
-const { SyncManager } = require('./sync-manager')
+const { SyncManager } = require('./features/sync/sync-manager')
 const pickedBookmarks = new Map() // folder -> security-scoped bookmark (sandboxed build: access after a restart)
 const syncManager = new SyncManager({
   file: path.join(app.getPath('userData'), 'sync-pairs.json'),
   dir: path.join(app.getPath('userData'), 'sync'),
   transfers,
-  side: async ref => { const s = await resolveRef(ref); return s ? sftpSide(s) : require('./transfer-files').diskSide },
+  side: async ref => { const s = await resolveRef(ref); return s ? sftpSide(s) : require('./features/transfers/transfer-files').diskSide },
   send: views => send('sync:update', views),
   notify: (text, error) => send('toast', text, !!error),
   t: (k, v) => t(k, v),
@@ -838,7 +839,7 @@ ipcMain.handle('files:chmod-recursive', async (_, id, root, mode, scope, owner) 
 // ---------- Éditeur interne ----------
 // Text is decoded and encoded again in the file's own encoding (see editor-files.js): saving never changes the bytes
 // of what was not edited. The date seen when opening protects against overwriting a file changed meanwhile.
-const editorFiles = require('./editor-files')
+const editorFiles = require('../shared/editor/editor-files')
 const secondsOf = t => Math.floor((typeof t === 'number' ? t : +t / 1000) || 0)
 ipcMain.handle('editor:read', async (_, id, p) => {
   const s = S(id), st = await P(s, 'stat', p)
@@ -871,7 +872,7 @@ ipcMain.handle('editor:write', async (_, id, p, text, encoding, seen, force) => 
   return { mtime: secondsOf(after.mtime), size: after.size }
 })
 // Check / apply a known configuration file on its SSH server (config-profiles.js builds the command from the path)
-const configProfiles = require('./config-profiles')
+const configProfiles = require('../shared/editor/config-profiles')
 ipcMain.handle('editor:config', async (_, id, p, profileId, action) => {
   const spec = configProfiles.command(p, profileId, action)
   if (!spec) throw new Error('invalid')
@@ -882,7 +883,7 @@ ipcMain.handle('editor:config', async (_, id, p, profileId, action) => {
 })
 // Monaco's web workers: their file names carry a hash that changes with each version
 ipcMain.handle('editor:workers', () => {
-  const dir = path.join(__dirname, '..', 'node_modules', 'monaco-editor', 'min', 'vs', 'assets')
+  const dir = paths.nodeModule('monaco-editor', 'min', 'vs', 'assets')
   const files = fs.readdirSync(dir)
   const pick = prefix => files.find(f => f.startsWith(prefix + '-') && f.endsWith('.js'))
   return { editor: pick('editor.worker'), json: pick('json.worker'), css: pick('css.worker'), html: pick('html.worker'), ts: pick('ts.worker') }
@@ -1169,7 +1170,7 @@ ipcMain.handle('action:run', async (_, id, script, vars) => {
   const c = getConn(id)
   if(script&&typeof script==='object')script=await extension.resolveAction(script,c.server)
   if(typeof script!=='string'||script.length>MAX_SCRIPT)throw new Error('invalid_script')
-  script = require('./action-commands').exports(vars) + script
+  script = require('../shared/actions/action-commands').exports(vars) + script
   const t0 = Date.now()
   const b64 = Buffer.from(script).toString('base64')
   const r = await exec(c.client, `bash -c "$(printf %s ${q(b64)} | base64 -d)"`, { timeout: 120000 })
@@ -1217,7 +1218,7 @@ ipcMain.handle('drag:prepare', async (_, id, paths) => {
   return out
 })
 ipcMain.on('drag:start', (e, files) => {
-  const icon = nativeImage.createFromPath(path.join(__dirname, 'assets/drag.png'))
+  const icon = nativeImage.createFromPath(paths.resource('drag.png'))
   e.sender.startDrag({ file: files[0], files, icon })
 })
 app.on('will-quit', () => { syncManager.close(); for (const c of conns.values()) try { c.pty?.kill(); c.sftp?.end?.() } catch {} // unmounts SMB shares
@@ -1672,19 +1673,19 @@ ipcMain.on('term:resize', (_, id, cols, rows) => {
 })
 
 // ---------- Local terminal (a shell of this computer) ----------
-require('./local-terminal').register({ ipcMain, conns, send, drop, isWin })
+require('./features/terminal/local-terminal').register({ ipcMain, conns, send, drop, isWin })
 
 // ---------- SSH tunnels (port forwarding) ----------
-const tunnelsMain = require('./tunnels-main').register({ ipcMain, app, send, extension, find, connect: (...a) => connect(...a), serverType, readList, writeList })
+const tunnelsMain = require('./features/tunnels/tunnels-main').register({ ipcMain, app, send, extension, find, connect: (...a) => connect(...a), serverType, readList, writeList })
 
 // ---------- Invitation links (cyberdog://invite/<token>) ----------
-const invites = require('./invite-links').register({ app, accountIPC, send, getWindow: () => win })
+const invites = require('./features/workspace/invite-links').register({ app, accountIPC, send, getWindow: () => win })
 if (!app.requestSingleInstanceLock()) app.quit()
 else app.on('second-instance', (_, argv) => invites.fromArgs(argv))
 
 // ---------- Fenêtre ----------
 app.whenReady().then(() => {
-  if (!isMas) require('./smb-storage').cleanupStaleMounts().catch(() => {}) // shares left mounted by a crash
+  if (!isMas) require('./features/storage/smb-storage').cleanupStaleMounts().catch(() => {}) // shares left mounted by a crash
   powerMonitor.on('resume', () => syncManager.rescanAll()) // events may have been missed while asleep
   loadSettings()
   recordVersionLaunch()
@@ -1693,7 +1694,7 @@ app.whenReady().then(() => {
   loadGroups()
   loadPaths()
   loadFavs()
-  if (!app.isPackaged) app.dock?.setIcon(path.join(__dirname, '../build/icon.png'))
+  if (!app.isPackaged) app.dock?.setIcon(paths.devIcon())
   if (isMac) {
     Menu.setApplicationMenu(Menu.buildFromTemplate([
       {
@@ -1727,10 +1728,10 @@ app.whenReady().then(() => {
     ...windowBounds,
     minWidth: Math.min(1040, windowBounds.width),
     minHeight: Math.min(560, windowBounds.height),
-    ...(isMac ? { titleBarStyle: 'hiddenInset', trafficLightPosition: { x: 16, y: 16 } } : app.isPackaged ? {} : { icon: path.join(__dirname, '../build/icon.png') }),
+    ...(isMac ? { titleBarStyle: 'hiddenInset', trafficLightPosition: { x: 16, y: 16 } } : app.isPackaged ? {} : { icon: paths.devIcon() }),
     show: false,
     backgroundColor: nativeTheme.shouldUseDarkColors ? '#16171d' : '#ffffff',
-    webPreferences: { preload: path.join(__dirname, 'preload.js'), contextIsolation:true, nodeIntegration:false, sandbox:true, additionalArguments: isMas ? ['--cyberdog-mas'] : [] },
+    webPreferences: { preload: paths.preloadScript(), contextIsolation:true, nodeIntegration:false, sandbox:true, additionalArguments: isMas ? ['--cyberdog-mas'] : [] },
   })
   win.webContents.setWindowOpenHandler(()=>({action:'deny'}))
   win.webContents.on('will-navigate',event=>event.preventDefault())
@@ -1757,6 +1758,6 @@ app.whenReady().then(() => {
     updater.check()
     setInterval(updater.check, 6 * 60 * 60 * 1000).unref()
   })
-  win.loadFile(path.join(__dirname, 'index.html'))
+  win.loadFile(paths.rendererIndex())
 })
 app.on('window-all-closed', () => app.quit())

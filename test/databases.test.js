@@ -1,5 +1,5 @@
 const assert = require('assert')
-const M = require('../src/databases')
+const M = require('../src/shared/databases/databases')
 
 // ---------- discovery ----------
 const snap = M.parseSnapshot(`@@PS

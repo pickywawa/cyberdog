@@ -38,11 +38,14 @@ export class CyberdogUi {
   }
 
   async fillServerForm(fields: { name: string; host: string; user: string }) {
-    for (const [key, value] of Object.entries(fields)) await this.dialog().getByTestId(`server-field-${key}`).fill(value)
+    for (const [key, value] of Object.entries(fields))
+      await this.dialog().getByTestId(`server-field-${key}`).fill(value)
   }
 
   async fillField(labelKey: string, value: string) {
-    await this.dialog().getByRole('textbox', { name: this.t(labelKey), exact: true }).fill(value)
+    await this.dialog()
+      .getByRole('textbox', { name: this.t(labelKey), exact: true })
+      .fill(value)
   }
 
   async submitDialog() {
@@ -75,7 +78,9 @@ export class CyberdogUi {
   }
 
   fileRow(name: string): Locator {
-    return this.explorer().getByTestId('file-row').filter({ has: this.page.getByTestId('file-name').getByText(name, { exact: true }) })
+    return this.explorer()
+      .getByTestId('file-row')
+      .filter({ has: this.page.getByTestId('file-name').getByText(name, { exact: true }) })
   }
 
   async fileNames(): Promise<string[]> {
@@ -112,8 +117,12 @@ export class CyberdogUi {
   }
 
   async setLanguage(lang: string) {
-    await this.dialog().getByRole('combobox', { name: this.t('settings.lang'), exact: true }).selectOption(lang)
-    await this.dialog().getByRole('button', { name: this.t('btn.save'), exact: true }).click()
+    await this.dialog()
+      .getByRole('combobox', { name: this.t('settings.lang'), exact: true })
+      .selectOption(lang)
+    await this.dialog()
+      .getByRole('button', { name: this.t('btn.save'), exact: true })
+      .click()
     this.lang = lang
   }
 

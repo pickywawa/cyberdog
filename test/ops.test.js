@@ -1,6 +1,6 @@
 const assert = require('assert')
-const { levelOf, normalize } = require('../src/logs')
-const { summarize } = require('../src/docker')
+const { levelOf, normalize } = require('../src/shared/logs/logs')
+const { summarize } = require('../src/main/features/docker/docker')
 
 // journalctl -o json
 const j = normalize('journal', JSON.stringify({ __REALTIME_TIMESTAMP: '1700000000123456', SYSLOG_IDENTIFIER: 'sshd', PRIORITY: '3', MESSAGE: 'Failed password for root' }))

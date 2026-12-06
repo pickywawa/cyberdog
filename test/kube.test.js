@@ -1,6 +1,6 @@
 const assert = require('assert')
 const { spawnSync } = require('child_process')
-const k = require('../src/kube')
+const k = require('../src/shared/kube/kube')
 
 // ---------- arguments ----------
 assert.deepStrictEqual(k.listArgs({ kind: 'pods', context: 'prod', namespace: 'web' }), ['get', 'pods', '-o', 'json', '--request-timeout=15s', '--context', 'prod', '-n', 'web'])

@@ -1,8 +1,8 @@
 const assert = require('node:assert/strict')
 const fs = require('fs'), os = require('os'), path = require('path'), cp = require('child_process')
 const { utils } = require('ssh2')
-const certs = require('../src/certificates')
-const keys = require('../src/ssh-keys')
+const certs = require('../src/main/features/certificates/certificates')
+const keys = require('../src/main/features/keys/ssh-keys')
 const temp = fs.mkdtempSync(path.join(os.tmpdir(), 'cyberdog-security-'))
 const shellQuote = s => "'" + s.replace(/'/g, "'\\''") + "'"
 ;(async () => {

@@ -7,7 +7,7 @@ const net = require('net')
 const http = require('http')
 const https = require('https')
 const { spawn } = require('child_process')
-const { open, azure } = require('../src/object-storage')
+const { open, azure } = require('../src/main/features/storage/object-storage')
 
 const call = (s, m, ...a) => new Promise((ok, ko) => s[m](...a, (e, v) => e ? ko(e) : ok(v)))
 const KEY = 'Eby8vdM02xNOcqFlqUwJPLlmEtlCDXJ1OUzFT50uSRZ6IFsuFq2UVErCz4I6tq/K1SZFPTOtr/KBHBeksoGMGw=='

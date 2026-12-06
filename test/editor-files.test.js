@@ -1,7 +1,7 @@
 // Built-in editor files: whatever the encoding, an open / save without edits gives back the same bytes, and an edit
 // is written in the file's own encoding. Binary files are refused; unknown characters stop the save.
 const assert = require('assert')
-const { decode, encode, languageFor, MAX_SIZE } = require('../src/editor-files')
+const { decode, encode, languageFor, MAX_SIZE } = require('../src/shared/editor/editor-files')
 
 const roundTrip = (bytes, expected) => {
   const d = decode(bytes)

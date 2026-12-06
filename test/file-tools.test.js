@@ -1,6 +1,6 @@
 // Explorer helpers: name filters, file URLs, type to select.
 const assert = require('assert')
-const { apply, active, fileUrl, typeAhead } = require('../src/file-tools')
+const { apply, active, fileUrl, typeAhead } = require('../src/shared/files/file-tools')
 
 const entries = ['node_modules', 'app.log', 'App.LOG', '.env', '.git', 'index.js', 'a.log.gz', 'x1.txt', 'x10.txt'].map(name => ({ name }))
 const names = f => apply(entries, f).map(e => e.name)

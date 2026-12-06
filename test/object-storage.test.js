@@ -3,8 +3,8 @@ const http = require('http')
 const fs = require('fs')
 const os = require('os')
 const path = require('path')
-const { open, sign } = require('../src/object-storage')
-const { storageFields } = require('../src/server-type')
+const { open, sign } = require('../src/main/features/storage/object-storage')
+const { storageFields } = require('../src/shared/servers/server-type')
 
 const call = (sftp, m, ...a) => new Promise((ok, ko) => sftp[m](...a, (e, v) => e ? ko(e) : ok(v)))
 
@@ -80,7 +80,7 @@ const call = (sftp, m, ...a) => new Promise((ok, ko) => sftp[m](...a, (e, v) => 
   }).listen(0)
   await new Promise(r => s3srv.on('listening', r))
   const s3url = `http://127.0.0.1:${s3srv.address().port}`
-  const { s3 } = require('../src/object-storage')
+  const { s3 } = require('../src/main/features/storage/object-storage')
   const be = s3({ url: s3url, region: 'us-east-1', bucket: 'bkt', partSize: 10 }, { accessKey: 'ak', secret: 'sk', token: 'tok' })
   await be.ping()
   assert(tokens > 0)
@@ -123,7 +123,7 @@ const call = (sftp, m, ...a) => new Promise((ok, ko) => sftp[m](...a, (e, v) => 
   assert.throws(() => storageFields({ type: 'azure', user: 'a/b' }), /invalid_server/)
 
   // Presigned URL: reference vector from the AWS documentation
-  const { presign, s3: s3backend } = require('../src/object-storage')
+  const { presign, s3: s3backend } = require('../src/main/features/storage/object-storage')
   assert(presign({ url: 'https://examplebucket.s3.amazonaws.com/test.txt', region: 'us-east-1', accessKey: 'AKIAIOSFODNN7EXAMPLE', secret: 'wJalrXUtnFEMI/K7MDENG/bPxRfiCYEXAMPLEKEY', expires: 86400, date: new Date('2013-05-24T00:00:00Z') }).endsWith('Signature=aeeed9bbccd4d02ee5c0109b86d86835f995330da4c265957d157751f604d404'))
   const linkBe = s3backend({ url: 'https://s3.eu-west-1.amazonaws.com', region: 'eu-west-1', bucket: 'bkt' }, { accessKey: 'ak', secret: 'sk', token: 'tok' })
   const link = new URL(await linkBe.link('/a b.txt', 999999999))
@@ -132,7 +132,7 @@ const call = (sftp, m, ...a) => new Promise((ok, ko) => sftp[m](...a, (e, v) => 
   assert.strictEqual(link.searchParams.get('X-Amz-Security-Token'), 'tok')
 
   // AWS profiles: static keys, credential_process, role assumption (STS), IAM Identity Center (SSO), environment
-  const { awsCredentials } = require('../src/aws-credentials')
+  const { awsCredentials } = require('../src/main/features/storage/aws-credentials')
   const crypto = require('crypto')
   const home = fs.mkdtempSync(path.join(os.tmpdir(), 'cd-aws-'))
   fs.mkdirSync(path.join(home, '.aws', 'sso', 'cache'), { recursive: true })

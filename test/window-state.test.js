@@ -1,5 +1,5 @@
 const assert = require('assert')
-const { restoreWindow } = require('../src/window-state')
+const { restoreWindow } = require('../src/main/core/window-state')
 const displays = [{ workArea: { x: 0, y: 25, width: 1920, height: 1055 } }, { workArea: { x: -1440, y: 0, width: 1440, height: 900 } }]
 assert.deepStrictEqual(restoreWindow(null, displays), { width: 1280, height: 800 })
 const bounds = { x: 100, y: 100, width: 1300, height: 850 }

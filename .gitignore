@@ -15,3 +15,6 @@ build/mas/generated/
 # Playwright
 test-results/
 playwright-report/
+
+# Build output
+out/

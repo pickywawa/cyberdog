@@ -1,6 +1,6 @@
 const assert = require('assert')
 const { spawnSync } = require('child_process')
-const model = require('../src/processes')
+const model = require('../src/shared/processes/processes')
 const { SNAPSHOT, parse, observe, identity, group, signal, details } = model
 const cid = 'a'.repeat(64)
 const raw = `@@META

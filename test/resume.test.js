@@ -4,9 +4,9 @@ const assert = require('assert')
 const fs = require('fs')
 const os = require('os')
 const path = require('path')
-const { Transfers } = require('../src/transfers')
-const { local } = require('../src/local-storage')
-const { sftpOver } = require('../src/object-storage')
+const { Transfers } = require('../src/main/features/transfers/transfers')
+const { local } = require('../src/main/features/storage/local-storage')
+const { sftpOver } = require('../src/main/features/storage/object-storage')
 
 ;(async () => {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'cd-resume-'))
@@ -28,7 +28,7 @@ const { sftpOver } = require('../src/object-storage')
     }
     const sessions = { a: session(serverA), b: session(serverB), slow: session(serverA, false) }
     let engine
-    const make = file => { const m = new Transfers(() => {}, file, (job, resuming) => engine.runJob(job, resuming)); engine = require('../src/transfer-files')(m, ref => ref.disk ? null : sessions[ref.serverId]); return m }
+    const make = file => { const m = new Transfers(() => {}, file, (job, resuming) => engine.runJob(job, resuming)); engine = require('../src/main/features/transfers/transfer-files')(m, ref => ref.disk ? null : sessions[ref.serverId]); return m }
     let m = make(store)
     const job = (src, dst, target = '/tree') => m.run('c', 'upload', 'tree', { refs: { src, dst }, serverIds: ['a'], top: [{ source: path.join(disk, 'tree'), target }] })
 

@@ -3,7 +3,7 @@ const fs = require('fs')
 const os = require('os')
 const path = require('path')
 const AdmZip = require('adm-zip')
-const { exportZip, readZip } = require('../src/share')
+const { exportZip, readZip } = require('../src/main/features/config-transfer/share')
 
 ;(async () => {
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'share-test-'))

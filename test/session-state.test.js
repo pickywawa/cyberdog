@@ -1,5 +1,5 @@
 const assert = require('assert')
-const { normalizeSession } = require('../src/session-state')
+const { normalizeSession } = require('../src/main/core/session-state')
 const servers = [{ id:'a' }, { id:'b' }]
 assert.deepEqual(normalizeSession(null, servers), [])
 assert.deepEqual(normalizeSession([{serverId:'a',terminal:true,password:'secret',command:'rm anything',paths:['/var/www','/etc','/tmp']}, {serverId:'deleted'}, null, {serverId:'b',terminal:'yes',paths:['relative', 42, '/ok\0bad', '/srv']}], servers),

@@ -6,7 +6,7 @@ const net = require('net')
 const path = require('path')
 const FtpSrv = require('ftp-srv')
 const bunyan = require('bunyan')
-const { open } = require('../src/object-storage')
+const { open } = require('../src/main/features/storage/object-storage')
 
 const call = (s, m, ...a) => new Promise((ok, ko) => s[m](...a, (e, v) => e ? ko(e) : ok(v)))
 const freePort = () => new Promise(ok => { const s = net.createServer().listen(0, '127.0.0.1', () => { const p = s.address().port; s.close(() => ok(p)) }) })

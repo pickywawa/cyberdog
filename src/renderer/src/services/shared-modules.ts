@@ -4,6 +4,7 @@ import workspaceI18nModule from '@shared/i18n/workspace-i18n.js'
 import archiveModule from '@shared/files/archive.js'
 import fileToolsModule from '@shared/files/file-tools.js'
 import logsModule from '@shared/logs/logs.js'
+import processesModule from '@shared/processes/processes.js'
 import shortcutsModule from '@shared/shortcuts/shortcuts.js'
 
 export interface I18nCatalog {
@@ -78,6 +79,56 @@ export interface LogTools {
 }
 
 export const logTools = logsModule as unknown as LogTools
+
+/** a process of a snapshot, as the shared model reads and observes it (shared/processes/processes.js) */
+export interface ObservedProcess {
+  pid: number
+  ppid: number
+  user: string
+  /** ps state: R, S, D (blocked), Z (zombie)… */
+  state: string
+  rss: number
+  /** seconds since it started */
+  age: number
+  name: string
+  command: string
+  ticks: number
+  /** its start time in clock ticks: with the pid, its identity (a pid can be reused) */
+  start: string
+  service?: string
+  container?: string
+  /** % of one core since the previous snapshot; null on the first one */
+  cpu: number | null
+  alerts: Array<{ key: string; ratio?: string; seconds?: number; size?: number }>
+}
+
+export interface ObservedSnapshot {
+  list: ObservedProcess[]
+  uptime: number
+  memTotal: number
+  memUsed: number
+  /** % of the whole machine since the previous snapshot */
+  cpu: number | null
+}
+
+export interface ProcessSample {
+  ts: number
+  cpu: number | null
+  rss: number
+}
+
+export interface ProcessTools {
+  identity(process: Pick<ObservedProcess, 'pid' | 'start'>): string
+  /** adds cpu and alerts to the processes, from the previous snapshot and the history (updated) */
+  observe(
+    snapshot: unknown,
+    previous: ObservedSnapshot | null,
+    histories: Map<string, ProcessSample[]>,
+  ): ObservedSnapshot
+  group(list: ObservedProcess[], mode: string): Array<{ name: string; list: ObservedProcess[] }>
+}
+
+export const processTools = processesModule as unknown as ProcessTools
 export const fileTools = fileToolsModule as unknown as FileTools
 export const archiveTools = archiveModule as unknown as ArchiveTools
 export const shortcuts = shortcutsModule as unknown as Shortcuts

@@ -1,7 +1,8 @@
 // Keyboard shortcuts (issue #1): the table of src/shared/shortcuts says which action a key is, in which context; each
 // feature handles its own actions. "Mod" is ⌘ on macOS, Ctrl elsewhere.
 import { api } from '../../services/api'
-import { shortcuts, type ShortcutContext, type ShortcutMatch } from '../../services/shared-modules'
+import * as shortcuts from './bindings'
+import type { ShortcutContext, ShortcutMatch } from './bindings'
 import { dialogStack } from '../../ui/dialogs/dialogs'
 import { menuState } from '../../ui/menu/menu'
 

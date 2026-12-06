@@ -2,7 +2,8 @@
 // rows of results (by column name), CSV, the database to start the editor in.
 import type { DbCell, DbEngine, DbInstance, DbTable } from '@shared/ops/types'
 import type { Translate } from '../../i18n'
-import { databaseTools } from '../../services/shared-modules'
+import * as dbCommon from '@shared/databases/common'
+import * as sqlModel from '@shared/databases/sql'
 import { uptimeText } from '../dashboard/health'
 
 export type DbView = 'overview' | 'data' | 'sql' | 'activity' | 'users' | 'logs'
@@ -107,9 +108,7 @@ export const tableLabel = (table: TableRef, db: string): string =>
   (table.schema && table.schema !== 'public' && table.schema !== db ? table.schema + '.' : '') + table.name
 
 export const tableIdent = (engine: DbEngine, table: TableRef): string =>
-  engine === 'postgres'
-    ? `${databaseTools.pgId(table.schema)}.${databaseTools.pgId(table.name)}`
-    : databaseTools.myId(table.name)
+  engine === 'postgres' ? `${sqlModel.pgId(table.schema)}.${sqlModel.pgId(table.name)}` : sqlModel.myId(table.name)
 
 /** the database the editor starts in: the login's, the container's, else the first that is not a system one */
 export function defaultDatabase(instance: DbInstance, names: readonly string[]): string {
@@ -117,7 +116,7 @@ export function defaultDatabase(instance: DbInstance, names: readonly string[]):
   const own = instance.database && names.includes(instance.database) ? instance.database : null
   if (instance.engine === 'postgres')
     return (instance.source === 'docker' && own) || names.find(name => name !== 'postgres') || 'postgres'
-  return own || names.find(name => !databaseTools.SYSTEM_DBS.mysql.includes(name)) || ''
+  return own || names.find(name => !dbCommon.SYSTEM_DBS.mysql.includes(name)) || ''
 }
 
 /** a session: working (long: warn), idle in a transaction (warn), or idle */

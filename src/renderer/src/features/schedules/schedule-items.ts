@@ -2,7 +2,8 @@
 // the server's wall clock: times are milliseconds read through the UTC getters (pure functions).
 import type { CronEntry, PeriodicJob, ScheduleSnapshot, SystemdTimer } from '@shared/ops/types'
 import type { Translate } from '../../i18n'
-import { scheduleTools, type CronSchedule } from '../../services/shared-modules'
+import * as scheduleTools from '@shared/schedules/cron'
+import type { CronSchedule } from '@shared/schedules/cron'
 import { uptimeText } from '../dashboard/health'
 
 export type ScheduleFilter = 'all' | 'cron' | 'timers' | 'failed'

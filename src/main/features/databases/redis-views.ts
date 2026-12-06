@@ -1,5 +1,5 @@
 // The Redis views of the database panel: a fixed set of commands, built in databases.js.
-import dbModel from '../../../shared/databases/databases'
+import * as redisModel from '../../../shared/databases/redis'
 import type { DbTarget } from './db-client'
 
 type Args = Record<string, unknown> & { db?: string }
@@ -8,9 +8,9 @@ type ErrorReply = { error?: string } | null | undefined
 
 const MAX_KEYS = 1000
 const MAX_KEY_LENGTH = 4096
-const R = dbModel.REDIS
+const R = redisModel.REDIS
 
-const parse = (text: string | undefined): Reply => dbModel.parseRedis(text ?? '')
+const parse = (text: string | undefined): Reply => redisModel.parseRedis(text ?? '')
 
 function failed(reply: Reply): void {
   const error = (reply as ErrorReply)?.error
@@ -53,16 +53,16 @@ async function key(target: DbTarget, a: Args) {
 }
 
 export async function redisView(target: DbTarget, op: string, a: Args) {
-  const one = async (commands: unknown) => parse((await target.client.redis(target, commands))[0])
+  const one = async (commands: redisModel.RedisCommand[]) => parse((await target.client.redis(target, commands))[0])
   switch (op) {
     case 'overview':
-      return { info: dbModel.parseInfo(await one(R.overview())) }
+      return { info: redisModel.parseInfo(await one(R.overview())) }
     case 'keys':
       return keys(target, a)
     case 'key':
       return key(target, a)
     case 'activity':
-      return { clients: dbModel.parseClients(await one(R.activity())) }
+      return { clients: redisModel.parseClients(await one(R.activity())) }
     case 'kill': {
       failed(await one(R.kill(a.pid)))
       return { ok: true }

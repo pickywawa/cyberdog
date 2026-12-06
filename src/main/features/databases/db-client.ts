@@ -1,14 +1,18 @@
 // Database clients of the server (psql, mysql / mariadb, redis-cli, on the server or in a Docker container): finding
 // the instances, then running SQL or Redis commands with the saved login.
 import type { DbDiscovery } from '@shared/ops/types'
-import dbModel from '../../../shared/databases/databases'
+import type { FoundInstance } from '../../../shared/databases/discovery'
+import * as clientModel from '../../../shared/databases/clients'
+import * as discoveryModel from '../../../shared/databases/discovery'
+import * as redisModel from '../../../shared/databases/redis'
+import * as sqlModel from '../../../shared/databases/sql'
 import type { AppContext } from '../../core/app-context'
 import { decryptSecret } from '../../core/secrets'
 import { exec, execSplit, lastLines, type SplitResult } from '../../core/shell'
 import { docker, type Shell } from '../docker/docker-cli'
 import { DbLogins } from './logins'
 
-export type Instance = Record<string, unknown> & { id: string; engine: string }
+export type Instance = FoundInstance
 
 /** An instance found on a connected server, and the client that talks to it. */
 export interface DbTarget {
@@ -32,18 +36,7 @@ export interface SqlOptions {
   maxRows?: number
 }
 
-export interface SqlResult {
-  results: Array<{ rows: string[][] } & Record<string, unknown>>
-  error?: { message: string } | null
-  cut?: boolean
-  [field: string]: unknown
-}
-
-/** databases.js's command builder (its options are only known from their default value). */
-const buildCommand = dbModel.command as (
-  conn: Record<string, unknown>,
-  options: { tool: string; db?: string },
-) => { cmd: string; needsSudoPassword: boolean }
+export type SqlResult = sqlModel.SqlRun & { cut?: boolean }
 
 const SUDO_REFUSED = /sudo: a (terminal|password) is required|sudo: no tty|is not in the sudoers/i
 const CONTAINER_NAME = /^[A-Za-z0-9][A-Za-z0-9_.-]*$/
@@ -63,18 +56,18 @@ export class DbClient {
   }
 
   async discover(connection: Shell): Promise<DbDiscovery> {
-    const result = await exec(connection.client, 'sh -s', { input: dbModel.SNAPSHOT, timeout: 20000 })
-    const snapshot = dbModel.parseSnapshot(result.out)
+    const result = await exec(connection.client, 'sh -s', { input: discoveryModel.SNAPSHOT, timeout: 20000 })
+    const snapshot = discoveryModel.parseSnapshot(result.out)
     const containers = snapshot.bins.includes('docker') ? await this.containers(connection) : []
     // sudo: without password (NOPASSWD), with the saved password of the server, or not at all
     if (snapshot.sudo === 'nopass') connection.dbSudo = 'nopass'
     else connection.dbSudo = decryptSecret(connection.server?.pass) ? 'pass' : 'no'
-    const all = [...snapshot.instances, ...containers] as Instance[]
+    const all = [...snapshot.instances, ...containers]
     connection.dbInstances = new Map(all.map(x => [x.id, x]))
     const instances = [...connection.dbInstances.values()].map(x => {
       const login = this.logins.get(this.serverId(connection), x.id)
       return {
-        ...dbModel.publicInstance(x),
+        ...discoveryModel.publicInstance(x),
         login: login ? { user: login.user, database: login.database, hasPass: !!login.pass } : null,
       }
     })
@@ -91,7 +84,7 @@ export class DbClient {
   async run({ connection, instance }: DbTarget, options: RunOptions = {}): Promise<SplitResult> {
     const { tool = 'client', db, data = '', timeout, max, wrapCmd } = options
     const login = this.logins.get(this.serverId(connection), instance.id)
-    const { cmd, needsSudoPassword } = buildCommand(
+    const { cmd, needsSudoPassword } = clientModel.command(
       { inst: instance, creds: login, sudo: connection.dbSudo, dockerSudo: !!connection.dockerSudo },
       { tool, db },
     )
@@ -108,20 +101,20 @@ export class DbClient {
 
   fail(instance: Instance, result: SplitResult): Error {
     const { t } = this.ctx
-    const message = dbModel.cleanError(instance.engine, result.err) || lastLines(result.out) || `exit ${result.code}`
+    const message = sqlModel.cleanError(instance.engine, result.err) || lastLines(result.out) || `exit ${result.code}`
     if (SUDO_REFUSED.test(message)) return new Error(t('db.err.sudo'))
     if (result.code === 127 && /not found/.test(message)) return new Error(t('db.err.client', { error: message }))
     return new Error(message)
   }
 
-  async sql(target: DbTarget, statements: unknown, options: SqlOptions = {}): Promise<SqlResult> {
+  async sql(target: DbTarget, statements: string[], options: SqlOptions = {}): Promise<SqlResult> {
     const { instance } = target
     const { db, readOnly = true, maxRows } = options
     const result = await this.run(target, {
       db,
-      data: dbModel.sqlScript(instance.engine, statements, { readOnly }),
+      data: sqlModel.sqlScript(instance.engine, statements, { readOnly }),
     })
-    const parsed = dbModel.parseSql(instance.engine, result.out, result.err, statements, { maxRows }) as SqlResult
+    const parsed: SqlResult = sqlModel.parseSql(instance.engine, result, statements, { maxRows })
     // an error in a statement (psql exits with 3, mysql names the line) is a result; anything else is a failure
     const inScript =
       instance.engine === 'postgres' ? result.code === 3 : /^ERROR \d+ \(\w+\) at line \d+/m.test(result.err)
@@ -130,10 +123,10 @@ export class DbClient {
     return parsed
   }
 
-  async redis(target: DbTarget, commands: unknown, { db }: { db?: string } = {}): Promise<string[]> {
+  async redis(target: DbTarget, commands: redisModel.RedisCommand[], { db }: { db?: string } = {}): Promise<string[]> {
     const { instance } = target
-    const result = await this.run(target, { db, data: dbModel.redisScript(commands) })
-    const parts = dbModel.splitRedis(result.out) as string[]
+    const result = await this.run(target, { db, data: redisModel.redisScript(commands) })
+    const parts = redisModel.splitRedis(result.out)
     if (!parts.length && (result.code !== 0 || result.err.trim())) throw this.fail(instance, result)
     const only = parts.length === 1 ? (parts[0] ?? '').trim() : ''
     if (/^\(error\) (NOAUTH|WRONGPASS)/.test(only)) throw new Error(only.replace(/^\(error\) /, ''))
@@ -141,7 +134,7 @@ export class DbClient {
   }
 
   /** Database containers: images of a known engine, then their inspected settings. */
-  private async containers(connection: Shell): Promise<unknown[]> {
+  private async containers(connection: Shell): Promise<Instance[]> {
     const { t } = this.ctx
     try {
       const ps = await docker(connection, t, ['ps', '-a', '--format', '{{json .}}'])
@@ -154,18 +147,20 @@ export class DbClient {
             return {}
           }
         })
-        .filter(x => dbModel.imageEngine(x.Image))
+        .filter(x => discoveryModel.imageEngine(x.Image))
         .map(x => x.Names)
         .filter((name): name is string => CONTAINER_NAME.test(name || ''))
       const inspected = names.length ? await docker(connection, t, ['inspect', ...names]) : null
-      let details: unknown[] = []
+      let details: discoveryModel.Inspected[] = []
       try {
         details =
-          inspected?.code === 0 ? (JSON.parse(inspected.out.slice(inspected.out.indexOf('['))) as unknown[]) : []
+          inspected?.code === 0
+            ? (JSON.parse(inspected.out.slice(inspected.out.indexOf('['))) as discoveryModel.Inspected[])
+            : []
       } catch {
         // unreadable: the containers are listed without their settings
       }
-      return dbModel.parseContainers(lines, details) as unknown[]
+      return discoveryModel.parseContainers(lines, details)
     } catch {
       return []
     }

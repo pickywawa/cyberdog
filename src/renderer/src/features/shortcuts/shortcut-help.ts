@@ -1,5 +1,5 @@
 // The keyboard shortcuts window: each action with the keys of this computer (⌘ on macOS, Ctrl elsewhere).
-import { shortcuts } from '../../services/shared-modules'
+import * as shortcuts from './bindings'
 
 /** [i18n key of the action, action of the shortcut table] in the order shown */
 export const HELP_ROWS: ReadonlyArray<readonly [string, string]> = [

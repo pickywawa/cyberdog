@@ -3,7 +3,8 @@
   "compilerOptions": {
     "composite": false,
     "noUncheckedIndexedAccess": false,
-    "noImplicitAny": false
+    "noImplicitAny": false,
+    "useUnknownInCatchVariables": false
   },
   "include": ["test/unit/shared/**/*.ts", "test/unit/main/**/*.ts"],
   "exclude": []

@@ -1,6 +1,7 @@
 // Scheduled tasks: crontabs, periodic scripts and systemd timers.
 import type { ScheduleSnapshot, TaskRef } from '@shared/ops/types'
-import scheduleModel from '../../../shared/schedules/schedules'
+import * as crontab from '../../../shared/schedules/crontab'
+import * as scheduleModel from '../../../shared/schedules/schedules'
 import type { AppContext } from '../../core/app-context'
 import type { Connection, SshClient } from '../../core/connections'
 import { handle } from '../../core/ipc'
@@ -15,23 +16,18 @@ interface Command {
 
 const UNIT_NAME = /^[\w@:.\\-]+$/
 const TIMER_ACTIONS = ['start', 'enable', 'disable']
-const q = (value: string): string => scheduleModel.q(value)
+const q = crontab.q
 
 async function snapshotOf(connection: Shell): Promise<ScheduleSnapshot> {
   const result = await exec(connection.client, 'sh -s', { input: scheduleModel.SNAPSHOT, timeout: 30000, max: 4e6 })
   if (result.code !== 0) throw new Error(result.out.trim() || 'Schedule snapshot failed')
-  return scheduleModel.parse(result.out) as ScheduleSnapshot
+  return scheduleModel.parse(result.out)
 }
 
 /** The command of a task, from a fresh snapshot (never from the window); another user's task runs as that user. */
 function runCommand(ctx: AppContext, connection: Shell, snapshot: ScheduleSnapshot, ref: TaskRef): Command {
-  const snap = snapshot as unknown as {
-    me: string
-    periodic: Array<{ id: string; file: string }>
-    entries: Array<{ id: string; raw: string; user?: string; command: string }>
-  }
   if (ref?.source === 'periodic') {
-    const task = snap.periodic.find(p => p.id === ref.id)
+    const task = snapshot.periodic.find(p => p.id === ref.id)
     if (!task) throw new Error(ctx.t('cron.changed'))
     const sudo = sudoOf(connection)
     const file = q(task.file)
@@ -40,11 +36,11 @@ function runCommand(ctx: AppContext, connection: Shell, snapshot: ScheduleSnapsh
       input: sudo.input,
     }
   }
-  const entry = snap.entries.find(e => e.id === ref?.id && e.raw === ref.raw)
+  const entry = snapshot.entries.find(e => e.id === ref?.id && e.raw === ref.raw)
   if (!entry) throw new Error(ctx.t('cron.changed'))
-  const script = scheduleModel.runScript(entry)
-  const input = scheduleModel.cronCommand(entry.command).stdin as string | undefined
-  if (!entry.user || entry.user === snap.me) return { command: `sh -c ${q(script)}`, input }
+  const script = crontab.runScript(entry)
+  const input = crontab.cronCommand(entry.command).stdin
+  if (!entry.user || entry.user === snapshot.me) return { command: `sh -c ${q(script)}`, input }
   const sudo = sudoOf(connection)
   const user = q(entry.user)
   return {
@@ -60,7 +56,7 @@ export function registerSchedules(ctx: AppContext): void {
   handle('sched:edit', async (connId, edit) => {
     const { client } = shell(connId)
     const current = await exec(client, 'crontab -l 2>/dev/null')
-    const next = scheduleModel.applyEdit(current.code === 0 ? current.out : '', edit || {})
+    const next = crontab.applyEdit(current.code === 0 ? current.out : '', edit)
     const result = await exec(client, 'crontab -', { input: next, timeout: 30000 })
     if (result.code !== 0) throw new Error(result.out.trim() || `exit ${result.code}`)
   })

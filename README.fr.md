@@ -530,6 +530,14 @@ Le site vitrine bilingue est hébergé sur [pickywawa.github.io/cyberdog](https:
 
 Chaque version se trouve sur la page des [releases GitHub](https://github.com/pickywawa/cyberdog/releases).
 
+### 1.19.0
+
+- **À l'ouverture d'un serveur** : ouvrir le terminal automatiquement, lancer une action rapide à la connexion (son résultat s'affiche dans la vue Actions rapides) et taper le script d'une action dans chaque nouveau terminal, par exemple pour changer de dossier ou charger un environnement. Réglable pour tous les serveurs dans Paramètres › Serveurs, ou par serveur dans sa section Comportement ([#6](https://github.com/pickywawa/cyberdog/issues/6)).
+- **Nouvel éditeur de serveur** : pages Connexion, Comportement, Bastion et Options, cartes de type de serveur, récapitulatif en direct et bouton **Tester la connexion**, désormais aussi pour les serveurs SSH directs. L'accès réseau reste direct tant qu'aucun bastion n'est choisi.
+- **Paramètres redessinés**, dans le même style que l'éditeur de serveur.
+- **Nouveaux thèmes** : Lavande, Sable et Menthe (clairs) et Nébuleuse (sombre).
+- Corrigé : plus de cadre noir autour du terminal.
+
 ### 1.18.0
 
 - **Terminal local** : un shell de votre ordinateur dans un onglet, ou en divisant le terminal pour le garder à côté de la session SSH (absent de l'édition Mac App Store).

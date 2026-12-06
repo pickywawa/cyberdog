@@ -1,4 +1,4 @@
-const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),os=require('node:os'),{utils}=require('ssh2'),{listPrivateKeys,readPrivateKey}=require('../src/local-ssh-keys')
+const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),os=require('node:os'),{utils}=require('ssh2'),{listPrivateKeys,readPrivateKey}=require('../src/main/features/keys/local-ssh-keys')
 const dir=fs.mkdtempSync(path.join(os.tmpdir(),'cyberdog-key-discovery-'))
 try{
  const keys=utils.generateKeyPairSync('rsa',{bits:2048}),locked=utils.generateKeyPairSync('rsa',{bits:2048,passphrase:'test-only',cipher:'aes256-ctr'})

@@ -31,7 +31,7 @@ jobs:
         run: |
           PKG="v$(node -p "require('./package.json').version")"
           if [ "$PKG" != "$GITHUB_REF_NAME" ]; then echo "Tag $GITHUB_REF_NAME != package.json $PKG"; exit 1; fi
-      - name: Release notes of this version (README.md → src/changelog.json, the in-app "What's new" tab)
+      - name: Release notes of this version (README.md → src/shared/changelog.json, the in-app "What's new" tab)
         run: node tools/build-changelog.js --check
       - run: npm ci
       - run: npm test

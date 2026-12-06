@@ -1,0 +1,25 @@
+# Prettier formats the rewritten code (TypeScript, Vue, configuration). Everything else keeps its own style:
+# the README release notes are parsed by tools/build-changelog.js, the backend runs on Deno, and the JavaScript
+# not yet converted is formatted when it becomes TypeScript.
+*
+!*/
+!src/**/*.ts
+!src/**/*.vue
+!src/**/*.css
+!test/e2e/**/*.ts
+!test/unit/**/*.ts
+!*.config.ts
+!*.json
+src/legacy-renderer/
+src/shared/changelog.json
+src/shared/i18n/
+build/
+backend/
+site/
+docs/
+out/
+dist/
+node_modules/
+test-results/
+playwright-report/
+package-lock.json

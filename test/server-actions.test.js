@@ -1,6 +1,6 @@
 // Actions made for one server: exported with that server, linked back to it on import (or left out without it).
 const assert = require('assert')
-const { withServerItems, portable, select, merge } = require('../src/config-transfer')
+const { withServerItems, portable, select, merge } = require('../src/main/features/config-transfer/config-transfer')
 
 const data = {
   groups: [], paths: [],

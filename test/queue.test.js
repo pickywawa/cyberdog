@@ -4,10 +4,10 @@ const assert = require('assert')
 const fs = require('fs')
 const os = require('os')
 const path = require('path')
-const { Transfers } = require('../src/transfers')
-const { decide, numbered } = require('../src/transfer-files')
-const { local } = require('../src/local-storage')
-const { sftpOver } = require('../src/object-storage')
+const { Transfers } = require('../src/main/features/transfers/transfers')
+const { decide, numbered } = require('../src/main/features/transfers/transfer-files')
+const { local } = require('../src/main/features/storage/local-storage')
+const { sftpOver } = require('../src/main/features/storage/object-storage')
 const tick = () => new Promise(r => setTimeout(r, 5))
 const until = async (test, label) => { for (let i = 0; i < 400; i++) { if (test()) return; await tick() } throw new Error('timeout: ' + label) }
 
@@ -107,7 +107,7 @@ const until = async (test, label) => { for (let i = 0; i < 400; i++) { if (test(
     const session = sftpOver(local({ root: remote }))
     let answers, asked
     const m = new Transfers(() => {}, null, (job, resuming) => engine.runJob(job, resuming))
-    const engine = require('../src/transfer-files')(m, ref => (ref.disk ? null : session))
+    const engine = require('../src/main/features/transfers/transfer-files')(m, ref => (ref.disk ? null : session))
     m.ask = async (job, info) => { asked.push(info.name); const a = answers[info.name] || answers['*']; return typeof a === 'string' ? { action: a } : a }
     const upload = () => m.run('c', 'upload', 'tree', { refs: { src: { disk: true }, dst: { serverId: 'r' } }, top: [{ source: path.join(disk, 'tree'), target: '/tree' }] })
     const read = name => fs.readFileSync(path.join(remote, 'tree', name), 'utf8')

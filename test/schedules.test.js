@@ -1,6 +1,6 @@
 const assert = require('assert')
 const { spawnSync } = require('child_process')
-const m = require('../src/schedules')
+const m = require('../src/shared/schedules/schedules')
 
 // ---------- schedule syntax ----------
 const s = m.parseSchedule('*/15 9-17 * * mon-fri')

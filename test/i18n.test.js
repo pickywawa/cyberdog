@@ -1,5 +1,5 @@
 const assert = require('assert')
-const { D, PACKS, PACK_CODES, LANGS, t } = require('../src/i18n')
+const { D, PACKS, PACK_CODES, LANGS, t } = require('../src/shared/i18n/i18n')
 
 const ref = Object.keys(D.en).sort()
 for (const lang of ['fr', 'de', 'it']) assert.deepStrictEqual(Object.keys(D[lang]).sort(), ref, `${lang}: clés différentes de en`)
@@ -9,7 +9,7 @@ const vars = s => (s.match(/\{\w+\}/g) || []).sort().join()
 for (const k of ref) for (const lang of ['fr', 'de', 'it']) assert.strictEqual(vars(D[lang][k]), vars(D.en[k]), `${lang}:${k}`)
 
 // Packs de langue : toutes les clés en (cœur + workspace), variables identiques, variantes de pluriel autorisées.
-require('../src/workspace/i18n').apply(D)
+require('../src/shared/i18n/workspace-i18n').apply(D)
 const all = Object.keys(D.en)
 const PLURAL = /_(zero|two|few|many)$/
 // Les formes _one / _two / _zero peuvent écrire le nombre en toutes lettres (ex. arabe « عنصر واحد »).

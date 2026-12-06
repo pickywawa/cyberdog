@@ -1,4 +1,4 @@
-const{test}=require('node:test'),assert=require('node:assert/strict'),{createServerAuth}=require('../../src/workspace/server-auth')
+const{test}=require('node:test'),assert=require('node:assert/strict'),{createServerAuth}=require('../../src/main/features/workspace/server-auth')
 const storage={isEncryptionAvailable:()=>true,encryptString:s=>Buffer.from('sealed:'+s),decryptString:b=>b.toString().replace(/^sealed:/,'')}
 const auth=createServerAuth({storage,readPrivateKey:file=>({text:'private:'+file}),keyPassphrase:id=>id==='cloud:s'?'passphrase':undefined})
 test('credentials switch methods, preserve saved secrets, and localize synced secrets securely',()=>{

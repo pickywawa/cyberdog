@@ -12,9 +12,9 @@ When asked to release or publish a version, every release ships its release note
    in **bold**, fixes as `Fixed: …`, issues as `[#n](https://github.com/pickywawa/cyberdog/issues/n)`. Mention when
    something is not in the Mac App Store edition. Nothing goes in `README.fr.md`.
 3. `npm version x.y.z --no-git-tag-version`: its `version` script (`tools/build-changelog.js`) regenerates
-   `src/changelog.json` and stops with an error when the notes of x.y.z are missing.
+   `src/shared/changelog.json` and stops with an error when the notes of x.y.z are missing.
 4. `npm test` (it includes `node tools/build-changelog.js --check`).
-5. Commit `release: x.y.z` with `package.json`, `package-lock.json`, `README.md` and `src/changelog.json`, then
+5. Commit `release: x.y.z` with `package.json`, `package-lock.json`, `README.md` and `src/shared/changelog.json`, then
    `git tag -a vx.y.z -m "Cyberdog x.y.z"` and push `main`, then the tag. `.github/workflows/release.yml` checks the
    notes, builds all platforms (macOS signed and notarized) and publishes the GitHub release.
 6. Never upload to the Mac App Store unless explicitly asked.
@@ -28,6 +28,16 @@ the App Store or keep a removed key.
 
 ## Running the app from the sources without touching the user's data
 
-`src/main.js` forces `userData` to `<appData>/Cyberdog` (`initializeUserData`), so setting `userData` alone still
-writes the real profile. Set `app.setPath('appData', <temporary folder>)` before requiring `src/main.js`, and check
-`app.getPath('userData')` before the app is ready.
+The main process (`src/main/index.js`, bundled by electron-vite into `out/main/index.js`) forces `userData` to
+`<appData>/Cyberdog` (`initializeUserData`), so setting `userData` alone still writes the real profile. Set
+`app.setPath('appData', <temporary folder>)` before requiring `out/main/index.js` (see `test/e2e/launcher.cjs`), and
+check `app.getPath('userData')` before the app is ready.
+
+## Project layout and checks
+
+- `src/main/` main process (`core/` shared services, `features/<feature>/` one folder per feature), `src/preload/` the
+  `window.api` bridge, `src/shared/` pure logic used by both sides, `src/legacy-renderer/` the interface being
+  replaced by the Vue rewrite.
+- `npm run dev` starts the app with electron-vite; `npm run build` bundles it into `out/`.
+- `npm run check` runs Prettier, ESLint, the type checks and the unit tests; `npm run test:e2e` builds the app and
+  runs the Playwright scenarios of `test/e2e/` against a local OpenSSH server.

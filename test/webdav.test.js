@@ -2,7 +2,7 @@
 const assert = require('assert')
 const http = require('http')
 const crypto = require('crypto')
-const { open, digestHeader, parseDigest } = require('../src/object-storage')
+const { open, digestHeader, parseDigest } = require('../src/main/features/storage/object-storage')
 
 const call = (s, m, ...a) => new Promise((ok, ko) => s[m](...a, (e, v) => e ? ko(e) : ok(v)))
 const listen = server => new Promise(ok => server.listen(0, '127.0.0.1', () => ok(server.address().port)))

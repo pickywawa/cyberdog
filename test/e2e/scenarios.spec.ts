@@ -2,7 +2,7 @@
 import { expect, test } from '@playwright/test'
 import fs from 'node:fs'
 import path from 'node:path'
-import { launchCyberdog, type CyberdogApp } from './support/app'
+import { launchCyberdog, SEED_SERVER, type CyberdogApp } from './support/app'
 import { sshdAvailable } from './support/sshd'
 import { CyberdogUi } from './support/ui'
 
@@ -50,7 +50,7 @@ test.describe('with an SSH server', () => {
     fs.writeFileSync(path.join(cyberdog.remote, 'notes.txt'), 'hello')
     fs.mkdirSync(path.join(cyberdog.remote, 'logs'))
     const ui = new CyberdogUi(cyberdog.page)
-    await ui.openServer(cyberdog.server!.name)
+    await ui.openServer(SEED_SERVER.name)
     await ui.goToPath(cyberdog.remote)
     await expect(ui.fileRow('notes.txt')).toBeVisible()
     await expect(ui.fileRow('logs')).toBeVisible()
@@ -62,10 +62,12 @@ test.describe('with an SSH server', () => {
   test('the terminal runs commands on the server', async () => {
     cyberdog = await launchCyberdog({ ssh: true })
     const ui = new CyberdogUi(cyberdog.page)
-    await ui.openServer(cyberdog.server!.name)
+    await ui.openServer(SEED_SERVER.name)
     await ui.openTerminal()
     const marker = path.join(cyberdog.remote, 'from-terminal.txt')
     await ui.typeInTerminal(`echo terminal-ok > '${marker}'`)
-    await expect.poll(() => fs.existsSync(marker) && fs.readFileSync(marker, 'utf8').trim(), { timeout: 15000 }).toBe('terminal-ok')
+    await expect
+      .poll(() => fs.existsSync(marker) && fs.readFileSync(marker, 'utf8').trim(), { timeout: 15000 })
+      .toBe('terminal-ok')
   })
 })

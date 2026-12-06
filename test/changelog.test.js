@@ -2,9 +2,9 @@ const assert = require('node:assert/strict')
 const { execFileSync } = require('node:child_process')
 const path = require('node:path')
 const { parseReleaseNotes, buildChangelog } = require('../tools/build-changelog')
-const { versionLaunch, isNewer } = require('../src/whats-new')
+const { versionLaunch, isNewer } = require('../src/main/features/updates/whats-new')
 
-// README.md has the notes of the package.json version and src/changelog.json follows it (same check as the release)
+// README.md has the notes of the package.json version and src/shared/changelog.json follows it (same check as the release)
 execFileSync(process.execPath, [path.join(__dirname, '../tools/build-changelog.js'), '--check'], { stdio: 'pipe' })
 
 assert.deepEqual(parseReleaseNotes('# Title\n- not a note\n### 2.0.0\n\n- **New**: a\n- b\n\n### 1.9.0\n- c\nEarlier notes:\n### 1.0.0\n- old'), [

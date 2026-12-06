@@ -1,6 +1,6 @@
 const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),os=require('node:os'),path=require('node:path')
-const {createVaults}=require('../../src/workspace/secret-vaults')
-const {keeperFields,baseURL}=require('../../src/workspace/enterprise-vaults')
+const {createVaults}=require('../../src/main/features/workspace/secret-vaults')
+const {keeperFields,baseURL}=require('../../src/main/features/workspace/enterprise-vaults')
 const GUID='11111111-1111-4111-8111-111111111111',ENTRY='22222222-2222-4222-8222-222222222222'
 const safeStorage={isEncryptionAvailable:()=>true,encryptString:s=>Buffer.from(s).map(x=>x^89),decryptString:b=>Buffer.from(b).map(x=>x^89).toString()}
 function fixture(provider){

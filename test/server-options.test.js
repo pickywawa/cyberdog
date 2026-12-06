@@ -1,4 +1,4 @@
-const assert=require('node:assert/strict'),{serverOptions}=require('../src/server-options')
+const assert=require('node:assert/strict'),{serverOptions}=require('../src/main/features/servers/server-options')
 const saved={website:'https://example.com/status',tags:['production','linux'],downloadDir:'/Users/test/Downloads'}
 assert.deepEqual(serverOptions(saved),saved)
 assert.deepEqual(serverOptions({tags:['linux','linux',' production ']}),{website:'',downloadDir:'',tags:['linux','production']})

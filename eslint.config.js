@@ -1,0 +1,66 @@
+// Lint rules: TypeScript strict, Vue recommended, and size limits that keep functions short and readable.
+const js = require('@eslint/js')
+const tseslint = require('typescript-eslint')
+const vue = require('eslint-plugin-vue')
+const prettier = require('eslint-config-prettier')
+const globals = require('globals')
+
+/** Clean-code guard rails: a function does one thing, a file holds one concern. */
+const cleanCode = {
+  'max-lines-per-function': ['error', { max: 60, skipBlankLines: true, skipComments: true }],
+  'max-lines': ['error', { max: 400, skipBlankLines: true, skipComments: true }],
+  complexity: ['error', 12],
+  'max-depth': ['error', 3],
+  'max-params': ['error', 4],
+  'max-nested-callbacks': ['error', 3],
+  'no-nested-ternary': 'error',
+  eqeqeq: ['error', 'always', { null: 'ignore' }],
+  'prefer-const': 'error',
+  'no-var': 'error',
+}
+
+module.exports = tseslint.config(
+  {
+    ignores: [
+      'out/**',
+      'dist/**',
+      'node_modules/**',
+      'build/**',
+      // Supabase Edge Function (Deno runtime), checked with the backend's own tooling
+      'backend/**',
+      'site/**',
+      'tools/**',
+      'test-results/**',
+      'playwright-report/**',
+      // replaced by the Vue rewrite, then deleted
+      'src/legacy-renderer/**',
+      // JavaScript not yet converted to TypeScript (converted feature by feature)
+      'src/**/*.js',
+      'test/**/*.js',
+      'test/**/*.cjs',
+      'eslint.config.js',
+    ],
+  },
+  js.configs.recommended,
+  { languageOptions: { globals: { ...globals.node, ...globals.browser } } },
+  ...tseslint.configs.strict,
+  ...vue.configs['flat/recommended'],
+  {
+    files: ['**/*.vue'],
+    languageOptions: { parserOptions: { parser: tseslint.parser, extraFileExtensions: ['.vue'] } },
+  },
+  {
+    files: ['**/*.ts', '**/*.vue'],
+    rules: {
+      ...cleanCode,
+      '@typescript-eslint/consistent-type-imports': 'error',
+      '@typescript-eslint/no-unused-vars': ['error', { argsIgnorePattern: '^_', varsIgnorePattern: '^_' }],
+    },
+  },
+  {
+    // scenarios and fixtures read better as one story per test
+    files: ['test/**/*.ts', '**/*.spec.ts', '**/*.test.ts'],
+    rules: { 'max-lines-per-function': 'off', 'max-nested-callbacks': 'off', 'max-lines': 'off' },
+  },
+  prettier,
+)

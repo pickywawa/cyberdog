@@ -1,6 +1,6 @@
 const assert = require('assert')
 const { spawnSync } = require('child_process')
-const c = require('../src/config-profiles')
+const c = require('../src/shared/editor/config-profiles')
 
 // ---------- detection ----------
 const id = p => c.profileFor(p)?.id || null

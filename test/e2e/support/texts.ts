@@ -7,7 +7,7 @@ type Translate = (lang: string, key: string, vars?: Record<string, unknown>) => 
 
 function loadTranslate(): Translate {
   // eslint-disable-next-line @typescript-eslint/no-require-imports
-  const i18n = require(path.join(root, 'src/i18n.js')) as { t: Translate }
+  const i18n = require(path.join(root, 'src/shared/i18n/i18n.js')) as { t: Translate }
   return i18n.t
 }
 

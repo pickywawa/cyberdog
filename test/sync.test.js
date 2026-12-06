@@ -4,11 +4,11 @@ const assert = require('assert')
 const fs = require('fs')
 const os = require('os')
 const path = require('path')
-const sync = require('../src/sync')
-const { Transfers } = require('../src/transfers')
-const { SyncManager } = require('../src/sync-manager')
-const { local } = require('../src/local-storage')
-const { sftpOver } = require('../src/object-storage')
+const sync = require('../src/main/features/sync/sync')
+const { Transfers } = require('../src/main/features/transfers/transfers')
+const { SyncManager } = require('../src/main/features/sync/sync-manager')
+const { local } = require('../src/main/features/storage/local-storage')
+const { sftpOver } = require('../src/main/features/storage/object-storage')
 
 // ---- exclusions ----
 const ex = sync.excluder('.git, node_modules, *.swp, build/*.map, docs/**/draft*')
@@ -75,8 +75,8 @@ const f = (size, mtime) => ({ dir: false, size, mtime }), D = { dir: true, size:
 
     const session = sftpOver(local({ root: server }))
     const transfers = new Transfers(() => {}, null, (job, resuming) => engine.runJob(job, resuming))
-    const engine = require('../src/transfer-files')(transfers, ref => ref.disk ? null : session)
-    const { diskSide, sftpSide } = require('../src/transfer-files')
+    const engine = require('../src/main/features/transfers/transfer-files')(transfers, ref => ref.disk ? null : session)
+    const { diskSide, sftpSide } = require('../src/main/features/transfers/transfer-files')
     const notes = [], watchers = []
     const manager = new SyncManager({
       file: path.join(root, 'pairs.json'), dir: path.join(root, 'snaps'), transfers,

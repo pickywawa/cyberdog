@@ -8,7 +8,7 @@ const https = require('https')
 const path = require('path')
 const FtpSrv = require('ftp-srv')
 const bunyan = require('bunyan')
-const { open } = require('../src/object-storage')
+const { open } = require('../src/main/features/storage/object-storage')
 
 const call = (s, m, ...a) => new Promise((ok, ko) => s[m](...a, (e, v) => e ? ko(e) : ok(v)))
 const listen = (server, host = '127.0.0.1') => new Promise(ok => server.listen(0, host, () => ok(server.address().port)))

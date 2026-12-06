@@ -1,7 +1,7 @@
 // Cyberdog commands and forms in an action's output; answers passed back as shell variables.
 const assert = require('assert')
 const cp = require('child_process')
-const { parse, exports: toShell } = require('../src/action-commands')
+const { parse, exports: toShell } = require('../src/shared/actions/action-commands')
 
 const out = [
   'Backups found: 2',

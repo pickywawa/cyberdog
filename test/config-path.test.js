@@ -2,7 +2,7 @@ const assert = require('node:assert/strict')
 const fs = require('node:fs')
 const os = require('node:os')
 const path = require('node:path')
-const { hasCyberdogConfig, copyCyberdogConfig, initializeUserData } = require('../src/config-path')
+const { hasCyberdogConfig, copyCyberdogConfig, initializeUserData } = require('../src/main/core/config-path')
 
 const root = fs.mkdtempSync(path.join(os.tmpdir(), 'cyberdog-config-test-'))
 const source = path.join(root, 'source')

@@ -1,5 +1,5 @@
 const assert = require('assert')
-const { match, label } = require('../src/shortcuts')
+const { match, label } = require('../src/shared/shortcuts/shortcuts')
 
 const k = (key, mods = {}, code) => ({ key, code: code || '', metaKey: false, ctrlKey: false, altKey: false, shiftKey: false, ...mods })
 const act = (e, ctx) => match(e, ctx)?.action ?? null

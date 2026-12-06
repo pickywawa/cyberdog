@@ -1,6 +1,6 @@
 // Real system OpenSSH daemons, dedicated loopback ports and temporary keys/configuration only.
 const fs=require('node:fs'),os=require('node:os'),path=require('node:path'),net=require('node:net'),cp=require('node:child_process'),assert=require('node:assert/strict'),crypto=require('node:crypto')
-const root=path.resolve(__dirname,'../..'),{Client,utils}=require(path.join(root,'node_modules/ssh2')),{createRoutes}=require('../../src/workspace/bastions/route')
+const root=path.resolve(__dirname,'../..'),{Client,utils}=require(path.join(root,'node_modules/ssh2')),{createRoutes}=require('../../src/main/features/workspace/bastions/route')
 const temp=fs.mkdtempSync(path.join(os.tmpdir(),'cyberdog-bastion-openssh-')),daemons=[]
 const storage={isEncryptionAvailable:()=>true,encryptString:s=>Buffer.from(s).map(x=>x^93),decryptString:b=>Buffer.from(b).map(x=>x^93).toString()}
 const port=()=>new Promise(r=>{const s=net.createServer();s.listen(0,'127.0.0.1',()=>{const p=s.address().port;s.close(()=>r(p))})})

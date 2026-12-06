@@ -557,7 +557,7 @@ The bilingual showcase is hosted at [pickywawa.github.io/cyberdog](https://picky
 
 ## 📰 Release notes
 
-Every version is on the [GitHub releases](https://github.com/pickywawa/cyberdog/releases) page.
+Every version is on the [GitHub releases](https://github.com/pickywawa/cyberdog/releases) page. Cyberdog also shows these notes in its **What's new** tab, which opens after each update (click the version number beside the logo to open it again).
 
 ### 1.20.1
 

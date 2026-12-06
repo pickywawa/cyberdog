@@ -1,6 +1,7 @@
 // Every feature adds what it brings to the shell (tabs, sidebar tools, settings pages, hooks of the server list).
 import { api } from '../services/api'
 import { toast } from '../ui/toast'
+import { registerDashboard } from './dashboard'
 import { registerServerEditor } from './server-editor'
 import { registerServerTab } from './server-tab'
 import { registerServerViews } from './server-views'
@@ -20,6 +21,7 @@ export function registerFeatures(): void {
   registerServerTab()
   registerServerViews()
   registerTerminal()
+  registerDashboard()
   if (!api.mas)
     addSettingsPage({
       name: 'updates',

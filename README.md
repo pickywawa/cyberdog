@@ -18,7 +18,7 @@ A free, open-source alternative to Cyberduck, WinSCP and Termius: SFTP explorer,
 
 **English** · [Français](README.fr.md)
 
-[Explorer](#-file-explorer) · [Servers](#-your-servers) · [Import](#-coming-from-cyberduck-winscp-filezilla-or-termius) · [Editor](#-built-in-editor) · [Terminal](#-terminal-right-where-you-work) · [Quick actions](#-quick-actions) · [Server tools](#-server-tools) · [Protocols](#-supported-protocols) · [Settings](#-settings) · [Teams](#-teams-sharing-and-secret-vaults) · [Bastions](#-bastions-jump-hosts) · [Install](#-install) · [Security](#-security--privacy) · [Release notes](#-release-notes)
+[Protocols](#-supported-protocols) · [Import](#-coming-from-cyberduck-winscp-filezilla-or-termius) · [Explorer](#-file-explorer) · [Servers](#-your-servers) · [Editor](#-built-in-editor) · [Terminal](#-terminal-right-where-you-work) · [Quick actions](#-quick-actions) · [Server tools](#-server-tools) · [Settings](#-settings) · [Teams](#-teams-sharing-and-secret-vaults) · [Bastions](#-bastions-jump-hosts) · [Install](#-install) · [Security](#-security--privacy) · [Release notes](#-release-notes)
 
 <a href="https://pickywawa.github.io/cyberdog/"><img src="docs/demo.gif" alt="Cyberdog tour: set a server to open its terminal and run an action on its own, open it, split view, edit and save a file in the built-in editor, terminal, Docker containers and live logs, a custom action with a form, TLS certificates and SSH keys" width="100%"></a>
 
@@ -43,6 +43,70 @@ A free, open-source alternative to Cyberduck, WinSCP and Termius: SFTP explorer,
 | 🔐 **Secret vaults** | 1Password, Bitwarden, HashiCorp Vault, AWS Secrets Manager, Azure Key Vault and five more: credentials are read at connection time. |
 | 🔁 **Share your setup** | Selectively export groups, servers, actions and paths to ZIP. Import from **Cyberduck, FileZilla, WinSCP, Transmit, WebSSH, MobaXterm, SecureCRT, PuTTY, Tabby, rclone** and your SSH config, found on their own, passwords included when the client allows it. |
 | 🎨 **Made to look good** | 11 themes, 14 languages, discreet scrollbars, tabs for as many servers as you like. |
+
+---
+
+## 🔌 Supported protocols
+
+Every protocol opens in the same explorer, with the same tabs, split view, search, drag & drop and transfer manager. Terminal, health, services, logs and Docker are for SSH servers.
+
+| Protocol | What you get |
+|---|---|
+| **SFTP / SSH** | Explorer, terminal, health dashboard, services, logs, Docker, processes, SSL certificates and SSH keys. Password, key or SSH agent, and jump hosts through a bastion (see below). |
+| **FTP / FTPS** | Explicit or implicit TLS, option to accept self-signed certificates, streamed uploads, Unix permissions (`SITE CHMOD`), up to three parallel control connections. |
+| **S3 and compatible** | AWS (profiles from `~/.aws`, IAM Identity Center, role assumption), Google Cloud Storage, Backblaze B2, Wasabi, DigitalOcean Spaces, Scaleway or any custom endpoint. Session tokens, multipart uploads above 64 MB, virtual-hosted addressing and **shared links** (presigned URLs, up to 7 days). |
+| **Azure Blob Storage** | Account key, SAS token or Microsoft Entra ID (service principal, device code, Azure CLI), plus read-only SAS **shared links**. |
+| **Azure Files** | File shares of an Azure storage account. |
+| **WebDAV** | Basic, Digest and Bearer-token authentication, automatic scheme detection, option to accept untrusted certificates. |
+| **SMB / Windows shares** | Through the system's own SMB client (`mount_smbfs` on macOS, UNC paths on Windows). |
+| **Dropbox, OneDrive, Google Drive** | OAuth sign-in in your browser. Enter the client ID of your own application, or use the one bundled by the maintainers. |
+
+FTP, S3, Azure, WebDAV and the cloud drives can go through an **HTTP (CONNECT) or SOCKS5 proxy**, with optional credentials. Interrupted transfers can be **resumed**, files can be copied **from one server to another** without staging them on disk, and an optional **local pane** opens this computer's files beside the server.
+
+<img src="docs/screenshots/protocols.png" alt="Adding an S3 server: provider, endpoint, region, bucket and credentials" width="100%">
+<img src="docs/screenshots/protocols-list.png" alt="Server list mixing SSH, S3, WebDAV, FTPS, Azure and Google Drive" width="100%">
+
+---
+
+## 🔁 Coming from Cyberduck, WinSCP, FileZilla or Termius?
+
+Bring your servers along in a few clicks, and find your habits under another name:
+
+| You used | In Cyberdog |
+|---|---|
+| Cyberduck bookmarks, *Edit with* | The server list with groups and favorites, the [built-in editor](#-built-in-editor), or *Edit with…* that uploads every save |
+| WinSCP's two panels, *Keep remote directory up to date* | Split view and the local pane, [folder synchronization](#folder-synchronization) |
+| FileZilla's site manager and transfer queue | Groups, and a [transfer queue](#transfer-manager-and-remote-navigation) that asks what to do with existing files and resumes |
+| Termius hosts, snippets and jump hosts | Servers, [quick actions](#-quick-actions) on one or all open servers, [bastions](#-bastions-jump-hosts) |
+
+The comparisons say where the others are better too: [Cyberdog vs Cyberduck](https://pickywawa.github.io/cyberdog/cyberduck-alternative.html) · [Cyberdog vs WinSCP](https://pickywawa.github.io/cyberdog/winscp-alternative.html) · [Cyberdog vs Termius](https://pickywawa.github.io/cyberdog/termius-alternative.html).
+
+### Import from other clients
+
+Cyberdog looks for the clients installed on this computer: **Cyberduck**, **FileZilla**, **WinSCP**, **Transmit**, **WebSSH**, **MobaXterm**, **SecureCRT**, **PuTTY**, **Tabby**, **rclone** and your **SSH config** (the one VS Code Remote-SSH reads). The home page shows a card for each one with the number of servers still to import (highlighted until they are all in), and the import menu lists them too. Any of them can also be read from a file (*Import → From a file*), for example a WinSCP INI from [Tools → Export/Backup configuration](https://winscp.net/eng/docs/config).
+
+<img src="docs/screenshots/home.png" alt="Home page: import cards for Cyberduck, FileZilla, rclone and the SSH config, with the number of servers waiting" width="100%">
+
+Before anything is written, a **summary** lists the new servers (ticked) and the ones already imported (unticked: tick them to update them instead of creating a copy). Groups and folders follow, and SFTP, FTP/FTPS, S3, WebDAV, Azure and cloud drives are recognized.
+
+<img src="docs/screenshots/import.png" alt="FileZilla import summary: five servers ticked, with their group and recovered passwords" width="100%">
+
+| Client | Auto import | Passwords |
+|---|---|---|
+| Cyberduck | Yes | No: they are in the macOS keychain |
+| FileZilla | Yes | Yes, except with a master password |
+| WebSSH | Yes | Yes |
+| VS Code / `~/.ssh/config` | Yes | This file has none |
+| Transmit | Yes | No: they are in the keychain |
+| WinSCP | Yes (Windows) | Yes, except with a master password |
+| rclone | Yes | Yes, even from an encrypted config (its password is asked) |
+| SecureCRT | Yes | Yes (passphrase asked if needed) |
+| MobaXterm | Yes (Windows) | Yes, with its master password |
+| PuTTY | Yes, and `.reg` files | PuTTY does not save any |
+| Tabby | Yes | No: they are in its own vault |
+| Termius, Commander One | No | Termius encrypts its hosts with no export; Commander One's storage is unknown |
+
+Imported passwords are encrypted with the system keychain, like the ones you type. The summary says why a server comes without its password.
 
 ---
 
@@ -140,48 +204,6 @@ Keep a long list tidy: **groups** (collapsible, remembered between launches), **
 Right-click a server and choose **Duplicate** to open a prefilled form without creating a connection or copying its identity.
 
 <img src="docs/screenshots/server-menu.png" alt="Server context menu with the Duplicate action" width="100%">
-
----
-
-## 🔁 Coming from Cyberduck, WinSCP, FileZilla or Termius?
-
-Bring your servers along in a few clicks, and find your habits under another name:
-
-| You used | In Cyberdog |
-|---|---|
-| Cyberduck bookmarks, *Edit with* | The server list with groups and favorites, the [built-in editor](#-built-in-editor), or *Edit with…* that uploads every save |
-| WinSCP's two panels, *Keep remote directory up to date* | Split view and the local pane, [folder synchronization](#folder-synchronization) |
-| FileZilla's site manager and transfer queue | Groups, and a [transfer queue](#transfer-manager-and-remote-navigation) that asks what to do with existing files and resumes |
-| Termius hosts, snippets and jump hosts | Servers, [quick actions](#-quick-actions) on one or all open servers, [bastions](#-bastions-jump-hosts) |
-
-The comparisons say where the others are better too: [Cyberdog vs Cyberduck](https://pickywawa.github.io/cyberdog/cyberduck-alternative.html) · [Cyberdog vs WinSCP](https://pickywawa.github.io/cyberdog/winscp-alternative.html) · [Cyberdog vs Termius](https://pickywawa.github.io/cyberdog/termius-alternative.html).
-
-### Import from other clients
-
-Cyberdog looks for the clients installed on this computer: **Cyberduck**, **FileZilla**, **WinSCP**, **Transmit**, **WebSSH**, **MobaXterm**, **SecureCRT**, **PuTTY**, **Tabby**, **rclone** and your **SSH config** (the one VS Code Remote-SSH reads). The home page shows a card for each one with the number of servers still to import (highlighted until they are all in), and the import menu lists them too. Any of them can also be read from a file (*Import → From a file*), for example a WinSCP INI from [Tools → Export/Backup configuration](https://winscp.net/eng/docs/config).
-
-<img src="docs/screenshots/home.png" alt="Home page: import cards for Cyberduck, FileZilla, rclone and the SSH config, with the number of servers waiting" width="100%">
-
-Before anything is written, a **summary** lists the new servers (ticked) and the ones already imported (unticked: tick them to update them instead of creating a copy). Groups and folders follow, and SFTP, FTP/FTPS, S3, WebDAV, Azure and cloud drives are recognized.
-
-<img src="docs/screenshots/import.png" alt="FileZilla import summary: five servers ticked, with their group and recovered passwords" width="100%">
-
-| Client | Auto import | Passwords |
-|---|---|---|
-| Cyberduck | Yes | No: they are in the macOS keychain |
-| FileZilla | Yes | Yes, except with a master password |
-| WebSSH | Yes | Yes |
-| VS Code / `~/.ssh/config` | Yes | This file has none |
-| Transmit | Yes | No: they are in the keychain |
-| WinSCP | Yes (Windows) | Yes, except with a master password |
-| rclone | Yes | Yes, even from an encrypted config (its password is asked) |
-| SecureCRT | Yes | Yes (passphrase asked if needed) |
-| MobaXterm | Yes (Windows) | Yes, with its master password |
-| PuTTY | Yes, and `.reg` files | PuTTY does not save any |
-| Tabby | Yes | No: they are in its own vault |
-| Termius, Commander One | No | Termius encrypts its hosts with no export; Commander One's storage is unknown |
-
-Imported passwords are encrypted with the system keychain, like the ones you type. The summary says why a server comes without its password.
 
 ---
 
@@ -307,28 +329,6 @@ The SSH key manager also lists public keys authorized on the current server from
 ### A right bar of your own
 
 The ⚙️ button at the bottom of the right bar switches it to **configuration mode**: drag the views to put them in your order (the others slide out of the way), click one to hide or show it, **Reset** to go back to the default order. The layout is the same for every server and is kept between launches.
-
----
-
-## 🔌 Supported protocols
-
-Every protocol opens in the same explorer, with the same tabs, split view, search, drag & drop and transfer manager. Terminal, health, services, logs and Docker are for SSH servers.
-
-| Protocol | What you get |
-|---|---|
-| **SFTP / SSH** | Explorer, terminal, health dashboard, services, logs, Docker, processes, SSL certificates and SSH keys. Password, key or SSH agent, and jump hosts through a bastion (see below). |
-| **FTP / FTPS** | Explicit or implicit TLS, option to accept self-signed certificates, streamed uploads, Unix permissions (`SITE CHMOD`), up to three parallel control connections. |
-| **S3 and compatible** | AWS (profiles from `~/.aws`, IAM Identity Center, role assumption), Google Cloud Storage, Backblaze B2, Wasabi, DigitalOcean Spaces, Scaleway or any custom endpoint. Session tokens, multipart uploads above 64 MB, virtual-hosted addressing and **shared links** (presigned URLs, up to 7 days). |
-| **Azure Blob Storage** | Account key, SAS token or Microsoft Entra ID (service principal, device code, Azure CLI), plus read-only SAS **shared links**. |
-| **Azure Files** | File shares of an Azure storage account. |
-| **WebDAV** | Basic, Digest and Bearer-token authentication, automatic scheme detection, option to accept untrusted certificates. |
-| **SMB / Windows shares** | Through the system's own SMB client (`mount_smbfs` on macOS, UNC paths on Windows). |
-| **Dropbox, OneDrive, Google Drive** | OAuth sign-in in your browser. Enter the client ID of your own application, or use the one bundled by the maintainers. |
-
-FTP, S3, Azure, WebDAV and the cloud drives can go through an **HTTP (CONNECT) or SOCKS5 proxy**, with optional credentials. Interrupted transfers can be **resumed**, files can be copied **from one server to another** without staging them on disk, and an optional **local pane** opens this computer's files beside the server.
-
-<img src="docs/screenshots/protocols.png" alt="Adding an S3 server: provider, endpoint, region, bucket and credentials" width="100%">
-<img src="docs/screenshots/protocols-list.png" alt="Server list mixing SSH, S3, WebDAV, FTPS, Azure and Google Drive" width="100%">
 
 ---
 

@@ -50,3 +50,4 @@
 /* Hero demo video */
 video.hero-screen{display:block;width:100%;height:auto;background:#0b1020}
 .frame-caption button{background:none;border:1px solid var(--line);color:var(--dim);border-radius:6px;padding:3px 10px;font:inherit;font-size:10px;white-space:nowrap}.frame-caption button:hover{color:var(--mint);border-color:var(--mint)}
+.compare-import{max-width:780px;margin:44px 0 0;color:var(--dim);font-size:17px;line-height:1.75}

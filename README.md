@@ -18,6 +18,8 @@ A free, open-source alternative to Cyberduck, WinSCP and Termius: SFTP explorer,
 
 **English** · [Français](README.fr.md)
 
+[Explorer](#-file-explorer) · [Servers](#-your-servers) · [Import](#-coming-from-cyberduck-winscp-filezilla-or-termius) · [Editor](#-built-in-editor) · [Terminal](#-terminal-right-where-you-work) · [Quick actions](#-quick-actions) · [Server tools](#-server-tools) · [Protocols](#-supported-protocols) · [Settings](#-settings) · [Teams](#-teams-sharing-and-secret-vaults) · [Bastions](#-bastions-jump-hosts) · [Install](#-install) · [Security](#-security--privacy) · [Release notes](#-release-notes)
+
 <a href="https://pickywawa.github.io/cyberdog/"><img src="docs/demo.gif" alt="Cyberdog tour: set a server to open its terminal and run an action on its own, open it, split view, edit and save a file in the built-in editor, terminal, Docker containers and live logs, a custom action with a form, TLS certificates and SSH keys" width="100%"></a>
 
 </div>
@@ -44,6 +46,270 @@ A free, open-source alternative to Cyberduck, WinSCP and Termius: SFTP explorer,
 
 ---
 
+## 📁 File explorer
+
+Folders first, colored icons by file type, resizable columns, multi-selection (⌘/Ctrl-click, Shift-click), and a right-click menu with *Download as…, Copy, Cut, Paste, Duplicate, Move to…, Copy name, Copy full path, Copy URL, Edit with…, Compress, Extract, Rename, Delete, Properties, New folder, New file*.
+
+<img src="docs/screenshots/explorer.png" alt="File explorer" width="100%">
+
+**Clickable path**: click a folder of the path to go there; click the current folder (or ⌘/Ctrl-L) to type a path. **Rename** by clicking the name of the selected file again (the name is selected without its extension), with F2 or from the right-click menu.
+
+**Copy, cut and paste** (⌘C / ⌘X / ⌘V, Ctrl on Windows and Linux) between folders, panes and servers; ⌘D duplicates, *Move to…* asks for a destination. Drag onto a folder to move, or from one pane to another to copy directly between two servers.
+
+**Name filter**: a discreet filter (`*.log, node_modules`) hides what you don't need, hidden files included. **Properties** (⌘I) gives the size of a folder.
+
+**Saved paths**: the 🔖 button inside the path bar drops down your favorite folders (per server or for all servers) — click one to jump there. Manage them from the 🔖 button of the right-hand toolbar.
+
+**Search the server** (🔍 or ⌘/Ctrl-F): type a few letters, get live suggestions — in the current folder or on the whole server — and jump straight to the file's parent folder with the file selected.
+
+<img src="docs/screenshots/search.png" alt="Remote search with autocomplete" width="100%">
+
+**Extract archives in place**: right-click a `.zip`, `.tar.gz`, `.tgz`, `.tar.bz2`, `.tar.xz`, `.7z`, `.rar`, `.gz`… and choose *Extract here* or *Extract to "name/"* — it runs on the server, nothing is downloaded. **Create archives** the same way: select one or more items, then *Compress → .tar.gz* or *.zip* (SSH servers). The archive is created next to the selection and never overwrites an existing file.
+
+**Split view**: the ⧉ button in the explorer toolbar splits it into **two independent explorers** (own path, history, selection, sort and search) to compare folders or work in two places at once. Drag files from one side to the other to copy them, even across folders. Click ⧉ again to merge.
+
+<img src="docs/screenshots/split.png" alt="Split view with two explorers" width="100%">
+
+**Drag & drop** files from your desktop to upload them (folders included), or drag files from Cyberdog to your desktop to download them.
+
+**Everything is resizable**: drag the edge of the server list, of the right-hand panel, of the terminal or between the two explorers. Sizes are remembered.
+
+### Transfer manager and remote navigation
+
+The explorer footer shows the current upload or download. Click it to open the **transfer queue**: up to 10 transfers at the same time (*Settings → General*), pause and resume, priorities, reorder, retry failed transfers, and *Queue / Failed / Done* tabs with progress, speed, remaining time, start and end times and duration. Downloads can be added to the queue without starting. Folder transfers include nested files, and interrupted transfers can be **resumed**.
+
+When a file **already exists** at the destination, Cyberdog asks: overwrite, overwrite if newer, overwrite if the size differs, resume, keep both or skip, with *do the same for the next files*.
+
+Finished downloads, in the queue and in the *Downloaded* notification, have a **Show in Finder / Explorer** button that reveals the file on your computer.
+
+The path field supports `~` and `~/…` for the connected user’s home directory. Entering a file path opens its parent folder and selects that file. Saved paths are available immediately after startup, including in the path dropdown.
+
+### Folder synchronization
+
+Pair a folder on your computer with a folder on the server, the way WinSCP's *Keep remote directory up to date* does. Right-click in the explorer (the background or a folder) > **Synchronize with a local folder…**, choose the local folder, then:
+
+- **Compare and synchronize**: Cyberdog lists both sides and shows what would change — **added**, **modified**, **deleted** and **conflicts** (a file changed on the server since the last sync, or newer there) — with a checkbox per file and per group. Only what you tick is sent.
+- **Keep the server up to date**: after that first review, every file you save, create or delete locally is sent on its own, a few hundred milliseconds later, through the transfer queue (pause, resume, retry). Watching starts again when you open the server, and after the computer wakes up.
+
+Deleting on the server is off by default. A file only on the server that was never synchronized is never deleted unless you tick it, deletions found after a restart wait for your review, and a large batch of deletions (an emptied or unmounted folder) is never applied on its own. `.git`, `node_modules`, `.DS_Store`, `*.swp`… are excluded by default; the list is yours to edit. On SFTP the local date is kept on the server, so the next comparison sees untouched files as identical.
+
+The **Sync** button of the right bar lists the synchronized folders of the server with their state (watching, sending, last sync, deletions waiting) and Compare, Watch / Pause, Edit and Delete. A badge in the path bar shows that the folder you browse is synchronized. With the **local pane** open next to the server, a button compares the two folders shown.
+
+Synchronization goes from your computer to the server; it works with every protocol (SFTP, FTP, S3, Azure, WebDAV…).
+
+### Permissions and ownership
+
+Right-click a file or folder and choose **Permissions…** to see the current owner and select another account from the server. The octal mode (`0644`, `0755`…) stays synchronized with **Read / Write / Execute** checkboxes for owner, group and others. Special `setuid`, `setgid` and `sticky` bits are available too.
+
+The file group is preserved. Changes use your SSH account’s permissions; denied ownership changes and partially applied changes are reported.
+
+### Keyboard shortcuts
+
+| | macOS | Windows / Linux |
+|---|---|---|
+| Refresh | ⌘R or F5 | Ctrl+R or F5 |
+| Move / extend the selection | ↑ ↓, ⇧↑ ⇧↓ | ↑ ↓, Shift+↑ Shift+↓ |
+| Open, parent folder, back | Enter, ⌘↑, ⌘[ | Enter, Ctrl+↑, Ctrl+[ |
+| Select all, rename, delete | ⌘A, F2, ⌘⌫ | Ctrl+A, F2, Delete |
+| Copy, cut, paste, duplicate | ⌘C, ⌘X, ⌘V, ⌘D | Ctrl+C, Ctrl+X, Ctrl+V, Ctrl+D |
+| New folder, new file | ⇧⌘N, ⌥⌘N | Ctrl+Shift+N, Ctrl+Alt+N |
+| Edit the path, copy the path, properties | ⌘L, ⇧⌘C, ⌘I | Ctrl+L, Ctrl+Shift+C, Ctrl+I |
+| Search the server | ⌘F | Ctrl+F |
+| Tabs | ⌘1…9, Ctrl+Tab, ⌘W | Ctrl+1…9, Ctrl+Tab, Ctrl+W |
+| Toggle the terminal | Ctrl+` | Ctrl+` |
+| All shortcuts | ⌘/ | Ctrl+/ |
+
+Tab moves from one pane to the other, and typing the start of a name selects it. Inside the terminal, Ctrl keys stay with the shell.
+
+---
+
+## 📇 Your servers
+
+Click a server (or press Enter on a focused server) to open it. An animated Cyberdog and opening status appear in the central workspace while connecting.
+
+Add servers with a name, host, login and password (or rely on your SSH agent / key). Drag them to reorder, sort A→Z, and **import your servers from the clients you already use** in one click. The welcome page walks you through the options.
+
+The server editor has one page per topic: **Connection** (type, host, login, password or key), **Behavior**, **Bastion** and **Options**. A summary on the right sums up the server, and **Test the connection** checks it before you save, with each step shown.
+
+<img src="docs/screenshots/server-editor.png" alt="Server editor, Behavior page: open the terminal automatically and run Disk report at connection, with the summary and the Test the connection button" width="100%">
+
+Keep a long list tidy: **groups** (collapsible, remembered between launches), **favorites** (★ on a server or a whole group: they float to the top under a *Favorites* separator), a **live search** box (🔍) that filters servers and groups as you type, and **Duplicate** in the right-click menu to create a new server pre-filled from an existing one. Drag a server onto a group to move it.
+
+<img src="docs/screenshots/groups.png" alt="Server list organized into groups and favorites" width="100%">
+
+Right-click a server and choose **Duplicate** to open a prefilled form without creating a connection or copying its identity.
+
+<img src="docs/screenshots/server-menu.png" alt="Server context menu with the Duplicate action" width="100%">
+
+---
+
+## 🔁 Coming from Cyberduck, WinSCP, FileZilla or Termius?
+
+Bring your servers along in a few clicks, and find your habits under another name:
+
+| You used | In Cyberdog |
+|---|---|
+| Cyberduck bookmarks, *Edit with* | The server list with groups and favorites, the [built-in editor](#-built-in-editor), or *Edit with…* that uploads every save |
+| WinSCP's two panels, *Keep remote directory up to date* | Split view and the local pane, [folder synchronization](#folder-synchronization) |
+| FileZilla's site manager and transfer queue | Groups, and a [transfer queue](#transfer-manager-and-remote-navigation) that asks what to do with existing files and resumes |
+| Termius hosts, snippets and jump hosts | Servers, [quick actions](#-quick-actions) on one or all open servers, [bastions](#-bastions-jump-hosts) |
+
+The comparisons say where the others are better too: [Cyberdog vs Cyberduck](https://pickywawa.github.io/cyberdog/cyberduck-alternative.html) · [Cyberdog vs WinSCP](https://pickywawa.github.io/cyberdog/winscp-alternative.html) · [Cyberdog vs Termius](https://pickywawa.github.io/cyberdog/termius-alternative.html).
+
+### Import from other clients
+
+Cyberdog looks for the clients installed on this computer: **Cyberduck**, **FileZilla**, **WinSCP**, **Transmit**, **WebSSH**, **MobaXterm**, **SecureCRT**, **PuTTY**, **Tabby**, **rclone** and your **SSH config** (the one VS Code Remote-SSH reads). The home page shows a card for each one with the number of servers still to import (highlighted until they are all in), and the import menu lists them too. Any of them can also be read from a file (*Import → From a file*), for example a WinSCP INI from [Tools → Export/Backup configuration](https://winscp.net/eng/docs/config).
+
+<img src="docs/screenshots/home.png" alt="Home page: import cards for Cyberduck, FileZilla, rclone and the SSH config, with the number of servers waiting" width="100%">
+
+Before anything is written, a **summary** lists the new servers (ticked) and the ones already imported (unticked: tick them to update them instead of creating a copy). Groups and folders follow, and SFTP, FTP/FTPS, S3, WebDAV, Azure and cloud drives are recognized.
+
+<img src="docs/screenshots/import.png" alt="FileZilla import summary: five servers ticked, with their group and recovered passwords" width="100%">
+
+| Client | Auto import | Passwords |
+|---|---|---|
+| Cyberduck | Yes | No: they are in the macOS keychain |
+| FileZilla | Yes | Yes, except with a master password |
+| WebSSH | Yes | Yes |
+| VS Code / `~/.ssh/config` | Yes | This file has none |
+| Transmit | Yes | No: they are in the keychain |
+| WinSCP | Yes (Windows) | Yes, except with a master password |
+| rclone | Yes | Yes, even from an encrypted config (its password is asked) |
+| SecureCRT | Yes | Yes (passphrase asked if needed) |
+| MobaXterm | Yes (Windows) | Yes, with its master password |
+| PuTTY | Yes, and `.reg` files | PuTTY does not save any |
+| Tabby | Yes | No: they are in its own vault |
+| Termius, Commander One | No | Termius encrypts its hosts with no export; Commander One's storage is unknown |
+
+Imported passwords are encrypted with the system keychain, like the ones you type. The summary says why a server comes without its password.
+
+---
+
+## 📝 Built-in editor
+
+Double-click a file (or press Enter) to open it in an editor inside Cyberdog, the one of VS Code (Monaco): syntax colours for about 80 languages, search and replace, multiple cursors and VS Code shortcuts. Several files open in tabs, side by side if you like, with minimap and line-wrap buttons. ⌘S / Ctrl+S saves to the server, ⌘W / Ctrl+W closes.
+
+<img src="docs/screenshots/editor.png" alt="Built-in editor: server.js open next to the file explorer, with tabs for docker-compose.yml and nginx.conf" width="100%">
+
+<img src="docs/screenshots/editor-split.png" alt="Built-in editor split side by side: server.js and nginx.conf" width="100%">
+
+Files keep their encoding (UTF-8 with or without BOM, UTF-16, Windows-1252) and their line endings. A file changed on the server in the meantime is never overwritten without asking. Binary files and files over 10 MB open in your usual application instead.
+
+**Test and reload, from the editor**: for a configuration file Cyberdog knows — nginx, Apache, `sshd_config`, HAProxy, Caddy, systemd units, Docker Compose and sudoers — a bar under the tabs shows the service and its state, with **Test** (`nginx -t`, `apachectl configtest`, `sshd -t`, `haproxy -c`, `caddy validate`, `systemd-analyze verify`, `docker compose config`, `visudo -c`), **Reload**, **Restart** and **Save and apply**: save, test, then reload only if the test passes. Errors are underlined on their line, a click jumps there, and **Restore previous version** puts back what was on the server before your last save. `sudo` is used as for services; `sshd` is only reloaded, never restarted, so open sessions stay up.
+
+**Edit with…** downloads the file, opens it in VS Code, Cursor, Sublime Text, Notepad++, TextEdit… (whatever is installed) and **uploads it back every time you save**.
+
+<img src="docs/screenshots/menu.png" alt="Context menu with Edit with submenu" width="100%">
+
+---
+
+## 💻 Terminal, right where you work
+
+The terminal opens under the explorer, starts in the current folder and stays open while you switch panels. Drag the splitter to resize it.
+
+**When a server opens**, Cyberdog can do the routine for you: **open the terminal automatically**, run a quick action **at connection** (its result appears in the Quick actions view) and type an action's script **into each new terminal**, e.g. to `cd` into a folder or load an environment. Set it for every server in *Settings → Servers*, or for one server in the **Behavior** page of its editor.
+
+---
+
+## ⚡ Quick actions
+
+Save your everyday bash snippets (restart a stack, clean logs, disk report…) next to your servers. Run one on the current server, or on **every open server at once**, and read each output right in the panel. Export your actions to a zip and share them with your team.
+
+<img src="docs/screenshots/actions.png" alt="Quick actions" width="100%">
+
+**Cyberdog commands.** A line printed by an action drives the app once the script has run: `cyberdog:download /path` downloads a file to this computer, `cyberdog:open /path` opens a file in the editor or a folder in the explorer, `cyberdog:terminal [/path]` opens the terminal, `cyberdog:refresh` refreshes the explorer, `cyberdog:notify text` shows a message, `cyberdog:url https://…` opens a link.
+
+**Actions that ask.** Print a form and stop; Cyberdog shows it, then runs the script again with each answer in its variable:
+
+```bash
+if [ -z "$FILE" ]; then
+  echo "cyberdog:title Download a log"
+  echo "cyberdog:select FILE|Application"
+  echo "cyberdog:option FILE|/app/log/wildfly-ideophm/debug.log|ideophm"
+  echo "cyberdog:option FILE|/app/log/wildfly-ideolink/debug.log|ideolink"
+  exit 0
+fi
+echo "cyberdog:download $FILE"
+```
+
+`cyberdog:input VAR|Label|default` asks for text and `cyberdog:buttons VAR|Question|Yes=yes|No=no` shows buttons. Actions can be made for a single server, and a right-click on a server lists its actions to run them directly. An action can also run on its own when a server or a terminal opens (see [Terminal](#-terminal-right-where-you-work)).
+
+---
+
+## 📈 Server tools
+
+Everything below lives in the right-hand bar of an SSH server, beside the explorer, and works through a bastion too.
+
+### Server health dashboard
+
+Click the 📈 button in the right-hand toolbar (the terminal, health, services, logs, Docker and quick-action buttons all live there). Every 10 seconds you get:
+
+- **Online / offline** status and the time of the last check
+- **CPU, memory, swap and system load**
+- **Disk space per volume** with warnings at 80 % and critical alerts at 90 %
+- **Uptime, SSH latency and connection time**, plus a history of recent checks
+
+<img src="docs/screenshots/dashboard.png" alt="Server health dashboard" width="100%">
+
+### Process Explorer
+
+The right-hand **Process Explorer** shows Linux processes over SSH without an agent. It refreshes every 5 seconds, with search and grouping by program, parent tree, user, systemd service or container. CPU/memory trends use observed samples for up to 5 minutes, flagging CPU spikes, memory growth, zombies and uninterruptible I/O waits.
+
+On-demand details show listening ports, working directory and command. Local rules provide a guided diagnosis. The context menu opens logs or an SSH terminal and offers **SIGTERM / SIGKILL**, with confirmation. Available details depend on permissions; Linux `/proc` and `procps` are required, `ss` supplies ports and the systemd journal supplies logs.
+
+Right-hand panels resize down to a minimum of **290 px**, with their width remembered between launches.
+
+### Services
+
+The ⚙️ button lists your `systemctl` services with their state, a search box and filters (running / failed / stopped). Start a stopped service, restart or stop a running one — `sudo` is handled for you when you are not root — or jump to its logs in one click.
+
+<img src="docs/screenshots/services.png" alt="systemd services" width="100%">
+
+### Scheduled tasks
+
+The 🕒 button gathers your **crontab**, the system crontabs (`/etc/crontab`, `/etc/cron.d`, `/etc/cron.daily`…) and the **systemd timers**, sorted by next run, failed timers first. Each schedule is written in plain words (*Monday to Friday at 09:00*) with its next runs in the server's time. Add, edit, disable or delete tasks of your crontab with a live preview of the schedule and presets; **Run now** any task (as cron would: from your home folder, with the crontab's variables) and see its output; start, enable or disable a timer and follow its service's journal. System crontabs are read-only.
+
+### Live logs
+
+The 📜 button follows your logs in real time: the **system journal** (`journalctl -f`), a **single unit**, **Nginx** error/access logs, `syslog`, `auth.log` or **any file**. Filter by text and by level, see errors and warnings **highlighted** (with counters), pause by scrolling, and keep **favorite searches** one click away.
+
+<img src="docs/screenshots/logs.png" alt="Live system logs with highlighted errors" width="100%">
+
+### Docker and Kubernetes
+
+The 📦 button lists your containers with live **CPU / RAM usage**, lets you **start, stop and restart** them, **tail their logs live** and **inspect** containers and images (ports, mounts, env, layers…). Ideal when your servers host containerized apps.
+
+<img src="docs/screenshots/docker.png" alt="Docker containers" width="100%">
+<img src="docs/screenshots/docker-logs.png" alt="Live container logs" width="100%">
+
+**Kubernetes**, in its own panel (right below Docker in the bar): browse the cluster with the server's own `kubectl` (or `k3s kubectl`, `microk8s kubectl`), over SSH, nothing to install. Pick the context and namespace, then **pods** (status as in `kubectl get`: *CrashLoopBackOff*, *Init:1/2*, restarts and the last termination reason, CPU/RAM when metrics-server is there), **workloads** (deployments, statefulsets, daemonsets with their ready replicas), **services**, **ingresses**, **nodes** and **events**. Click a pod for its live logs (container by container), open a **shell** in it in the terminal below, **describe** or read the **YAML** of any object, delete a pod so that it is recreated, **restart** (rolling) or **scale** a workload. A kubeconfig only root can read (k3s, microk8s) switches to `sudo` by itself, as for Docker.
+
+### Databases
+
+The database button of the right bar: PostgreSQL, MySQL / MariaDB and Redis are found on their own, installed as services or running in Docker containers, and opened with the server's own clients (`psql`, `mysql`, `redis-cli`) over SSH: no port to open, nothing to install. Most of the time no password is needed: `sudo -u postgres` (peer authentication), MariaDB's root through its socket, the user and password a container was started with. A login can also be typed per database (kept encrypted). Each database shows an **overview** (version, uptime, connections, size, cache hits), a **read-only data browser** (databases, tables with their size and rows, 100 rows per page, structure and indexes; Redis keys with their type, TTL and value), an **SQL editor** (read only by default, enforced by the server too; writing is asked for and confirmed), the **sessions** with their running query (cancel it, end the session), **users and rights**, the server's **log**, and **backups** (`pg_dump`, `mysqldump`, Redis RDB, gzipped into `~/cyberdog-backups` on the server, then downloaded in one click).
+
+### SSL certificates and SSH keys
+
+The far-right navigation can be **expanded or collapsed** to show view titles; its state is remembered.
+
+**SSL certificates** scans PEM/DER certificates over SSH in the Let’s Encrypt, nginx, Apache and `/etc/pki/tls/certs` directories, or an absolute directory you choose. The server needs OpenSSL. The view shows domains, issuer, file locations, SHA-256 fingerprint and validity dates. Duplicate certificates are grouped by fingerprint. A limited scan is flagged so you can select a more specific directory.
+
+Expiry alerts can be set to **7, 14, 30, 60 or 90 days**, with separate states for expired and not-yet-valid certificates. Scans repeat every minute while the view is open; the latest scan’s alerts also appear in the health dashboard. No monitoring runs when the app is closed. **Use sudo** accesses protected directories according to the connected account’s privileges.
+
+**Renew with Certbot** is available for certificates managed under `/etc/letsencrypt/live` when Certbot is installed. It reuses existing configuration and hooks, without forcing early renewal. Command output is shown and certificate dates are refreshed afterwards. See the [Certbot documentation](https://eff-certbot.readthedocs.io/en/stable/using.html#renewing-certificates).
+
+**SSH key manager** generates local **Ed25519** or **RSA 4096** keys, with an optional passphrase, in `~/.ssh/cyberdog`. Import an existing `.pub` file, display or copy the public key and SHA-256 fingerprint, or reveal the local file. Private keys are never sent to the server.
+
+**Install on this server** appends the public key to the connected account’s `~/.ssh/authorized_keys`, preserving existing keys and avoiding duplicates. **Use for this server** selects the local private key for future connections without interrupting the current connection. Required passphrases are requested and kept only in memory until the app closes.
+
+The SSH key manager also lists public keys authorized on the current server from `~/.ssh/authorized_keys`, with their SHA-256 fingerprints. These are shown separately from locally managed keys. Reading requires permission on the remote file; private keys are never read from the server.
+
+### A right bar of your own
+
+The ⚙️ button at the bottom of the right bar switches it to **configuration mode**: drag the views to put them in your order (the others slide out of the way), click one to hide or show it, **Reset** to go back to the default order. The layout is the same for every server and is kept between launches.
+
+---
+
 ## 🔌 Supported protocols
 
 Every protocol opens in the same explorer, with the same tabs, split view, search, drag & drop and transfer manager. Terminal, health, services, logs and Docker are for SSH servers.
@@ -64,27 +330,39 @@ FTP, S3, Azure, WebDAV and the cloud drives can go through an **HTTP (CONNECT) o
 <img src="docs/screenshots/protocols.png" alt="Adding an S3 server: provider, endpoint, region, bucket and credentials" width="100%">
 <img src="docs/screenshots/protocols-list.png" alt="Server list mixing SSH, S3, WebDAV, FTPS, Azure and Google Drive" width="100%">
 
-## 🔁 Coming from Cyberduck, WinSCP, FileZilla or Termius?
-
-- **Import your servers:** Cyberdog finds Cyberduck, FileZilla, WinSCP, Transmit, WebSSH, MobaXterm, SecureCRT, PuTTY, Tabby, rclone and your SSH config (VS Code Remote-SSH) on this computer and shows how many servers are waiting on the home page. A summary lets you pick them before importing; saved passwords come along when the client keeps them readable.
-- **Comparisons, including where the others are better:** [Cyberdog vs Cyberduck](https://pickywawa.github.io/cyberdog/cyberduck-alternative.html) · [Cyberdog vs WinSCP](https://pickywawa.github.io/cyberdog/winscp-alternative.html) · [Cyberdog vs Termius](https://pickywawa.github.io/cyberdog/termius-alternative.html).
-
 ---
 
-## 🛡️ Bastions (jump hosts)
+## 🔧 Settings
 
-Reach servers that are only visible from a bastion, without opening a terminal on the bastion first. In the **Bastion** section of a server's editor, pick the bastion among your servers in **Network access** (it stays *Direct* otherwise).
+The **Settings** button beside the language selector — or **Cyberdog → Settings…** on macOS — groups language, theme, default editor and update preferences, one page per topic (General, Servers, Quick actions, Explorer, Transfers, Editor…). You can also select an external configuration folder to share servers, groups, quick actions, saved paths and favorite searches while keeping personal preferences local to each computer.
 
-<img src="docs/screenshots/bastion.png" alt="Server form with Via a bastion selected: this device, bastion, target" width="100%">
+Window size, position and maximized state are restored at the next launch. If a monitor is disconnected, the window returns to an available screen.
 
-- **How it works:** Cyberdog connects to the bastion over SSH, opens a channel to the target's SSH port, then starts a **second SSH session from your computer** through that channel. The final session stays end-to-end encrypted: the bastion sees where you connect, not what you do, and never receives the target's private key. Nothing to install on the bastion, whose SSH server must allow TCP forwarding.
-- **Reusable:** a bastion is an ordinary server entry, with its own credentials, used by as many servers as you like. A bastion can itself go through another bastion, up to 4 hops. The bastion and the target must live in the same space (local, personal or the same team).
-- **Test the route before saving:** configuration, SSH connection to the bastion, channel to the target, target authentication and an SFTP check. The test saves nothing and closes its temporary connections.
-- **Fingerprints:** the bastion and target host keys are shown for verification the first time, a changed fingerprint blocks the connection, and trust can be reset from the server's form.
-- **Interactive authentication:** passphrases and keyboard-interactive or MFA prompts appear when connecting.
-- **Same route everywhere:** files, terminal, health dashboard, services, logs and Docker all use it.
+An optional **Reopen connections at startup** checkbox restores the server tabs and terminals left open when quitting. It is disabled by default. It stores only server references and whether a terminal was open; terminal commands are never replayed.
 
-<img src="docs/screenshots/bastion-test.png" alt="Route test: bastion connection, channel to the target, target authentication and SFTP verified" width="100%">
+Double-clicking a file opens it in the built-in editor. Binary files and files over 10 MB open in the external editor chosen in *Settings → Editor*, which uploads every saved change back to the server. *Settings → General* also sets how many transfers run at the same time (up to 10).
+
+### Themes & languages
+
+System, Light, Lavender, Sand, Mint, Dark, Nebula, Midnight, Dracula, Forest and Sunset — the terminal and the editor follow. The interface is available in **14 languages**: English, Français, Deutsch, Italiano, Español, Português, 中文, العربية (right-to-left), हिन्दी, Русский, 日本語, 한국어, Türkçe and Bahasa Indonesia.
+
+<table>
+  <tr>
+    <td><img src="docs/screenshots/theme-dracula.png" alt="Dracula theme"></td>
+    <td><img src="docs/screenshots/theme-forest.png" alt="Forest theme"></td>
+    <td><img src="docs/screenshots/theme-sunset.png" alt="Sunset theme"></td>
+  </tr>
+</table>
+
+### Export and import configuration
+
+**Export configuration** opens a category selector: groups (when present), servers, quick actions and saved paths. All categories start checked and collapsed. Expand them to select individual items, or use each category checkbox to select or clear all of its items.
+
+The ZIP contains a `manifest.json` and `groups/`, `servers/`, `actions/` and `paths/` folders, with one JSON file per selected item. Server passwords, host fingerprints and private key files are excluded. Action scripts are exported as written.
+
+**Import → Configuration ZIP** restores these categories together and also accepts legacy server or action ZIPs. Imports merge without overwriting existing connection credentials. Saved paths are mapped to matching servers even when their internal IDs differ. A server-specific path exported without its server requires that server to already exist at the destination; unmatched paths are skipped and counted in the result.
+
+Saved paths live in the version-independent user data directory. Writes are atomic, with a `paths.json.bak` copy for recovery if the primary file becomes unreadable. An unavailable external configuration directory retains its saved location and shows a message instead of silently switching directories.
 
 ---
 
@@ -119,15 +397,19 @@ See the [setup guide and provider comparison](./docs/secret-vaults.md) for CLI p
 
 ---
 
-## ⚙️ Settings
+## 🏰 Bastions (jump hosts)
+Reach servers that are only visible from a bastion, without opening a terminal on the bastion first. In the **Bastion** section of a server's editor, pick the bastion among your servers in **Network access** (it stays *Direct* otherwise).
 
-The **Settings** button beside the language selector — or **Cyberdog → Settings…** on macOS — groups language, theme, default editor and update preferences, one page per topic (General, Servers, Quick actions, Explorer, Transfers, Editor…). You can also select an external configuration folder to share servers, groups, quick actions, saved paths and favorite searches while keeping personal preferences local to each computer.
+<img src="docs/screenshots/bastion.png" alt="Server form with Via a bastion selected: this device, bastion, target" width="100%">
 
-Window size, position and maximized state are restored at the next launch. If a monitor is disconnected, the window returns to an available screen.
+- **How it works:** Cyberdog connects to the bastion over SSH, opens a channel to the target's SSH port, then starts a **second SSH session from your computer** through that channel. The final session stays end-to-end encrypted: the bastion sees where you connect, not what you do, and never receives the target's private key. Nothing to install on the bastion, whose SSH server must allow TCP forwarding.
+- **Reusable:** a bastion is an ordinary server entry, with its own credentials, used by as many servers as you like. A bastion can itself go through another bastion, up to 4 hops. The bastion and the target must live in the same space (local, personal or the same team).
+- **Test the route before saving:** configuration, SSH connection to the bastion, channel to the target, target authentication and an SFTP check. The test saves nothing and closes its temporary connections.
+- **Fingerprints:** the bastion and target host keys are shown for verification the first time, a changed fingerprint blocks the connection, and trust can be reset from the server's form.
+- **Interactive authentication:** passphrases and keyboard-interactive or MFA prompts appear when connecting.
+- **Same route everywhere:** files, terminal, health dashboard, services, logs and Docker all use it.
 
-An optional **Reopen connections at startup** checkbox restores the server tabs and terminals left open when quitting. It is disabled by default. It stores only server references and whether a terminal was open; terminal commands are never replayed.
-
-Double-clicking a file opens it in the built-in editor. Binary files and files over 10 MB open in the external editor chosen in *Settings → Editor*, which uploads every saved change back to the server. *Settings → General* also sets how many transfers run at the same time (up to 10).
+<img src="docs/screenshots/bastion-test.png" alt="Route test: bastion connection, channel to the target, target authentication and SFTP verified" width="100%">
 
 ---
 
@@ -165,264 +447,6 @@ Each release also ships a `SHA256SUMS.txt` so you can verify your download.
 
 - **AppImage:** `Cyberdog-<version>-linux-x86_64.AppImage`. Make it executable (`chmod +x`) and run it.
 - **Debian / Ubuntu:** `Cyberdog-<version>-linux-amd64.deb`, installed with `sudo apt install ./Cyberdog-<version>-linux-amd64.deb`.
-
----
-
-## 🚀 Tour
-
-### Export and import configuration
-
-**Export configuration** opens a category selector: groups (when present), servers, quick actions and saved paths. All categories start checked and collapsed. Expand them to select individual items, or use each category checkbox to select or clear all of its items.
-
-The ZIP contains a `manifest.json` and `groups/`, `servers/`, `actions/` and `paths/` folders, with one JSON file per selected item. Server passwords, host fingerprints and private key files are excluded. Action scripts are exported as written.
-
-**Import → Configuration ZIP** restores these categories together and also accepts legacy server or action ZIPs. Imports merge without overwriting existing connection credentials. Saved paths are mapped to matching servers even when their internal IDs differ. A server-specific path exported without its server requires that server to already exist at the destination; unmatched paths are skipped and counted in the result.
-
-### Import from other clients
-
-Cyberdog looks for the clients installed on this computer: **Cyberduck**, **FileZilla**, **WinSCP**, **Transmit**, **WebSSH**, **MobaXterm**, **SecureCRT**, **PuTTY**, **Tabby**, **rclone** and your **SSH config** (the one VS Code Remote-SSH reads). The home page shows a card for each one with the number of servers still to import (highlighted until they are all in), and the import menu lists them too. Any of them can also be read from a file (*Import → From a file*), for example a WinSCP INI from [Tools → Export/Backup configuration](https://winscp.net/eng/docs/config).
-
-Before anything is written, a **summary** lists the new servers (ticked) and the ones already imported (unticked: tick them to update them instead of creating a copy). Groups and folders follow, and SFTP, FTP/FTPS, S3, WebDAV, Azure and cloud drives are recognized.
-
-| Client | Auto import | Passwords |
-|---|---|---|
-| Cyberduck | Yes | No: they are in the macOS keychain |
-| FileZilla | Yes | Yes, except with a master password |
-| WebSSH | Yes | Yes |
-| VS Code / `~/.ssh/config` | Yes | This file has none |
-| Transmit | Yes | No: they are in the keychain |
-| WinSCP | Yes (Windows) | Yes, except with a master password |
-| rclone | Yes | Yes, even from an encrypted config (its password is asked) |
-| SecureCRT | Yes | Yes (passphrase asked if needed) |
-| MobaXterm | Yes (Windows) | Yes, with its master password |
-| PuTTY | Yes, and `.reg` files | PuTTY does not save any |
-| Tabby | Yes | No: they are in its own vault |
-| Termius, Commander One | No | Termius encrypts its hosts with no export; Commander One's storage is unknown |
-
-Imported passwords are encrypted with the system keychain, like the ones you type. The summary says why a server comes without its password.
-
-Saved paths live in the version-independent user data directory. Writes are atomic, with a `paths.json.bak` copy for recovery if the primary file becomes unreadable. An unavailable external configuration directory retains its saved location and shows a message instead of silently switching directories.
-
-### Open your servers with a click
-
-Click a server (or press Enter on a focused server) to open it. An animated Cyberdog and opening status appear in the central workspace while connecting.
-
-Add servers with a name, host, login and password (or rely on your SSH agent / key). Drag them to reorder, sort A→Z, and **import your servers from the clients you already use** in one click. The welcome page walks you through the options.
-
-The server editor has one page per topic: **Connection** (type, host, login, password or key), **Behavior**, **Bastion** and **Options**. A summary on the right sums up the server, and **Test the connection** checks it before you save, with each step shown.
-
-<img src="docs/screenshots/server-editor.png" alt="Server editor, Behavior page: open the terminal automatically and run Disk report at connection, with the summary and the Test the connection button" width="100%">
-
-Keep a long list tidy: **groups** (collapsible, remembered between launches), **favorites** (★ on a server or a whole group: they float to the top under a *Favorites* separator), a **live search** box (🔍) that filters servers and groups as you type, and **Duplicate** in the right-click menu to create a new server pre-filled from an existing one. Drag a server onto a group to move it.
-
-<img src="docs/screenshots/groups.png" alt="Server list organized into groups and favorites" width="100%">
-
-Right-click a server and choose **Duplicate** to open a prefilled form without creating a connection or copying its identity.
-
-<img src="docs/screenshots/server-menu.png" alt="Server context menu with the Duplicate action" width="100%">
-
-<img src="docs/screenshots/home.png" alt="Welcome page with import options" width="100%">
-
-### A modern file explorer
-
-Folders first, colored icons by file type, resizable columns, multi-selection (⌘/Ctrl-click, Shift-click), and a right-click menu with *Download as…, Copy, Cut, Paste, Duplicate, Move to…, Copy name, Copy full path, Copy URL, Edit with…, Compress, Extract, Rename, Delete, Properties, New folder, New file*.
-
-<img src="docs/screenshots/explorer.png" alt="File explorer" width="100%">
-
-**Clickable path**: click a folder of the path to go there; click the current folder (or ⌘/Ctrl-L) to type a path. **Rename** by clicking the name of the selected file again (the name is selected without its extension), with F2 or from the right-click menu.
-
-**Copy, cut and paste** (⌘C / ⌘X / ⌘V, Ctrl on Windows and Linux) between folders, panes and servers; ⌘D duplicates, *Move to…* asks for a destination. Drag onto a folder to move, or from one pane to another to copy directly between two servers.
-
-**Name filter**: a discreet filter (`*.log, node_modules`) hides what you don't need, hidden files included. **Properties** (⌘I) gives the size of a folder.
-
-### Built-in editor
-
-Double-click a file (or press Enter) to open it in an editor inside Cyberdog, the one of VS Code (Monaco): syntax colours for about 80 languages, search and replace, multiple cursors and VS Code shortcuts. Several files open in tabs, side by side if you like, with minimap and line-wrap buttons. ⌘S / Ctrl+S saves to the server, ⌘W / Ctrl+W closes.
-
-<img src="docs/screenshots/editor.png" alt="Built-in editor: server.js open next to the file explorer, with tabs for docker-compose.yml and nginx.conf" width="100%">
-
-<img src="docs/screenshots/editor-split.png" alt="Built-in editor split side by side: server.js and nginx.conf" width="100%">
-
-Files keep their encoding (UTF-8 with or without BOM, UTF-16, Windows-1252) and their line endings. A file changed on the server in the meantime is never overwritten without asking. Binary files and files over 10 MB open in your usual application instead.
-
-**Test and reload, from the editor**: for a configuration file Cyberdog knows — nginx, Apache, `sshd_config`, HAProxy, Caddy, systemd units, Docker Compose and sudoers — a bar under the tabs shows the service and its state, with **Test** (`nginx -t`, `apachectl configtest`, `sshd -t`, `haproxy -c`, `caddy validate`, `systemd-analyze verify`, `docker compose config`, `visudo -c`), **Reload**, **Restart** and **Save and apply**: save, test, then reload only if the test passes. Errors are underlined on their line, a click jumps there, and **Restore previous version** puts back what was on the server before your last save. `sudo` is used as for services; `sshd` is only reloaded, never restarted, so open sessions stay up.
-
-**Edit with…** downloads the file, opens it in VS Code, Cursor, Sublime Text, Notepad++, TextEdit… (whatever is installed) and **uploads it back every time you save**.
-
-<img src="docs/screenshots/menu.png" alt="Context menu with Edit with submenu" width="100%">
-
-**Saved paths**: the 🔖 button inside the path bar drops down your favorite folders (per server or for all servers) — click one to jump there. Manage them from the 🔖 button of the right-hand toolbar.
-
-**Search the server** (🔍 or ⌘/Ctrl-F): type a few letters, get live suggestions — in the current folder or on the whole server — and jump straight to the file's parent folder with the file selected.
-
-<img src="docs/screenshots/search.png" alt="Remote search with autocomplete" width="100%">
-
-**Extract archives in place**: right-click a `.zip`, `.tar.gz`, `.tgz`, `.tar.bz2`, `.tar.xz`, `.7z`, `.rar`, `.gz`… and choose *Extract here* or *Extract to "name/"* — it runs on the server, nothing is downloaded. **Create archives** the same way: select one or more items, then *Compress → .tar.gz* or *.zip* (SSH servers). The archive is created next to the selection and never overwrites an existing file.
-
-**Split view**: the ⧉ button in the explorer toolbar splits it into **two independent explorers** (own path, history, selection, sort and search) to compare folders or work in two places at once. Drag files from one side to the other to copy them, even across folders. Click ⧉ again to merge.
-
-<img src="docs/screenshots/split.png" alt="Split view with two explorers" width="100%">
-
-**Drag & drop** files from your desktop to upload them (folders included), or drag files from Cyberdog to your desktop to download them.
-
-**Everything is resizable**: drag the edge of the server list, of the right-hand panel, of the terminal or between the two explorers. Sizes are remembered.
-
-### Keyboard shortcuts
-
-| | macOS | Windows / Linux |
-|---|---|---|
-| Refresh | ⌘R or F5 | Ctrl+R or F5 |
-| Move / extend the selection | ↑ ↓, ⇧↑ ⇧↓ | ↑ ↓, Shift+↑ Shift+↓ |
-| Open, parent folder, back | Enter, ⌘↑, ⌘[ | Enter, Ctrl+↑, Ctrl+[ |
-| Select all, rename, delete | ⌘A, F2, ⌘⌫ | Ctrl+A, F2, Delete |
-| Copy, cut, paste, duplicate | ⌘C, ⌘X, ⌘V, ⌘D | Ctrl+C, Ctrl+X, Ctrl+V, Ctrl+D |
-| New folder, new file | ⇧⌘N, ⌥⌘N | Ctrl+Shift+N, Ctrl+Alt+N |
-| Edit the path, copy the path, properties | ⌘L, ⇧⌘C, ⌘I | Ctrl+L, Ctrl+Shift+C, Ctrl+I |
-| Search the server | ⌘F | Ctrl+F |
-| Tabs | ⌘1…9, Ctrl+Tab, ⌘W | Ctrl+1…9, Ctrl+Tab, Ctrl+W |
-| Toggle the terminal | Ctrl+` | Ctrl+` |
-| All shortcuts | ⌘/ | Ctrl+/ |
-
-Tab moves from one pane to the other, and typing the start of a name selects it. Inside the terminal, Ctrl keys stay with the shell.
-
-### Permissions and ownership
-
-Right-click a file or folder and choose **Permissions…** to see the current owner and select another account from the server. The octal mode (`0644`, `0755`…) stays synchronized with **Read / Write / Execute** checkboxes for owner, group and others. Special `setuid`, `setgid` and `sticky` bits are available too.
-
-The file group is preserved. Changes use your SSH account’s permissions; denied ownership changes and partially applied changes are reported.
-
-### Terminal, right where you work
-
-The terminal opens under the explorer, starts in the current folder and stays open while you switch panels. Drag the splitter to resize it.
-
-**When a server opens**, Cyberdog can do the routine for you: **open the terminal automatically**, run a quick action **at connection** (its result appears in the Quick actions view) and type an action's script **into each new terminal**, e.g. to `cd` into a folder or load an environment. Set it for every server in *Settings → Servers*, or for one server in the **Behavior** page of its editor.
-
-### Server health dashboard
-
-Click the 📈 button in the right-hand toolbar (the terminal, health, services, logs, Docker and quick-action buttons all live there). Every 10 seconds you get:
-
-- **Online / offline** status and the time of the last check
-- **CPU, memory, swap and system load**
-- **Disk space per volume** with warnings at 80 % and critical alerts at 90 %
-- **Uptime, SSH latency and connection time**, plus a history of recent checks
-
-<img src="docs/screenshots/dashboard.png" alt="Server health dashboard" width="100%">
-
-### Process Explorer
-
-The right-hand **Process Explorer** shows Linux processes over SSH without an agent. It refreshes every 5 seconds, with search and grouping by program, parent tree, user, systemd service or container. CPU/memory trends use observed samples for up to 5 minutes, flagging CPU spikes, memory growth, zombies and uninterruptible I/O waits.
-
-On-demand details show listening ports, working directory and command. Local rules provide a guided diagnosis. The context menu opens logs or an SSH terminal and offers **SIGTERM / SIGKILL**, with confirmation. Available details depend on permissions; Linux `/proc` and `procps` are required, `ss` supplies ports and the systemd journal supplies logs.
-
-Right-hand panels resize down to a minimum of **290 px**, with their width remembered between launches.
-
-### SSL certificates and SSH keys
-
-The far-right navigation can be **expanded or collapsed** to show view titles; its state is remembered.
-
-**SSL certificates** scans PEM/DER certificates over SSH in the Let’s Encrypt, nginx, Apache and `/etc/pki/tls/certs` directories, or an absolute directory you choose. The server needs OpenSSL. The view shows domains, issuer, file locations, SHA-256 fingerprint and validity dates. Duplicate certificates are grouped by fingerprint. A limited scan is flagged so you can select a more specific directory.
-
-Expiry alerts can be set to **7, 14, 30, 60 or 90 days**, with separate states for expired and not-yet-valid certificates. Scans repeat every minute while the view is open; the latest scan’s alerts also appear in the health dashboard. No monitoring runs when the app is closed. **Use sudo** accesses protected directories according to the connected account’s privileges.
-
-**Renew with Certbot** is available for certificates managed under `/etc/letsencrypt/live` when Certbot is installed. It reuses existing configuration and hooks, without forcing early renewal. Command output is shown and certificate dates are refreshed afterwards. See the [Certbot documentation](https://eff-certbot.readthedocs.io/en/stable/using.html#renewing-certificates).
-
-**SSH key manager** generates local **Ed25519** or **RSA 4096** keys, with an optional passphrase, in `~/.ssh/cyberdog`. Import an existing `.pub` file, display or copy the public key and SHA-256 fingerprint, or reveal the local file. Private keys are never sent to the server.
-
-**Install on this server** appends the public key to the connected account’s `~/.ssh/authorized_keys`, preserving existing keys and avoiding duplicates. **Use for this server** selects the local private key for future connections without interrupting the current connection. Required passphrases are requested and kept only in memory until the app closes.
-
-The SSH key manager also lists public keys authorized on the current server from `~/.ssh/authorized_keys`, with their SHA-256 fingerprints. These are shown separately from locally managed keys. Reading requires permission on the remote file; private keys are never read from the server.
-
-### Services
-
-The ⚙️ button lists your `systemctl` services with their state, a search box and filters (running / failed / stopped). Start a stopped service, restart or stop a running one — `sudo` is handled for you when you are not root — or jump to its logs in one click.
-
-<img src="docs/screenshots/services.png" alt="systemd services" width="100%">
-
-### Scheduled tasks
-
-The 🕒 button gathers your **crontab**, the system crontabs (`/etc/crontab`, `/etc/cron.d`, `/etc/cron.daily`…) and the **systemd timers**, sorted by next run, failed timers first. Each schedule is written in plain words (*Monday to Friday at 09:00*) with its next runs in the server's time. Add, edit, disable or delete tasks of your crontab with a live preview of the schedule and presets; **Run now** any task (as cron would: from your home folder, with the crontab's variables) and see its output; start, enable or disable a timer and follow its service's journal. System crontabs are read-only.
-
-### Live logs
-
-The 📜 button follows your logs in real time: the **system journal** (`journalctl -f`), a **single unit**, **Nginx** error/access logs, `syslog`, `auth.log` or **any file**. Filter by text and by level, see errors and warnings **highlighted** (with counters), pause by scrolling, and keep **favorite searches** one click away.
-
-<img src="docs/screenshots/logs.png" alt="Live system logs with highlighted errors" width="100%">
-
-### Docker
-
-The 📦 button lists your containers with live **CPU / RAM usage**, lets you **start, stop and restart** them, **tail their logs live** and **inspect** containers and images (ports, mounts, env, layers…). Ideal when your servers host containerized apps.
-
-<img src="docs/screenshots/docker.png" alt="Docker containers" width="100%">
-<img src="docs/screenshots/docker-logs.png" alt="Live container logs" width="100%">
-
-**Kubernetes**, in its own panel (right below Docker in the bar): browse the cluster with the server's own `kubectl` (or `k3s kubectl`, `microk8s kubectl`), over SSH, nothing to install. Pick the context and namespace, then **pods** (status as in `kubectl get`: *CrashLoopBackOff*, *Init:1/2*, restarts and the last termination reason, CPU/RAM when metrics-server is there), **workloads** (deployments, statefulsets, daemonsets with their ready replicas), **services**, **ingresses**, **nodes** and **events**. Click a pod for its live logs (container by container), open a **shell** in it in the terminal below, **describe** or read the **YAML** of any object, delete a pod so that it is recreated, **restart** (rolling) or **scale** a workload. A kubeconfig only root can read (k3s, microk8s) switches to `sudo` by itself, as for Docker.
-
-### Databases
-
-The database button of the right bar: PostgreSQL, MySQL / MariaDB and Redis are found on their own, installed as services or running in Docker containers, and opened with the server's own clients (`psql`, `mysql`, `redis-cli`) over SSH: no port to open, nothing to install. Most of the time no password is needed: `sudo -u postgres` (peer authentication), MariaDB's root through its socket, the user and password a container was started with. A login can also be typed per database (kept encrypted). Each database shows an **overview** (version, uptime, connections, size, cache hits), a **read-only data browser** (databases, tables with their size and rows, 100 rows per page, structure and indexes; Redis keys with their type, TTL and value), an **SQL editor** (read only by default, enforced by the server too; writing is asked for and confirmed), the **sessions** with their running query (cancel it, end the session), **users and rights**, the server's **log**, and **backups** (`pg_dump`, `mysqldump`, Redis RDB, gzipped into `~/cyberdog-backups` on the server, then downloaded in one click).
-
-
-### Quick actions
-
-Save your everyday bash snippets (restart a stack, clean logs, disk report…) next to your servers. Run one on the current server, or on **every open server at once**, and read each output right in the panel. Export your actions to a zip and share them with your team.
-
-<img src="docs/screenshots/actions.png" alt="Quick actions" width="100%">
-
-**Cyberdog commands.** A line printed by an action drives the app once the script has run: `cyberdog:download /path` downloads a file to this computer, `cyberdog:open /path` opens a file in the editor or a folder in the explorer, `cyberdog:terminal [/path]` opens the terminal, `cyberdog:refresh` refreshes the explorer, `cyberdog:notify text` shows a message, `cyberdog:url https://…` opens a link.
-
-**Actions that ask.** Print a form and stop; Cyberdog shows it, then runs the script again with each answer in its variable:
-
-```bash
-if [ -z "$FILE" ]; then
-  echo "cyberdog:title Download a log"
-  echo "cyberdog:select FILE|Application"
-  echo "cyberdog:option FILE|/app/log/wildfly-ideophm/debug.log|ideophm"
-  echo "cyberdog:option FILE|/app/log/wildfly-ideolink/debug.log|ideolink"
-  exit 0
-fi
-echo "cyberdog:download $FILE"
-```
-
-`cyberdog:input VAR|Label|default` asks for text and `cyberdog:buttons VAR|Question|Yes=yes|No=no` shows buttons. Actions can be made for a single server, and a right-click on a server lists its actions to run them directly. An action can also run on its own when a server or a terminal opens (see [Terminal](#terminal-right-where-you-work)).
-
-### Transfer manager and remote navigation
-
-The explorer footer shows the current upload or download. Click it to open the **transfer queue**: up to 10 transfers at the same time (*Settings → General*), pause and resume, priorities, reorder, retry failed transfers, and *Queue / Failed / Done* tabs with progress, speed, remaining time, start and end times and duration. Downloads can be added to the queue without starting. Folder transfers include nested files, and interrupted transfers can be **resumed**.
-
-When a file **already exists** at the destination, Cyberdog asks: overwrite, overwrite if newer, overwrite if the size differs, resume, keep both or skip, with *do the same for the next files*.
-
-Finished downloads, in the queue and in the *Downloaded* notification, have a **Show in Finder / Explorer** button that reveals the file on your computer.
-
-The path field supports `~` and `~/…` for the connected user’s home directory. Entering a file path opens its parent folder and selects that file. Saved paths are available immediately after startup, including in the path dropdown.
-
-### Folder synchronization
-
-Pair a folder on your computer with a folder on the server, the way WinSCP's *Keep remote directory up to date* does. Right-click in the explorer (the background or a folder) > **Synchronize with a local folder…**, choose the local folder, then:
-
-- **Compare and synchronize**: Cyberdog lists both sides and shows what would change — **added**, **modified**, **deleted** and **conflicts** (a file changed on the server since the last sync, or newer there) — with a checkbox per file and per group. Only what you tick is sent.
-- **Keep the server up to date**: after that first review, every file you save, create or delete locally is sent on its own, a few hundred milliseconds later, through the transfer queue (pause, resume, retry). Watching starts again when you open the server, and after the computer wakes up.
-
-Deleting on the server is off by default. A file only on the server that was never synchronized is never deleted unless you tick it, deletions found after a restart wait for your review, and a large batch of deletions (an emptied or unmounted folder) is never applied on its own. `.git`, `node_modules`, `.DS_Store`, `*.swp`… are excluded by default; the list is yours to edit. On SFTP the local date is kept on the server, so the next comparison sees untouched files as identical.
-
-The **Sync** button of the right bar lists the synchronized folders of the server with their state (watching, sending, last sync, deletions waiting) and Compare, Watch / Pause, Edit and Delete. A badge in the path bar shows that the folder you browse is synchronized. With the **local pane** open next to the server, a button compares the two folders shown.
-
-Synchronization goes from your computer to the server; it works with every protocol (SFTP, FTP, S3, Azure, WebDAV…).
-
-### A right bar of your own
-
-The ⚙️ button at the bottom of the right bar switches it to **configuration mode**: drag the views to put them in your order (the others slide out of the way), click one to hide or show it, **Reset** to go back to the default order. The layout is the same for every server and is kept between launches.
-
-### Themes & languages
-
-System, Light, Lavender, Sand, Mint, Dark, Nebula, Midnight, Dracula, Forest and Sunset — the terminal and the editor follow. The interface is available in **14 languages**: English, Français, Deutsch, Italiano, Español, Português, 中文, العربية (right-to-left), हिन्दी, Русский, 日本語, 한국어, Türkçe and Bahasa Indonesia.
-
-<table>
-  <tr>
-    <td><img src="docs/screenshots/theme-dracula.png" alt="Dracula theme"></td>
-    <td><img src="docs/screenshots/theme-forest.png" alt="Forest theme"></td>
-    <td><img src="docs/screenshots/theme-sunset.png" alt="Sunset theme"></td>
-  </tr>
-</table>
 
 ---
 

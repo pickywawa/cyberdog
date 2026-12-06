@@ -417,7 +417,7 @@ Atteignez les serveurs visibles uniquement depuis un bastion, sans ouvrir d'abor
 
 Téléchargez le dernier installeur depuis la **[page des Releases](https://github.com/pickywawa/cyberdog/releases/latest)**.
 
-Cyberdog affiche sa version près du logo et signale les nouvelles versions avec un badge animé **Nouveau**. Sur Windows (installation classique), cliquez dessus pour télécharger puis installer la mise à jour et relancer l'app. Sur macOS, une fois le DMG téléchargé, Cyberdog propose de l’ouvrir puis de quitter automatiquement pour vous permettre de glisser la mise à jour dans Applications et de relancer l’app. « Plus tard » conserve l’app ouverte et le DMG téléchargé pour une installation ultérieure. Si le DMG ne peut pas être ouvert, Cyberdog reste lancé. La version Windows portable télécharge et ouvre son exécutable.
+Cyberdog affiche sa version près du logo et signale les nouvelles versions avec un badge animé **Nouveau** : cliquez dessus pour installer la mise à jour et relancer l'app. Avec **Installer les mises à jour automatiquement** (Paramètres › Mises à jour), Cyberdog télécharge les nouvelles versions en arrière-plan et les installe à la prochaine fermeture. Cela fonctionne avec l'installeur Windows, l'app macOS (dans un dossier où vous pouvez écrire, comme Applications) et l'AppImage. Le paquet .deb s'installe au clic, après la demande du mot de passe administrateur. Les autres copies (Windows portable, app macOS non remplaçable, autres paquets Linux) téléchargent le paquet de la release : sur macOS, Cyberdog propose d'ouvrir le DMG puis de quitter pour vous laisser glisser la mise à jour dans Applications.
 
 Les recherches et téléchargements de mises à jour utilisent le réseau natif d’Electron pour respecter le proxy système, y compris les configurations d’entreprise PAC/WPAD.
 
@@ -558,6 +558,10 @@ Le site vitrine bilingue est hébergé sur [pickywawa.github.io/cyberdog](https:
 ## 📰 Notes de version
 
 Chaque version se trouve sur la page des [releases GitHub](https://github.com/pickywawa/cyberdog/releases).
+
+### 1.20.0
+
+- **Mises à jour automatiques** : l'installeur Windows, l'app macOS et l'AppImage installent eux-mêmes les mises à jour. Avec **Installer les mises à jour automatiquement** (Paramètres › Mises à jour, l'ancienne option « Télécharger les mises à jour automatiquement », dont la valeur est conservée), une nouvelle version se télécharge en arrière-plan et s'installe à la prochaine fermeture de Cyberdog. Le badge **Nouveau** l'installe tout de suite et relance l'app. Le paquet .deb s'installe au clic, après la demande du mot de passe administrateur. Cette mise à jour-ci s'installe encore comme avant : l'installation automatique s'applique à partir de la version suivante.
 
 ### 1.19.0
 

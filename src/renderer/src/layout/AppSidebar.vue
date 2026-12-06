@@ -18,6 +18,7 @@ import { THEME_IDS, THEMES } from '../features/settings/theme'
 import { sidebarTools } from './sidebar-tools'
 import UpdateBadge from '../features/updates/UpdateBadge.vue'
 import { useUpdate } from '../features/updates/update-store'
+import { hasReleaseNotes, openWhatsNew } from '../features/whats-new'
 
 const servers = useServers()
 const settings = useSettings()
@@ -80,7 +81,15 @@ function resize(event: MouseEvent): void {
     <div class="brand">
       <img :src="iconUrl" alt="" />
       <span class="brand-name">Cyberdog</span>
-      <span id="app-version" class="app-version">{{ update.version ? 'v' + update.version : '' }}</span>
+      <span
+        id="app-version"
+        class="app-version"
+        :class="{ clickable: hasReleaseNotes }"
+        :title="hasReleaseNotes ? t('whatsnew.title') : undefined"
+        @click="hasReleaseNotes && openWhatsNew()"
+      >
+        {{ update.version ? 'v' + update.version : '' }}
+      </span>
       <UpdateBadge />
     </div>
     <div class="side-head">

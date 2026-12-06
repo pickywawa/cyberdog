@@ -166,7 +166,7 @@ app.on('browser-window-created', (_, win) => win.webContents.once('did-finish-lo
     await js(`__t.row('user:42').click()`)
     await wait(`__t.text().includes('ada@example.com')`, 'hash value')
     await shot('redis-key')
-    await js(`__t.S().redis.key = null; __t.S().redis.db = '2'; loadKeys(__t.tab(), true); true`)
+    await js(`__t.S().redis.key = null; __t.S().redis.db = '2'; loadRedisKeys(__t.tab(), true); true`)
     await wait(`!!__t.row('cache:other')`, 'keys of db2')
     await js(`__t.view('Commandes').click()`)
     await wait(`!!__t.S().sql.editor`, 'redis editor')

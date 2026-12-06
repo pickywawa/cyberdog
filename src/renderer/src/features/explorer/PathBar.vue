@@ -6,6 +6,7 @@ import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { t } from '../../i18n'
 import AppIcon from '../../ui/AppIcon.vue'
 import { openMenu, openMenuAt } from '../../ui/menu/menu'
+import { explorerHooks } from './explorer-hooks'
 import { dragOverFolder, dropFiles, dropKey, dropTarget, leaveFolder } from './file-drag'
 import { pathSteps } from './file-format'
 import { crumbMenu } from './file-menu'
@@ -144,6 +145,7 @@ watch(
       @keydown.escape="done"
       @blur="setBox(pane, 'editingPath', false)"
     />
+    <component :is="explorerHooks.pathBadge" v-if="explorerHooks.pathBadge" :pane="pane" />
     <button
       v-if="!pane.local"
       class="ib pbtn js-paths-btn"

@@ -2,6 +2,7 @@
 // optionally a second explorer, and what the other features do when a server opens.
 import type { PublicServer } from '@shared/servers/types'
 import { serverHooks, type OpenServerOptions } from '../servers/server-hooks'
+import type { Pane } from '../explorer/pane'
 import { useTabs } from '../tabs/tabs-store'
 import { lastFolder } from './last-folders'
 import { addPane, closeSession, createSession, openFolder, type ServerSession } from './server-session'
@@ -51,3 +52,7 @@ export const activeSession = (): ServerSession | undefined => {
   const id = useTabs().activeId
   return id ? sessions.get(id) : undefined
 }
+
+/** the tab a pane belongs to */
+export const sessionOfPane = (pane: Pane): ServerSession | undefined =>
+  [...sessions.values()].find(session => session.panes.includes(pane))

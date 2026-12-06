@@ -1509,6 +1509,7 @@
 "imp.card_fresh_one":"{n} servidor para importar",
 "imp.card_done":"Todos os servidores já foram importados",
 "imp.card_empty":"Nenhum servidor encontrado",
+"imp.card_deferred":"Abrir para procurar os servidores",
 "imp.card_locked":"Protegido por uma senha mestra",
 "imp.menu_file":"De um arquivo",
 "imp.unsupported":"não suportado",

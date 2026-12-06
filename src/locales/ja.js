@@ -1509,6 +1509,7 @@
 "imp.card_fresh_one":"インポート可能なサーバー {n} 件",
 "imp.card_done":"すべてのサーバーはインポート済みです",
 "imp.card_empty":"サーバーが見つかりません",
+"imp.card_deferred":"開いてサーバーを検索",
 "imp.card_locked":"マスターパスワードで保護されています",
 "imp.menu_file":"ファイルから",
 "imp.unsupported":"非対応",

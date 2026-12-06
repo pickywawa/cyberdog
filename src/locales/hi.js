@@ -1509,6 +1509,7 @@
 "imp.card_fresh_one":"आयात के लिए {n} सर्वर",
 "imp.card_done":"सभी सर्वर पहले ही आयात हो चुके हैं",
 "imp.card_empty":"कोई सर्वर नहीं मिला",
+"imp.card_deferred":"इसके सर्वर खोजने के लिए खोलें",
 "imp.card_locked":"मास्टर पासवर्ड से सुरक्षित",
 "imp.menu_file":"फ़ाइल से",
 "imp.unsupported":"समर्थित नहीं",

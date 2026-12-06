@@ -1511,6 +1511,7 @@
 "imp.card_fresh_one":"خادم واحد للاستيراد ({n})",
 "imp.card_done":"تم استيراد جميع الخوادم",
 "imp.card_empty":"لم يُعثر على خوادم",
+"imp.card_deferred":"افتح للبحث عن خوادمه",
 "imp.card_locked":"محمي بكلمة مرور رئيسية",
 "imp.menu_file":"من ملف",
 "imp.unsupported":"غير مدعوم",

@@ -27,6 +27,8 @@ export interface FormField {
   when?: readonly [string, string | readonly string[]]
   /** only editable when the location (field `teamId`) is this scope; forced on otherwise */
   requireScope?: string
+  /** the first field: only its first characters are selected (a name without its extension) */
+  selectEnd?: number
 }
 
 /** [key, label, icon] */

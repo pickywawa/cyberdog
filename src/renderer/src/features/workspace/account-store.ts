@@ -86,5 +86,9 @@ export const useAccount = defineStore('account', () => {
     return teamOf(entry)?.name ?? t('team.title')
   }
 
-  return { account, load, show, scopes, teamOf, canWrite, locationField, scopeName }
+  /** a shared entry (saved path, action) is offered on this computer, in the personal space and in its own team */
+  const visibleWith = (entry: Scoped, server: Scoped): boolean =>
+    !entry.teamId || entry.teamId === account.value.personalSpaceId || entry.teamId === server.teamId
+
+  return { account, load, show, scopes, teamOf, canWrite, locationField, scopeName, visibleWith }
 })

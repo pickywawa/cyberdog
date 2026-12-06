@@ -9,16 +9,15 @@ Object.assign(editorCopy.fr,{routeSync:'Le nom de la cible est résolu depuis le
 function routeChain(server){const out=[],seen=new Set([server.id]);let current=server;while(current?.networkAccess?.mode==='bastion'){const b=servers.find(v=>v.id===current.networkAccess.bastionId);if(!b||seen.has(b.id))return null;seen.add(b.id);out.unshift(b);current=b;if(out.length>4)return null}return out}
 function editorText(key){return (editorCopy[lang]||editorCopy.en)[key]||key}
 // texts of the server editor layout (sections, summary, connection test)
-Object.assign(editorCopy.fr,{createSub:'Ajoutez une connexion SSH, FTP, S3, WebDAV, etc.',editSub:'Modifiez les paramètres de cette connexion.',serverType:'Type de serveur',otherType:'Autre',secConnection:'Connexion',secConnectionSub:'Type et accès',secConnectionDesc:'Choisissez le type de serveur et renseignez les informations essentielles.',secBehavior:'Comportement',secBehaviorSub:'Actions et ouverture',secBehaviorDesc:'Ouverture, actions à la connexion, actions au terminal',secOptions:'Options',secOptionsTitle:'Options avancées',secOptionsSub:'Avancées (facultatif)',secOptionsDesc:'Site internet, étiquettes, dossier de téléchargement…',optional:'facultatif',hostLabel:'Hôte',userLabel:'Identifiant',authLabel:'Authentification',locationLabel:'Emplacement',summary:'Récapitulatif',nextTitle:'Et après ?',next1:'Testez la connexion avant d’enregistrer',next2:'Accès rapide depuis la liste des serveurs',next3:'Paramètres modifiables à tout moment',testRun:'Tester la connexion',testSshOnly:'Le test est disponible pour les serveurs SSH.',testOkDirect:'Connexion SSH et SFTP vérifiées. La fiche n’a pas été enregistrée.',stepDirect:'Connexion et authentification SSH',viaSub:'Serveur intermédiaire (jump host)',viaShort:'Via',keyValid:'Clé SSH valide ({type})',keyEncrypted:'Clé protégée par une phrase secrète ({type}), demandée à la connexion',help:'Besoin d’aide ?',proxyVia:'Proxy {type}','direct.timeout':'Le délai de connexion au serveur est dépassé.','direct.authentication_failed':'Authentification SSH refusée par le serveur.','direct.connection_failed':'Connexion SSH impossible vers ce serveur.','direct.connection_closed':'Connexion interrompue par le serveur.','direct.connection_lost':'La connexion a été interrompue.','direct.hostkey_changed':'Empreinte SSH modifiée : connexion bloquée. Faites vérifier l’identité du serveur.'})
-Object.assign(editorCopy.en,{createSub:'Add an SSH, FTP, S3, WebDAV connection, and more.',editSub:'Change the settings of this connection.',serverType:'Server type',otherType:'Other',secConnection:'Connection',secConnectionSub:'Type and access',secConnectionDesc:'Choose the server type and fill in the essentials.',secBehavior:'Behavior',secBehaviorSub:'Actions and opening',secBehaviorDesc:'Opening, actions on connect, terminal actions',secOptions:'Options',secOptionsTitle:'Advanced options',secOptionsSub:'Advanced (optional)',secOptionsDesc:'Website, tags, download folder…',optional:'optional',hostLabel:'Host',userLabel:'Login',authLabel:'Authentication',locationLabel:'Location',summary:'Summary',nextTitle:'What next?',next1:'Test the connection before saving',next2:'Quick access from the server list',next3:'Settings can be changed at any time',testRun:'Test connection',testSshOnly:'Testing is available for SSH servers.',testOkDirect:'SSH connection and SFTP verified. The server configuration was not saved.',stepDirect:'SSH connection and authentication',viaSub:'Intermediate server (jump host)',viaShort:'Via',keyValid:'Valid SSH key ({type})',keyEncrypted:'Passphrase-protected key ({type}), asked when connecting',help:'Need help?',proxyVia:'{type} proxy','direct.timeout':'Connection to the server timed out.','direct.authentication_failed':'SSH authentication denied by the server.','direct.connection_failed':'Unable to open an SSH connection to this server.','direct.connection_closed':'Connection closed by the server.','direct.connection_lost':'The connection was interrupted.','direct.hostkey_changed':'Changed SSH fingerprint: connection blocked. Verify the server identity independently.'})
+Object.assign(editorCopy.fr,{createSub:'Ajoutez une connexion SSH, FTP, S3, WebDAV, etc.',editSub:'Modifiez les paramètres de cette connexion.',serverType:'Type de serveur',otherType:'Autre',secConnection:'Connexion',secConnectionSub:'Type et accès',secConnectionDesc:'Choisissez le type de serveur et renseignez les informations essentielles.',secBehavior:'Comportement',secBehaviorSub:'Actions et ouverture',secBehaviorDesc:'Ouverture, actions à la connexion, actions au terminal',secOptions:'Options',secOptionsTitle:'Options avancées',secOptionsSub:'Avancées (facultatif)',secBastion:'Bastion',secBastionSub:'Accès réseau',secBastionDesc:'Connexion directe par défaut, ou via un serveur intermédiaire (jump host).',networkHelp:'Direct : connexion depuis votre ordinateur. Choisissez un serveur bastion pour passer par lui.',secOptionsDesc:'Site internet, étiquettes, dossier de téléchargement…',optional:'facultatif',hostLabel:'Hôte',userLabel:'Identifiant',authLabel:'Authentification',locationLabel:'Emplacement',summary:'Récapitulatif',testRun:'Tester la connexion',testSshOnly:'Le test est disponible pour les serveurs SSH.',testOkDirect:'Connexion SSH et SFTP vérifiées. La fiche n’a pas été enregistrée.',stepDirect:'Connexion et authentification SSH',viaSub:'Serveur intermédiaire (jump host)',viaShort:'Via',keyValid:'Clé SSH valide ({type})',keyEncrypted:'Clé protégée par une phrase secrète ({type}), demandée à la connexion',help:'Besoin d’aide ?',proxyVia:'Proxy {type}','direct.timeout':'Le délai de connexion au serveur est dépassé.','direct.authentication_failed':'Authentification SSH refusée par le serveur.','direct.connection_failed':'Connexion SSH impossible vers ce serveur.','direct.connection_closed':'Connexion interrompue par le serveur.','direct.connection_lost':'La connexion a été interrompue.','direct.hostkey_changed':'Empreinte SSH modifiée : connexion bloquée. Faites vérifier l’identité du serveur.'})
+Object.assign(editorCopy.en,{createSub:'Add an SSH, FTP, S3, WebDAV connection, and more.',editSub:'Change the settings of this connection.',serverType:'Server type',otherType:'Other',secConnection:'Connection',secConnectionSub:'Type and access',secConnectionDesc:'Choose the server type and fill in the essentials.',secBehavior:'Behavior',secBehaviorSub:'Actions and opening',secBehaviorDesc:'Opening, actions on connect, terminal actions',secOptions:'Options',secOptionsTitle:'Advanced options',secOptionsSub:'Advanced (optional)',secBastion:'Bastion',secBastionSub:'Network access',secBastionDesc:'Direct connection by default, or through an intermediate server (jump host).',networkHelp:'Direct: connects from your computer. Choose a bastion server to go through it.',secOptionsDesc:'Website, tags, download folder…',optional:'optional',hostLabel:'Host',userLabel:'Login',authLabel:'Authentication',locationLabel:'Location',summary:'Summary',testRun:'Test connection',testSshOnly:'Testing is available for SSH servers.',testOkDirect:'SSH connection and SFTP verified. The server configuration was not saved.',stepDirect:'SSH connection and authentication',viaSub:'Intermediate server (jump host)',viaShort:'Via',keyValid:'Valid SSH key ({type})',keyEncrypted:'Passphrase-protected key ({type}), asked when connecting',help:'Need help?',proxyVia:'{type} proxy','direct.timeout':'Connection to the server timed out.','direct.authentication_failed':'SSH authentication denied by the server.','direct.connection_failed':'Unable to open an SSH connection to this server.','direct.connection_closed':'Connection closed by the server.','direct.connection_lost':'The connection was interrupted.','direct.hostkey_changed':'Changed SSH fingerprint: connection blocked. Verify the server identity independently.'})
 // Server editor: one scrolling page in sections (connection, behavior, options) beside a live summary.
 // The navigation follows the scroll; the optional sections stay folded until opened from the navigation or their bar.
 const SERVER_TYPE_ICONS={ssh:'terminal',ftp:'transfer',s3:'box',webdav:'layers',smb:'folder',azure:'cloud',azurefiles:'cloud',dropbox:'cloud',onedrive:'cloud',gdrive:'cloud'}
 const PRIMARY_SERVER_TYPES=['ssh','ftp','s3','webdav','smb']
 const SHORT_TYPE_LABELS={ssh:'SSH / SFTP',ftp:'FTP / FTPS',s3:'S3',webdav:'WebDAV',smb:'SMB'}
 const SERVER_FIELD_ICONS={name:'server',group:'folder',host:'network',port:'hash',user:'user',pass:'key',url:'link',bucket:'box',region:'globe',domain:'globe',profile:'user',tenant:'shield',clientId:'key',token:'key',preset:'cloud',security:'lock',azureAuth:'shield',authMethod:'shield',proxyType:'network',proxyHost:'network',proxyPort:'hash',proxyUser:'user',proxyPass:'key',website:'globe',tags:'tag',downloadDir:'download'}
-// An input or a select behind an icon cell, with an optional trailing button.
-function serverIconField(control,ico,trailing){return h('span',{className:'se-input'+(control.tagName==='SELECT'?' is-select':'')},h('span',{className:'se-ic',innerHTML:icon(ico)}),control,...(trailing?[trailing]:[]))}
+const serverIconField=iconField
 const keyTypeLabel=type=>String(type||'SSH').replace(/^ssh-/,'').replace(/^ecdsa-sha2-.*/,'ECDSA').toUpperCase()
 async function workspaceServerForm(server,{duplicate=false,seedTeamId=''}={}){
  const signedIn=!!accountState.signedIn,s=server||{teamId:seedTeamId},edit=!!server&&!duplicate,L=editorText
@@ -114,23 +113,23 @@ async function workspaceServerForm(server,{duplicate=false,seedTeamId=''}={}){
  sync.onchange=updateAuth
  const authRow=h('div',{className:'se-auth-rows'},userField,authBlock)
 
- // ---------- network access: direct or through a bastion
+ // ---------- network access: direct, unless a bastion server is chosen (then the rest of the Bastion section shows)
  const mode=h('select',{hidden:true},h('option',{value:'direct'}),h('option',{value:'bastion'}));mode.value=s.networkAccess?.mode||'direct'
- const networkChoice=(ico,title,sub)=>h('button',{type:'button',className:'network-choice'},h('span',{className:'nc-ic',innerHTML:icon(ico)}),h('span',{className:'nc-text'},h('strong',{textContent:title}),h('small',{textContent:sub})),h('span',{className:'nc-check',innerHTML:icon('check')}))
- const direct=networkChoice('monitor',bastionText('direct'),L('device')),via=networkChoice('server',L('viaTitle'),L('viaSub'))
- const gateway=h('select',{ariaLabel:bastionText('select')}),search=h('input',{placeholder:bastionText('search'),ariaLabel:bastionText('search')}),pathView=h('div',{className:'bastion-path'}),routeNote=h('p',{className:'note'}),error=h('p',{className:'err',role:'alert'})
- const gatewayGroup=h('div',{className:'bastion-gateway'},h('div',{className:'bastion-gateway-row'},h('label',{className:'se-field'},h('span',{className:'se-label',textContent:bastionText('select')}),serverIconField(gateway,'server')),h('button',{type:'button',className:'chip',textContent:'＋ '+bastionText('add'),onclick:async()=>{const previous=new Set(servers.map(v=>v.id));await workspaceServerForm(null,{seedTeamId:scope.value});servers=await api.invoke('servers:list');renderServers();const added=servers.find(v=>!previous.has(v.id)&&(v.teamId||'')===scope.value);if(added){desired=added.id;gateway.value=''}populate()}})),serverIconField(search,'search'),h('div',{className:'bastion-meta'},...['scope','authTag','oneHop'].map(key=>h('small',{textContent:key==='scope'?scopeName():L(key)}))))
+ const gateway=h('select',{ariaLabel:bastionText('network')}),search=h('input',{placeholder:bastionText('search'),ariaLabel:bastionText('search')}),pathView=h('div',{className:'bastion-path'}),routeNote=h('p',{className:'note'}),error=h('p',{className:'err',role:'alert'})
+ const addBastion=h('button',{type:'button',className:'chip se-add',onclick:async()=>{const previous=new Set(servers.map(v=>v.id));await workspaceServerForm(null,{seedTeamId:scope.value});servers=await api.invoke('servers:list');renderServers();const added=servers.find(v=>!previous.has(v.id)&&(v.teamId||'')===scope.value);if(added){desired=added.id;gateway.value='';mode.value='bastion'}populate()}},h('span',{innerHTML:icon('plus')}),h('span',{textContent:bastionText('add')}))
+ const gatewayRow=h('div',{className:'bastion-gateway-row'},h('label',{className:'se-field'},h('span',{className:'se-label se-label-info'},bastionText('network'),h('span',{className:'se-info',innerHTML:icon('info'),title:L('networkHelp')})),serverIconField(gateway,'network')),addBastion)
  const securityBox=h('details',{className:'se-security'},h('summary',{},h('span',{innerHTML:icon('shield')}),h('span',{textContent:L('securityTitle')}),h('span',{className:'se-chev',innerHTML:icon('chevron-down')})),...['trust_note','auth_note','mfa_note','no_fallback'].map((key,i)=>h('div',{className:'bastion-security-item'},h('span',{textContent:['◇','⌘','◎','↗'][i]}),h('div',{},h('strong',{textContent:L(['trustTitle','keyTitle','mfaTitle','routeTitle'][i])}),h('p',{textContent:bastionText(key)})))),h('p',{className:'note',textContent:bastionText('security_note')}))
  if(edit&&s.networkAccess?.mode==='bastion')securityBox.append(h('button',{type:'button',className:'chip',textContent:bastionText('reset_trust'),onclick:async()=>{const v=await modal(bastionText('reset_trust'),[{name:'host',label:bastionText('reset_confirm')}],bastionText('reset_trust'));if(v){try{await api.invoke('bastions:forget-trust',s.id,v.host);toast(bastionText('reset_done'))}catch(e){error.textContent=bastionError(e)}}}}))
- const networkLabel=h('span',{className:'se-label se-label-info'},bastionText('network'),h('span',{className:'se-info',innerHTML:icon('info'),title:bastionText('direct_note')}))
- const networkBlock=h('div',{className:'se-network'},networkLabel,h('div',{className:'network-modes',role:'group',ariaLabel:bastionText('network')},direct,via),gatewayGroup,pathView,routeNote,securityBox)
+ // shown only with a bastion: scope and limits, the route, its notes and its security
+ const gatewayGroup=h('div',{className:'bastion-gateway se-routed'},h('div',{className:'bastion-meta'},...['scope','authTag','oneHop'].map(key=>h('small',{textContent:key==='scope'?scopeName():L(key)}))),pathView,routeNote,securityBox)
+ const networkBlock=h('div',{className:'se-network'},gatewayRow,serverIconField(search,'search'),gatewayGroup)
  let desired=s.networkAccess?.bastionId||''
  function populate(){
   groupField.hidden=!groups.some(g=>(g.teamId||'')===scope.value);updateAuth();search.parentElement.hidden=servers.filter(v=>(v.teamId||'')===scope.value).length<=8
-  const chosen=gateway.value||desired,scopeId=scope.value
+  const chosen=mode.value==='bastion'?gateway.value||desired:'',scopeId=scope.value
   const usable=v=>{if(scopeId)return v.networkAccess?.mode!=='bastion';const before=routeChain(v);return !!before&&before.length<4&&!before.some(x=>x.id===s.id)}
   const items=servers.filter(v=>!v.loading&&v.id!==s.id&&(v.teamId||'')===scopeId&&usable(v)&&(!search.value||(v.name+' '+v.host).toLowerCase().includes(search.value.toLowerCase())))
-  gateway.replaceChildren(h('option',{value:'',textContent:bastionText('choose')}),...items.map(v=>h('option',{value:v.id,textContent:`${v.name} · ${v.host}:${v.port}${v.vaultId?' · '+v.vaultName:''}${v.networkAccess?.mode==='bastion'?' · ↪ '+(routeChain(v)||[]).map(x=>x.name).join(' → '):''}`})))
+  gateway.replaceChildren(h('option',{value:'',textContent:`${bastionText('direct')} — ${L('device')}`}),...items.map(v=>h('option',{value:v.id,textContent:`${L('viaShort')} ${v.name} · ${v.host}:${v.port}${v.vaultId?' · '+v.vaultName:''}${v.networkAccess?.mode==='bastion'?' · ↪ '+(routeChain(v)||[]).map(x=>x.name).join(' → '):''}`})))
   if(!items.some(v=>v.id===chosen)&&chosen)gateway.append(h('option',{value:chosen,textContent:bastionText('missing'),disabled:true}))
   gateway.value=chosen
   group.replaceChildren(h('option',{value:'',textContent:t('f.group_none')}),...groups.filter(g=>(g.teamId||'')===scopeId).map(g=>h('option',{value:g.id,textContent:g.name})));group.value=s.group||''
@@ -138,8 +137,7 @@ async function workspaceServerForm(server,{duplicate=false,seedTeamId=''}={}){
   drawRoute()
  }
  function drawRoute(){
-  const routed=mode.value==='bastion';gatewayGroup.hidden=!routed;pathView.hidden=!routed;routeNote.hidden=!routed;securityBox.hidden=!routed;gateway.required=routed
-  direct.setAttribute('aria-pressed',String(!routed));via.setAttribute('aria-pressed',String(routed))
+  const routed=mode.value==='bastion';gatewayGroup.hidden=!routed
   const b=servers.find(v=>v.id===gateway.value),nodes=[[bastionText('this_device'),L('device')],...(routed?[...(b?routeChain(b)||[]:[]).map(x=>[x.name,`${x.host}:${x.port}`]),[b?.name||bastionText('choose'),b?`${b.host}:${b.port}`:'']]:[]),[fields.name.value||t('f.host'),`${fields.host.value||'serveur.example.com'}:${fields.port.value||22}`]]
   pathView.replaceChildren(...nodes.flatMap(([name,sub],i)=>[...(i?[h('span',{className:'route-arrow',textContent:'→'})]:[]),h('div',{className:'route-node'},h('strong',{textContent:name}),h('small',{textContent:sub}))]))
   routeNote.textContent=routed&&scope.value&&sync.checked?L('routeSync'):bastionText('network_note')
@@ -159,50 +157,30 @@ async function workspaceServerForm(server,{duplicate=false,seedTeamId=''}={}){
  const otherFields=h('div',{className:'se-grid'},input('website',L('website'),s.website,'url','https://example.com'),input('downloadDir',L('downloads'),s.downloadDir,'text','/Users/alex/Downloads'),tagField)
  if(!s.downloadDir)api.invoke('app:downloads').then(value=>{if(!closed&&!fields.downloadDir.value)fields.downloadDir.value=value}).catch(()=>{})
 
- // ---------- sections and their navigation
+ // ---------- sections: one page at a time, chosen in the navigation
  const sections=[
-  {key:'connection',title:L('secConnection'),sub:L('secConnectionSub'),desc:L('secConnectionDesc')},
-  {key:'behavior',title:L('secBehavior'),sub:L('secBehaviorSub'),desc:L('secBehaviorDesc'),optional:true},
-  {key:'options',title:L('secOptions'),bar:L('secOptionsTitle'),sub:L('secOptionsSub'),desc:L('secOptionsDesc'),optional:true},
+  {key:'connection',icon:'server',title:L('secConnection'),sub:L('secConnectionSub'),desc:L('secConnectionDesc')},
+  {key:'behavior',icon:'zap',title:L('secBehavior'),sub:L('secBehaviorSub'),desc:L('secBehaviorDesc')},
+  {key:'bastion',icon:'shield',title:L('secBastion'),sub:L('secBastionSub'),desc:L('secBastionDesc')},
+  {key:'options',icon:'sliders',title:L('secOptions'),sub:L('secOptionsSub'),desc:L('secOptionsDesc')},
  ]
  const byKey=Object.fromEntries(sections.map(x=>[x.key,x]))
  for(const sec of sections){
-  sec.num=h('span',{className:'se-num'});sec.content=h('div',{className:'se-section-body'})
-  sec.head=sec.optional
-   ?h('button',{type:'button',className:'se-section-head se-fold',ariaExpanded:'false',ariaControls:'se-body-'+sec.key,onclick:()=>sec.content.hidden?openSection(sec):foldSection(sec)},sec.num,h('span',{className:'se-head-text'},h('strong',{},sec.bar||sec.title,h('small',{textContent:' ('+L('optional')+')'}))),h('span',{className:'se-head-desc',textContent:sec.desc}),h('span',{className:'se-chev',innerHTML:icon('chevron-down')}))
-   :h('div',{className:'se-section-head'},sec.num,h('div',{className:'se-head-text'},h('h4',{textContent:sec.title}),h('p',{textContent:sec.desc})))
-  sec.content.id='se-body-'+sec.key;if(sec.optional)sec.content.hidden=true
-  sec.el=h('section',{className:'se-section'+(sec.optional?' optional':''),ariaLabel:sec.title},sec.head,sec.content)
-  sec.navNum=h('span',{className:'se-num'})
-  sec.nav=h('button',{type:'button',className:'se-nav-item',onclick:()=>goTo(sec)},sec.navNum,h('span',{className:'se-nav-text'},h('strong',{textContent:sec.title}),h('small',{textContent:sec.sub})))
+  sec.available=true;sec.content=h('div',{className:'se-section-body'})
+  sec.el=h('section',{className:'se-section',ariaLabel:sec.title,hidden:true},h('div',{className:'se-section-head'},h('span',{className:'se-sec-ic',innerHTML:icon(sec.icon)}),h('div',{className:'se-head-text'},h('h4',{textContent:sec.title}),h('p',{textContent:sec.desc}))),sec.content)
+  sec.nav=h('button',{type:'button',className:'se-nav-item',onclick:()=>goTo(sec)},h('span',{className:'se-sec-ic',innerHTML:icon(sec.icon)}),h('span',{className:'se-nav-text'},h('strong',{textContent:sec.title}),h('small',{textContent:sec.sub})))
  }
  byKey.connection.content.append(
   h('div',{className:'se-field'},h('span',{className:'se-label',textContent:L('serverType')}),typeGrid,typeSelect),
-  nameRow,addressRow,storageSection,authRow,mode,networkBlock)
+  nameRow,addressRow,storageSection,authRow,mode)
  byKey.behavior.content.append(launch.el)
+ byKey.bastion.content.append(networkBlock)
  byKey.options.content.append(otherFields,networkSection)
  const nav=h('nav',{className:'se-nav',ariaLabel:L('summary')},...sections.map(x=>x.nav))
  const scroller=h('div',{className:'se-scroll'},...sections.map(x=>x.el))
- let active=null,programmatic=false
- const visibleSections=()=>sections.filter(x=>!x.el.hidden)
- function renumber(){visibleSections().forEach((x,i)=>{x.num.textContent=x.navNum.textContent=String(i+1)});for(const x of sections)x.nav.hidden=x.el.hidden}
- function setActive(sec){active=sec;for(const x of sections){x.nav.classList.toggle('active',x===sec);if(x===sec)x.nav.setAttribute('aria-current','step');else x.nav.removeAttribute('aria-current')}}
- // the section whose heading passed the top of the scrolled area; at the end, the last open section still in view
- function followScroll(){
-  if(programmatic)return
-  const box=scroller.getBoundingClientRect(),line=box.top+Math.min(120,scroller.clientHeight/3),list=visibleSections()
-  let current=list[0]
-  for(const x of list)if(x.el.getBoundingClientRect().top<=line)current=x
-  if(scroller.scrollTop+scroller.clientHeight>=scroller.scrollHeight-4){const last=list.filter(x=>!x.content.hidden&&x.el.getBoundingClientRect().top<box.bottom).at(-1);if(last)current=last}
-  if(current!==active)setActive(current)
- }
- function scrollToSection(sec){programmatic=true;setActive(sec);const top=Math.max(0,sec.el.offsetTop-16);if(Math.abs(scroller.scrollTop-top)<2||scroller.scrollHeight-scroller.clientHeight<=scroller.scrollTop&&top>scroller.scrollTop){programmatic=false;return}scroller.scrollTo({top,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'})}
- function openSection(sec,{scroll=true}={}){sec.content.hidden=false;sec.head.setAttribute('aria-expanded','true');sec.el.classList.add('open');if(scroll)scrollToSection(sec)}
- function foldSection(sec){sec.content.hidden=true;sec.head.setAttribute('aria-expanded','false');sec.el.classList.remove('open');programmatic=false;followScroll()}
- function goTo(sec){if(sec.optional&&sec.content.hidden)openSection(sec);else scrollToSection(sec)}
- scroller.addEventListener('scroll',followScroll,{passive:true})
- scroller.addEventListener('scrollend',()=>{programmatic=false})
- for(const ev of ['wheel','touchstart','keydown'])scroller.addEventListener(ev,()=>{programmatic=false},{passive:true})
+ let active=byKey.connection
+ function paintSections(){if(!active.available)active=byKey.connection;for(const x of sections){x.nav.hidden=!x.available;x.el.hidden=x!==active;x.nav.classList.toggle('active',x===active);if(x===active)x.nav.setAttribute('aria-current','page');else x.nav.removeAttribute('aria-current')}}
+ function goTo(sec){if(!sec.available||sec===active)return;active=sec;paintSections();scroller.scrollTop=0}
 
  // ---------- summary and connection test
  const summaryRows={}
@@ -241,7 +219,6 @@ async function workspaceServerForm(server,{duplicate=false,seedTeamId=''}={}){
  const summary=h('aside',{className:'se-summary'},h('div',{className:'se-sum-card'},
   h('h4',{},h('span',{innerHTML:icon('grid')}),h('span',{textContent:L('summary')})),
   h('div',{className:'se-sum-rows'},summaryRow('type','terminal',t('f.type')),summaryRow('name','server',t('f.name')),summaryRow('host','network',L('hostLabel')),summaryRow('user','user',L('userLabel')),summaryRow('auth','key',L('authLabel')),summaryRow('network','monitor',bastionText('network')),summaryRow('location','pin',L('locationLabel'))),
-  h('div',{className:'se-next'},h('h5',{textContent:L('nextTitle')}),h('ul',{},...['next1','next2','next3'].map(key=>h('li',{},h('span',{innerHTML:icon('check')}),h('span',{textContent:L(key)}))))),
   h('div',{className:'se-test'},test,cancel,testHint,steps,testResult)))
  body.addEventListener('input',()=>paintSummary());body.addEventListener('change',()=>paintSummary())
 
@@ -265,17 +242,17 @@ async function workspaceServerForm(server,{duplicate=false,seedTeamId=''}={}){
  head.replaceChildren(h('div',{className:'se-head-icon',innerHTML:icon('server')}),h('div',{className:'server-editor-title'},h('h3',{id:'account-dialog-title',textContent:t(edit?'form.edit_title':'form.add_title')}),h('small',{textContent:L(edit?'editSub':'createSub')})),location,close)
  function applyType(){
   const v=typeSelect.value,ssh=v==='ssh'
-  launch.setVisible(ssh);byKey.behavior.el.hidden=!ssh;addressRow.hidden=!ssh;authRow.hidden=!ssh;networkBlock.hidden=!ssh
+  launch.setVisible(ssh);byKey.behavior.available=byKey.bastion.available=ssh;addressRow.hidden=!ssh;authRow.hidden=!ssh
   fields.host.required=fields.port.required=fields.user.required=ssh;syncStorage()
   if(!ssh){mode.value='direct';authMode.value='password';scopeMode='local';scope.value='';desired='';gateway.value=''}
-  paintTypes();renumber();updateScope();populate();followScroll()
+  paintTypes();paintSections();updateScope();populate()
  }
  function changeMode(value){if(attemptId)api.invoke('bastions:cancel',attemptId).catch(()=>{});mode.value=value;drawRoute()}
- direct.onclick=()=>changeMode('direct');via.onclick=()=>changeMode('bastion');search.oninput=populate;gateway.onchange=()=>{desired=gateway.value;drawRoute()}
+ search.oninput=populate;gateway.onchange=()=>{desired=gateway.value;changeMode(gateway.value?'bastion':'direct')}
  let endpointUnlocked=false
  const endpointChange=()=>{if(edit&&!endpointUnlocked&&['host','port','user'].some(k=>String(fields[k].value)!==String(s[k]))){endpointUnlocked=true;if(fields.pass.disabled){fields.pass.disabled=false;fields.pass.value='';changeButton?.remove()}}updateAuth();drawRoute()}
  fields.host.oninput=endpointChange;fields.user.oninput=endpointChange;fields.name.oninput=drawRoute;fields.port.oninput=endpointChange
- paintKeys();applyType();setActive(byKey.connection)
+ paintKeys();applyType()
  await new Promise(resolve=>{const observer=new MutationObserver(()=>{if(!body.isConnected){observer.disconnect();resolve()}});observer.observe($('#modal'),{childList:true,subtree:true})});return true
 }
 function bastionError(error){const key=error.message;return key?.startsWith('bastion.')?t(key):key==='auth_required'?t('account.denied'):errText(error)}

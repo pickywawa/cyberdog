@@ -16,7 +16,7 @@ const dest = file => path.join(out, 'src', file)
 
 const REMOVED_KEYS = [
   /^update\./,
-  /^settings\.(tab\.updates|auto_download|update_.+|config_path.*|config_help|copy_confirm|vaults.*)$/,
+  /^settings\.(tab\.updates|auto_download|update_.+|config_path.*|config_help|copy_confirm|vaults.*|desc\.(updates|vaults|account))$/,
   /^config\.unavailable$/,
   /^type\.(smb|dropbox|onedrive|gdrive)$/,
   /^f\.reset_auth$/,

@@ -45,7 +45,11 @@ const t = (k, v) => i18n.t(lang, k, v)
 const THEMES = {
   system: ['#ffffff', '#16171d'],
   light: ['#4f6bff', '#19c3d6'],
+  lavender: ['#7c5cff', '#c25cf0'],
+  sand: ['#d2691e', '#e3a33a'],
+  mint: ['#0e9f74', '#13b3c4'],
   dark: ['#6d8bff', '#22d3c5'],
+  nebula: ['#a98bff', '#e3a1ff'],
   midnight: ['#3ea6ff', '#7c5cff'],
   dracula: ['#bd93f9', '#ff79c6'],
   forest: ['#34d399', '#a3e635'],
@@ -527,6 +531,10 @@ function setLang(code) { lang = code; settings.lang = code; refreshLanguage(); a
 function settingField(title, control, help, { inline = false } = {}) {
   return h('div', { className: 'setting' }, h('label', { className: inline ? 'setting-label inline-setting' : 'setting-label' }, h('span', { className: 'setting-title', textContent: title }), control), ...(help ? [settingHelp(help)] : []))
 }
+// An input or a select behind an icon cell, with an optional trailing button (server editor and settings).
+function iconField(control, ico, trailing) {
+  return h('span', { className: 'se-input' + (control.tagName === 'SELECT' ? ' is-select' : '') }, h('span', { className: 'se-ic', innerHTML: icon(ico) }), control, ...(trailing ? [trailing] : []))
+}
 const settingHelp = (text, cls = '') => h('p', { className: ('setting-help ' + cls).trim(), textContent: text })
 function settingCheck(input, title, help) {
   return h('div', { className: 'setting' }, h('label', { className: 'check setting-label' }, input, h('span', { className: 'setting-title', textContent: title })), ...(help ? [settingHelp(help, 'in-check')] : []))
@@ -544,7 +552,7 @@ async function openSettingsModal(initialPage = 'general') {
   const langSel = h('select', { className: 'lsel full' }, ...Object.entries(LANGS).map(([k, label]) => h('option', { value: k, selected: k === current.lang, textContent: label })))
   const themeSel = h('select', { className: 'lsel full' }, ...Object.keys(THEMES).map(k => h('option', { value: k, selected: k === (current.theme || 'dracula'), textContent: t('theme.' + k) })))
   const configInput = h('input', { type: 'text', value: current.configPath || '', placeholder: t('settings.config_path_ph'), spellcheck: false })
-  const browseConfig = h('button', { type: 'button', textContent: t('settings.browse'), onclick: async () => { const dir = await api.invoke('settings:pick-config'); if (dir) configInput.value = dir } })
+  const browseConfig = h('button', { type: 'button', className: 'se-trail', textContent: t('settings.browse'), onclick: async () => { const dir = await api.invoke('settings:pick-config'); if (dir) configInput.value = dir } })
   const editorValue = current.defaultEditor || 'internal'
   const editorOptions = [['internal', t('editor.internal')], ['system', t('settings.editor_system')], ...editors.map(editor => [editor.target, editor.label])]
   if (!editorOptions.some(([value]) => value === editorValue)) editorOptions.push([editorValue, editorValue])
@@ -563,8 +571,9 @@ async function openSettingsModal(initialPage = 'general') {
   const localPaneInput = h('input', { type: 'checkbox', checked: !!current.showLocalPane })
   const transfersInput = h('select', { className: 'lsel' }, ...Array.from({ length: 10 }, (_, i) => h('option', { value: String(i + 1), textContent: String(i + 1) })))
   transfersInput.value = String(current.maxTransfers || 2)
+  const narrow = field => { field.classList.add('se-input-narrow'); return field }
   const settingsPage = (name, display, ...children) => {
-    const page = h('div', { className: 'settings-page', style: `display: ${display}; flex-direction: column; gap: 12px;` }, ...children)
+    const page = h('div', { className: 'settings-page se-section', style: `display: ${display}; flex-direction: column; gap: 12px;` }, ...children)
     page.dataset.page = name
     return page
   }
@@ -585,15 +594,15 @@ async function openSettingsModal(initialPage = 'general') {
   }
   const startActionInput = actionSelect('startAction'), termActionInput = actionSelect('termAction')
   const generalPage = settingsPage('general', 'flex',
-    settingField(t('settings.lang'), langSel),
-    settingField(t('settings.theme'), themeSel),
-    ...(api.mas ? [] : [settingField(t('settings.config_path'), h('span', { className: 'set-row' }, configInput, browseConfig), t('settings.config_help'))]))
+    settingField(t('settings.lang'), iconField(langSel, 'globe')),
+    settingField(t('settings.theme'), iconField(themeSel, 'palette')),
+    ...(api.mas ? [] : [settingField(t('settings.config_path'), iconField(configInput, 'folder', browseConfig), t('settings.config_help'))]))
   const serversPage = settingsPage('servers', 'none',
     settingCheck(restoreInput, t('settings.restore_connections'), t('settings.restore_help')),
     h('b', { className: 'settings-subtitle', textContent: t('launch.title') }),
     settingCheck(autoTermInput, t('launch.auto_terminal'), t('launch.auto_terminal_help')),
-    settingField(t('launch.start_action'), startActionInput, t('launch.start_action_help')),
-    settingField(t('launch.term_action'), termActionInput, t('launch.term_action_help')),
+    settingField(t('launch.start_action'), iconField(startActionInput, 'zap'), t('launch.start_action_help')),
+    settingField(t('launch.term_action'), iconField(termActionInput, 'terminal'), t('launch.term_action_help')),
     h('div', { className: 'settings-aside', textContent: t('launch.per_server') }),
     h('div', {}, h('button', { type: 'button', className: 'chip', onclick: () => switchTab('actions') }, h('span', { innerHTML: icon('zap') }), h('span', { textContent: t('launch.see_actions') }))))
   // the general quick actions, in the same view as a server's (without running them: there is no server here)
@@ -605,17 +614,17 @@ async function openSettingsModal(initialPage = 'general') {
   const explorerPage = settingsPage('explorer', 'none',
     settingCheck(localPaneInput, t('settings.local_pane'), t('settings.local_pane_help')))
   const transfersPage = settingsPage('transfers', 'none',
-    settingField(t('settings.max_transfers'), transfersInput, t('settings.max_transfers_help'), { inline: true }))
+    settingField(t('settings.max_transfers'), narrow(iconField(transfersInput, 'sync')), t('settings.max_transfers_help')))
   const wrapInput = h('input', { type: 'checkbox', checked: !!current.editorWrap })
   const minimapInput = h('input', { type: 'checkbox', checked: current.editorMinimap !== false })
   const fontInput = h('select', { className: 'lsel' }, ...[11, 12, 13, 14, 15, 16, 18, 20].map(n => h('option', { value: String(n), textContent: n + ' px' })))
   fontInput.value = String(current.editorFontSize || 13)
   const editorPage = settingsPage('editor', 'none',
-    settingField(t('settings.editor'), editorInput, t('settings.editor_help')),
+    settingField(t('settings.editor'), iconField(editorInput, 'file-code'), t('settings.editor_help')),
     h('b', { className: 'settings-subtitle', textContent: t('editor.internal') }),
     settingCheck(wrapInput, t('editor.wrap')),
     settingCheck(minimapInput, t('editor.minimap')),
-    settingField(t('editor.font_size'), fontInput, '', { inline: true }))
+    settingField(t('editor.font_size'), narrow(iconField(fontInput, 'edit'))))
   const updateSummary = h('div', { className: 'update-summary' })
   const updateNotes = h('div', { className: 'update-notes' })
   const updateButton = h('button', {
@@ -665,10 +674,12 @@ async function openSettingsModal(initialPage = 'general') {
     if(name==='vaults'&&!vaultsMounted){vaultsMounted=true;vaultsPage.append(buildVaultSettings())}
   }
   for(const [name,symbol,label] of sections){
-    const button=h('button',{type:'button',className:'settings-nav-item',role:'tab',id:'settings-tab-'+name,ariaControls:'settings-page-'+name,onclick:()=>switchTab(name)},h('span',{innerHTML:icon(symbol)}),h('span',{textContent:t(label)}))
+    const button=h('button',{type:'button',className:'settings-nav-item se-nav-item',role:'tab',id:'settings-tab-'+name,ariaControls:'settings-page-'+name,onclick:()=>switchTab(name)},h('span',{className:'se-sec-ic',innerHTML:icon(symbol)}),h('span',{className:'se-nav-text'},h('strong',{textContent:t(label)})))
     button.onkeydown=event=>{if(!['ArrowDown','ArrowUp','Home','End'].includes(event.key))return;event.preventDefault();const index=sections.findIndex(section=>section[0]===name),next=event.key==='Home'?0:event.key==='End'?sections.length-1:(index+(event.key==='ArrowDown'?1:-1)+sections.length)%sections.length;switchTab(sections[next][0]);buttons.get(sections[next][0]).focus()}
     buttons.set(name,button);sidebar.append(button)
   }
+  // each page opens with its icon, title and description, as the sections of the server editor
+  for(const [name,symbol,label] of sections)pages.find(page=>page.dataset.page===name)?.prepend(h('div',{className:'se-section-head'},h('span',{className:'se-sec-ic',innerHTML:icon(symbol)}),h('div',{className:'se-head-text'},h('h4',{textContent:t(label)}),h('p',{textContent:t('settings.desc.'+name)}))))
   for(const page of pages){page.id='settings-page-'+page.dataset.page;page.setAttribute('role','tabpanel');page.setAttribute('aria-labelledby','settings-tab-'+page.dataset.page)}
   switchTab(sections.some(section=>section[0]===initialPage)?initialPage:'general')
 
@@ -720,7 +731,7 @@ async function openSettingsModal(initialPage = 'general') {
   }
 
   const content=h('section',{className:'card settings-card',role:'dialog',ariaModal:'true',ariaLabel:t('settings.title'),onkeydown:event=>{if(event.key==='Escape'){event.stopPropagation();close()}}},
-    h('div',{className:'settings-head'},h('div',{},h('small',{className:'settings-eyebrow',textContent:'CYBERDOG'}),h('h3',{textContent:t('settings.title')})),h('button',{type:'button',className:'ib',innerHTML:icon('x'),title:t('btn.cancel'),ariaLabel:t('btn.cancel'),onclick:close})),
+    h('div',{className:'settings-head'},h('div',{className:'se-head-icon',innerHTML:icon('cog')}),h('div',{className:'server-editor-title'},h('h3',{textContent:t('settings.title')}),h('small',{textContent:t('settings.subtitle')})),h('button',{type:'button',className:'ib',innerHTML:icon('x'),title:t('btn.cancel'),ariaLabel:t('btn.cancel'),onclick:close})),
     h('div',{className:'settings-layout'},sidebar,h('div',{className:'settings-panels'},...pages)),
     h('div',{className:'btns'},h('button',{type:'button',textContent:t('btn.cancel'),onclick:close}),h('button',{type:'button',className:'primary settings-save',onclick:save},h('span',{innerHTML:icon('save')}),h('span',{textContent:t('btn.save')}))))
 

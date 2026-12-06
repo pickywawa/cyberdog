@@ -35,7 +35,7 @@ function refreshEditorTheme() {
     'editorLineNumber.activeForeground': hex('--text'), 'editorLineNumber.foreground': hex('--dim'),
     'editorWidget.background': hex('--menu'), 'editorSuggestWidget.background': hex('--menu'), 'focusBorder': hex('--accent'),
   }).filter(([, value]) => value))
-  monaco.editor.defineTheme('cyberdog', { base: document.documentElement.dataset.theme === 'light' ? 'vs' : 'vs-dark', inherit: true, rules: [], colors })
+  monaco.editor.defineTheme('cyberdog', { base: v('color-scheme') === 'light' ? 'vs' : 'vs-dark', inherit: true, rules: [], colors })
   monaco.editor.setTheme('cyberdog')
 }
 

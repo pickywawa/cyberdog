@@ -2,7 +2,7 @@
 // overview queries (PostgreSQL, MySQL).
 import type { DbInstance, DbResult } from '@shared/ops/types'
 import type { Translate } from '../../i18n'
-import { databaseTools } from '../../services/shared-modules'
+import * as redisModel from '@shared/databases/redis'
 import { uptimeText } from '../dashboard/health'
 import { sizeOf } from '../explorer/file-format'
 import { firstRow, numberText } from './db-format'
@@ -41,7 +41,7 @@ function redisServer(info: Record<string, string>, { t, lang }: Reader): Tile[] 
 
 function redisTiles(info: Record<string, string>, reader: Reader): Tile[] {
   const { t, lang } = reader
-  const spaces = databaseTools.keyspace(info)
+  const spaces = redisModel.keyspace(info)
   const keys = spaces.reduce((n, space) => n + (space.keys ?? 0), 0)
   const limited = info.maxmemory_human && info.maxmemory !== '0'
   const replicas = info.connected_slaves && info.connected_slaves !== '0'

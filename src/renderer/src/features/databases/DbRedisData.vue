@@ -3,7 +3,7 @@
 import type { DbInstance } from '@shared/ops/types'
 import { computed } from 'vue'
 import { language, t } from '../../i18n'
-import { databaseTools } from '../../services/shared-modules'
+import * as redisModel from '@shared/databases/redis'
 import type { ServerSession } from '../server-tab/server-session'
 import { loadRedisKeys, openRedisKey, searchRedis } from './db-browse'
 import { durationText, numberText } from './db-format'
@@ -16,7 +16,7 @@ const redis = computed(() => props.state.redis)
 const lang = language()
 
 const databases = computed(() => {
-  const spaces = props.state.overview.value?.info ? databaseTools.keyspace(props.state.overview.value.info) : []
+  const spaces = props.state.overview.value?.info ? redisModel.keyspace(props.state.overview.value.info) : []
   const names = [...new Set(['0', ...spaces.map(space => space.name)])]
   return names.map(name => {
     const keys = spaces.find(space => space.name === name)?.keys

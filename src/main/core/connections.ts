@@ -1,4 +1,5 @@
 // Open connections, by id: an SSH session (SFTP, terminal) or a storage back-end that speaks the SFTP interface.
+import type { FoundInstance } from '../../shared/databases/discovery'
 import fs from 'node:fs'
 import path from 'node:path'
 import type { CertificateScan } from '@shared/ops/types'
@@ -57,7 +58,7 @@ export interface Connection {
   kubeSudo?: boolean
   kubeBin?: string
   dbSudo?: 'nopass' | 'pass' | 'no'
-  dbInstances?: Map<string, Record<string, unknown> & { id: string; engine: string }>
+  dbInstances?: Map<string, FoundInstance>
 }
 
 export type ConnectionInit = Omit<Connection, 'tmp'> & { tmp?: string[] }

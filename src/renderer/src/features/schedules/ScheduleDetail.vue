@@ -4,7 +4,7 @@
 import type { CronEntry, SystemdTimer } from '@shared/ops/types'
 import { computed } from 'vue'
 import { language, t } from '../../i18n'
-import { scheduleTools } from '../../services/shared-modules'
+import * as scheduleTools from '@shared/schedules/cron'
 import AppIcon from '../../ui/AppIcon.vue'
 import { copyText } from '../explorer/file-operations'
 import { LogViewer } from '../logs'

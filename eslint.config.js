@@ -67,6 +67,7 @@ module.exports = tseslint.config(
       '@typescript-eslint/no-explicit-any': 'off',
       '@typescript-eslint/no-non-null-assertion': 'off',
       'max-params': 'off',
+      complexity: 'off',
     },
   },
   prettier,

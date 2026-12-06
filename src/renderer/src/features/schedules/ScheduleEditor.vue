@@ -3,7 +3,7 @@
 // command.
 import { computed, onMounted, ref } from 'vue'
 import { language, t } from '../../i18n'
-import { scheduleTools } from '../../services/shared-modules'
+import * as scheduleTools from '@shared/schedules/cron'
 import AppIcon from '../../ui/AppIcon.vue'
 import type { ServerSession } from '../server-tab/server-session'
 import { PRESETS, relativeTime, wallDate } from './schedule-items'

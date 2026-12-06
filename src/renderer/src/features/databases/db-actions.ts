@@ -3,7 +3,8 @@
 import type { DbInstance, DbResult } from '@shared/ops/types'
 import { t } from '../../i18n'
 import { api } from '../../services/api'
-import { databaseTools } from '../../services/shared-modules'
+import * as redisModel from '@shared/databases/redis'
+import * as sqlModel from '@shared/databases/sql'
 import { confirmChoice } from '../../ui/dialogs/ask'
 import { errorText } from '../../ui/errors'
 import { toast, toastError } from '../../ui/toast'
@@ -16,10 +17,9 @@ import { clearSlot, dbOp, setView, type InstanceState } from './db-store'
 function writesIn(instance: DbInstance, text: string): number {
   try {
     if (instance.engine === 'redis')
-      return databaseTools.redisLines(text).filter(line => !databaseTools.isReadRedis(line)).length
-    return databaseTools
-      .splitSql(text, instance.engine)
-      .filter(statement => !databaseTools.isReadSql(statement, instance.engine)).length
+      return redisModel.redisLines(text).filter(line => !redisModel.isReadRedis(line)).length
+    return sqlModel.splitSql(text, instance.engine).filter(statement => !sqlModel.isReadSql(statement, instance.engine))
+      .length
   } catch {
     return 0
   }

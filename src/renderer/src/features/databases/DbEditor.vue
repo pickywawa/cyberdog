@@ -4,7 +4,7 @@
 import type { DbInstance } from '@shared/ops/types'
 import { computed, markRaw, onBeforeUnmount, onMounted, ref } from 'vue'
 import { t } from '../../i18n'
-import { databaseTools } from '../../services/shared-modules'
+import * as redisModel from '@shared/databases/redis'
 import AppIcon from '../../ui/AppIcon.vue'
 import { loadMonaco, type CodeEditor } from '../editor/monaco'
 import { useSettings } from '../settings/settings-store'
@@ -27,7 +27,7 @@ const names = computed(() => props.state.databases.value?.results[0]?.rows.map(r
 const databases = computed((): string[] => {
   if (!redis.value) return [...(props.instance.engine === 'mysql' ? [''] : []), ...names.value]
   const info = props.state.overview.value?.info
-  return [...new Set(['0', ...(info ? databaseTools.keyspace(info).map(space => space.name) : [])])]
+  return [...new Set(['0', ...(info ? redisModel.keyspace(info).map(space => space.name) : [])])]
 })
 const dbLabel = (name: string): string => {
   if (redis.value) return 'db' + name

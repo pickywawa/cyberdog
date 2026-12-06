@@ -1,6 +1,6 @@
 // The keyboard in the explorer of the server tab shown: move and select, open, copy / cut / paste, rename, delete…
 // and typing the start of a name selects the row ("con" → config/; one letter repeated goes to the next one).
-import type { ShortcutMatch } from '../../services/shared-modules'
+import type { ShortcutMatch } from '../shortcuts/bindings'
 import * as fileTools from '@shared/files/file-tools'
 import { t } from '../../i18n'
 import { toast } from '../../ui/toast'

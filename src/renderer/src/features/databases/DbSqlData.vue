@@ -4,7 +4,7 @@
 import type { DbInstance } from '@shared/ops/types'
 import { computed } from 'vue'
 import { language, t } from '../../i18n'
-import { databaseTools } from '../../services/shared-modules'
+import * as dbCommon from '@shared/databases/common'
 import AppIcon from '../../ui/AppIcon.vue'
 import { sizeOf } from '../explorer/file-format'
 import type { ServerSession } from '../server-tab/server-session'
@@ -20,7 +20,7 @@ const props = defineProps<{ session: ServerSession; instance: DbInstance; state:
 
 const data = computed(() => props.state.data)
 const system = computed(
-  () => new Set(props.instance.engine === 'redis' ? [] : databaseTools.SYSTEM_DBS[props.instance.engine]),
+  () => new Set(props.instance.engine === 'redis' ? [] : dbCommon.SYSTEM_DBS[props.instance.engine]),
 )
 const lang = language()
 

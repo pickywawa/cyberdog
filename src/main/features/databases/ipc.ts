@@ -1,7 +1,11 @@
 // The database panel: instances found on the server, their views, the SQL / command editor, backups and logs.
 import { posix } from 'node:path'
 import type { DbLogSource, DbResult, DbRunOptions } from '@shared/ops/types'
-import dbModel from '../../../shared/databases/databases'
+import type { Payload } from '@shared/workspace/types'
+import * as clientModel from '../../../shared/databases/clients'
+import * as queryModel from '../../../shared/databases/queries'
+import * as redisModel from '../../../shared/databases/redis'
+import * as sqlModel from '../../../shared/databases/sql'
 import type { AppContext } from '../../core/app-context'
 import type { Translate } from '../../core/i18n'
 import { handle } from '../../core/ipc'
@@ -19,8 +23,8 @@ const PARSE_ERRORS: Record<string, string> = { 'psql-meta': 'db.err.psql_meta', 
 
 /** The SQL views: they only read; stopping a session is the one change, asked for in the panel. */
 async function sqlView(target: DbTarget, op: string, a: Args) {
-  const Q = dbModel.queries(target.instance.engine)
-  const builders: Record<string, () => unknown> = {
+  const Q = queryModel.queries(target.instance.engine)
+  const builders: Record<string, () => string[]> = {
     overview: () => Q.overview(),
     databases: () => Q.databases(),
     tables: () => Q.tables(a.db),
@@ -43,9 +47,9 @@ async function sqlView(target: DbTarget, op: string, a: Args) {
 }
 
 async function runRedis(target: DbTarget, t: Translate, text: string, o: DbRunOptions) {
-  const lines = dbModel.redisLines(text) as string[]
+  const lines = redisModel.redisLines(text) as string[]
   if (!lines.length) return { results: [] }
-  const refused = o.readOnly !== false && lines.find(line => !dbModel.isReadRedis(line))
+  const refused = o.readOnly !== false && lines.find(line => !redisModel.isReadRedis(line))
   if (refused) throw new Error(t('db.err.readonly_redis', { cmd: refused.split(/\s+/)[0] }))
   const started = Date.now()
   const parts = await target.client.redis(target, lines, { db: o.db })
@@ -54,7 +58,7 @@ async function runRedis(target: DbTarget, t: Translate, text: string, o: DbRunOp
 
 function splitStatements(t: Translate, text: string, engine: string): string[] {
   try {
-    return dbModel.splitSql(text, engine) as string[]
+    return sqlModel.splitSql(text, engine) as string[]
   } catch (error) {
     throw new Error(t(PARSE_ERRORS[(error as Error).message] ?? 'db.err.parse'), { cause: error })
   }
@@ -67,8 +71,8 @@ async function runScript(target: DbTarget, t: Translate, text: unknown, o: DbRun
   if (engine === 'redis') return runRedis(target, t, text, o)
   const statements = splitStatements(t, text, engine)
   if (!statements.length) return { results: [] }
-  const refused = o.readOnly !== false && statements.find(s => !dbModel.isReadSql(s, engine))
-  if (refused) throw new Error(t('db.err.readonly', { word: dbModel.firstWord(refused, engine).toUpperCase() }))
+  const refused = o.readOnly !== false && statements.find(s => !sqlModel.isReadSql(s, engine))
+  if (refused) throw new Error(t('db.err.readonly', { word: sqlModel.firstWord(refused, engine).toUpperCase() }))
   const started = Date.now()
   const result = await target.client.sql(target, statements, {
     db: o.db || undefined,
@@ -82,7 +86,7 @@ async function runScript(target: DbTarget, t: Translate, text: unknown, o: DbRun
 async function backup(target: DbTarget, db: unknown) {
   const { client, connection, instance } = target
   if (instance.engine !== 'redis' && (typeof db !== 'string' || !db)) throw new Error('invalid database')
-  const name = dbModel.backupName(instance, db) as string
+  const name = clientModel.backupName(instance, db as string | undefined)
   const file = `"$HOME/cyberdog-backups/"${quote(name)}`
   const result = await client.run(target, {
     tool: 'dump',
@@ -106,24 +110,24 @@ const resolveIn = (dir: string | undefined, file: string) =>
   file.startsWith('/') ? file : posix.join(dir || '/', file)
 
 async function redisLogFile(target: DbTarget): Promise<string | undefined> {
-  const replies = await target.client.redis(target, dbModel.REDIS.logInfo())
-  const [logfile, dir] = replies.map(text => dbModel.parseRedis(text))
+  const replies = await target.client.redis(target, redisModel.REDIS.logInfo())
+  const [logfile, dir] = replies.map(text => redisModel.parseRedis(text))
   const name = Array.isArray(logfile) ? (logfile[1] as string) : ''
   return name ? resolveIn(Array.isArray(dir) ? (dir[1] as string) : '', name) : undefined
 }
 
 async function mysqlLogFile(target: DbTarget): Promise<string | undefined> {
-  const result = await target.client.sql(target, dbModel.queries('mysql').logInfo())
+  const result = await target.client.sql(target, queryModel.queries('mysql').logInfo())
   const [logError, datadir] = result.results[0]?.rows[0] || []
-  return logError && logError !== 'stderr' ? resolveIn(datadir, logError.replace(/^\.\//, '')) : undefined
+  return logError && logError !== 'stderr' ? resolveIn(datadir ?? undefined, logError.replace(/^\.\//, '')) : undefined
 }
 
 /** PostgreSQL's logging collector: the latest file of its log folder (read with sudo). */
 async function postgresLogFile(target: DbTarget, sudo: boolean): Promise<string | undefined> {
-  const result = await target.client.sql(target, dbModel.queries('postgres').logInfo())
+  const result = await target.client.sql(target, queryModel.queries('postgres').logInfo())
   const [collector, dir, data] = result.results[0]?.rows[0] || []
   if (collector !== 'on' || !dir) return undefined
-  const list = `ls -1t ${quote(resolveIn(data, dir))}/*.log 2>/dev/null | head -1`
+  const list = `ls -1t ${quote(resolveIn(data ?? undefined, dir))}/*.log 2>/dev/null | head -1`
   const privilege = sudo ? sudoOf(target.connection) : undefined
   const command = `${privilege ? privilege.prefix + ' ' : ''}sh -c ${quote(list)}`
   const latest = (await exec(target.connection.client, command, { input: privilege?.input })).out
@@ -164,7 +168,9 @@ export function registerDatabases(ctx: AppContext): void {
   )
   handle('db:op', (connId, instanceId, op, a = {}) => {
     const one = target(connId, instanceId)
-    return one.instance.engine === 'redis' ? redisView(one, op, a as Args) : sqlView(one, op, a as Args)
+    return (
+      one.instance.engine === 'redis' ? redisView(one, op, a as Args) : sqlView(one, op, a as Args)
+    ) as Promise<Payload>
   })
   handle(
     'db:run',

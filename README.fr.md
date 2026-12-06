@@ -18,7 +18,7 @@ Une alternative gratuite et open source à Cyberduck, WinSCP et Termius : explor
 
 [English](README.md) · **Français**
 
-[Explorateur](#-explorateur-de-fichiers) · [Serveurs](#-vos-serveurs) · [Import](#-vous-venez-de-cyberduck-winscp-filezilla-ou-termius-) · [Éditeur](#-éditeur-intégré) · [Terminal](#-le-terminal-là-où-vous-travaillez) · [Actions rapides](#-actions-rapides) · [Outils serveur](#-outils-serveur) · [Protocoles](#-protocoles-pris-en-charge) · [Paramètres](#-paramètres) · [Équipes](#-équipes-partage-et-coffres-de-secrets) · [Bastions](#-bastions-rebonds-ssh) · [Installation](#-installation) · [Sécurité](#-sécurité-et-vie-privée) · [Notes de version](#-notes-de-version)
+[Protocoles](#-protocoles-pris-en-charge) · [Import](#-vous-venez-de-cyberduck-winscp-filezilla-ou-termius-) · [Explorateur](#-explorateur-de-fichiers) · [Serveurs](#-vos-serveurs) · [Éditeur](#-éditeur-intégré) · [Terminal](#-le-terminal-là-où-vous-travaillez) · [Actions rapides](#-actions-rapides) · [Outils serveur](#-outils-serveur) · [Paramètres](#-paramètres) · [Équipes](#-équipes-partage-et-coffres-de-secrets) · [Bastions](#-bastions-rebonds-ssh) · [Installation](#-installation) · [Sécurité](#-sécurité-et-vie-privée) · [Notes de version](#-notes-de-version)
 
 <a href="https://pickywawa.github.io/cyberdog/"><img src="docs/demo.gif" alt="Tour de Cyberdog : régler un serveur pour ouvrir son terminal et lancer une action tout seul, l'ouvrir, vue scindée, modifier et enregistrer un fichier dans l'éditeur intégré, terminal, conteneurs Docker et logs en direct, action personnalisée avec formulaire, certificats TLS et clés SSH" width="100%"></a>
 
@@ -43,6 +43,70 @@ Une alternative gratuite et open source à Cyberduck, WinSCP et Termius : explor
 | 🔐 **Coffres de secrets** | 1Password, Bitwarden, HashiCorp Vault, AWS Secrets Manager, Azure Key Vault et cinq autres : les identifiants sont lus à la connexion. |
 | 🔁 **Partagez votre configuration** | Export ZIP sélectif des groupes, serveurs, actions et chemins. Import depuis **Cyberduck, FileZilla, WinSCP, Transmit, WebSSH, MobaXterm, SecureCRT, PuTTY, Tabby, rclone** et votre configuration SSH, détectés tout seuls, mots de passe compris quand le logiciel le permet. |
 | 🎨 **Pensé pour être beau** | 11 thèmes, 14 langues, barres de défilement discrètes, autant d'onglets de serveurs que vous voulez. |
+
+---
+
+## 🔌 Protocoles pris en charge
+
+Chaque protocole s'ouvre dans le même explorateur, avec les mêmes onglets, la même vue scindée, la même recherche, le même glisser-déposer et le même gestionnaire de transferts. Le terminal, la santé, les services, les logs et Docker concernent les serveurs SSH.
+
+| Protocole | Ce que vous obtenez |
+|---|---|
+| **SFTP / SSH** | Explorateur, terminal, tableau de santé, services, logs, Docker, processus, certificats SSL et clés SSH. Mot de passe, clé ou agent SSH, et rebond par un bastion (voir plus bas). |
+| **FTP / FTPS** | TLS explicite ou implicite, option pour accepter les certificats auto-signés, envois en flux, permissions Unix (`SITE CHMOD`), jusqu'à trois connexions de contrôle en parallèle. |
+| **S3 et compatibles** | AWS (profils `~/.aws`, IAM Identity Center, prise de rôle), Google Cloud Storage, Backblaze B2, Wasabi, DigitalOcean Spaces, Scaleway ou tout point d'accès personnalisé. Jetons de session, envois multipart au-delà de 64 Mo, adressage virtual-hosted et **liens partagés** (URL présignées, jusqu'à 7 jours). |
+| **Azure Blob Storage** | Clé de compte, jeton SAS ou Microsoft Entra ID (principal de service, code d'appareil, Azure CLI), ainsi que des **liens partagés** SAS en lecture seule. |
+| **Azure Files** | Partages de fichiers d'un compte de stockage Azure. |
+| **WebDAV** | Authentification Basic, Digest et jeton Bearer, détection automatique du schéma, option pour accepter les certificats non approuvés. |
+| **SMB / partages Windows** | Via le client SMB du système (`mount_smbfs` sur macOS, chemins UNC sous Windows). |
+| **Dropbox, OneDrive, Google Drive** | Connexion OAuth dans votre navigateur. Saisissez l'identifiant client de votre propre application, ou utilisez celui fourni par les mainteneurs. |
+
+FTP, S3, Azure, WebDAV et les drives cloud peuvent passer par un **proxy HTTP (CONNECT) ou SOCKS5**, avec identifiants facultatifs. Les transferts interrompus peuvent être **repris**, les fichiers copiés **d'un serveur à un autre** sans passer par le disque, et un **volet local** facultatif ouvre les fichiers de cet ordinateur à côté du serveur.
+
+<img src="docs/screenshots/protocols.png" alt="Ajout d'un serveur S3 : fournisseur, point d'accès, région, bucket et identifiants" width="100%">
+<img src="docs/screenshots/protocols-list.png" alt="Liste de serveurs mêlant SSH, S3, WebDAV, FTPS, Azure et Google Drive" width="100%">
+
+---
+
+## 🔁 Vous venez de Cyberduck, WinSCP, FileZilla ou Termius ?
+
+Vos serveurs vous suivent en quelques clics, et vos habitudes ont simplement un autre nom :
+
+| Vous utilisiez | Dans Cyberdog |
+|---|---|
+| Les signets de Cyberduck, *Modifier avec* | La liste des serveurs avec groupes et favoris, l'[éditeur intégré](#-éditeur-intégré), ou *Modifier avec…* qui renvoie chaque enregistrement |
+| Les deux panneaux de WinSCP, *Garder le répertoire distant à jour* | La vue scindée et le volet local, la [synchronisation de dossiers](#synchronisation-de-dossiers) |
+| Le gestionnaire de sites et la file de transferts de FileZilla | Les groupes, et une [file de transferts](#gestionnaire-de-transferts-et-navigation-distante) qui demande quoi faire des fichiers existants et sait reprendre |
+| Les hôtes, snippets et rebonds de Termius | Les serveurs, les [actions rapides](#-actions-rapides) sur un ou tous les serveurs ouverts, les [bastions](#-bastions-rebonds-ssh) |
+
+Les comparatifs disent aussi où les autres sont meilleurs : [Cyberdog et Cyberduck](https://pickywawa.github.io/cyberdog/fr/alternative-cyberduck.html) · [Cyberdog et WinSCP](https://pickywawa.github.io/cyberdog/fr/alternative-winscp.html) · [Cyberdog et Termius](https://pickywawa.github.io/cyberdog/fr/alternative-termius.html).
+
+### Importer depuis d'autres logiciels
+
+Cyberdog cherche les logiciels installés sur cet ordinateur : **Cyberduck**, **FileZilla**, **WinSCP**, **Transmit**, **WebSSH**, **MobaXterm**, **SecureCRT**, **PuTTY**, **Tabby**, **rclone** et votre **configuration SSH** (celle que lit VS Code Remote-SSH). La page d'accueil affiche une carte par logiciel avec le nombre de serveurs restant à importer (mise en avant tant qu'il en reste), et le menu d'import les liste aussi. Chacun peut aussi être lu depuis un fichier (*Importer → Depuis un fichier*), par exemple un INI WinSCP via [Outils → Exporter/Sauvegarder la configuration](https://winscp.net/eng/docs/config).
+
+<img src="docs/screenshots/home.png" alt="Page d'accueil : cartes d'import pour Cyberduck, FileZilla, rclone et la configuration SSH, avec le nombre de serveurs en attente" width="100%">
+
+Avant toute écriture, un **résumé** liste les nouveaux serveurs (cochés) et ceux déjà importés (décochés : cochez-les pour les mettre à jour au lieu d'en créer une copie). Les groupes et dossiers suivent, et SFTP, FTP/FTPS, S3, WebDAV, Azure et les stockages cloud sont reconnus.
+
+<img src="docs/screenshots/import.png" alt="Résumé de l'import FileZilla : cinq serveurs cochés, avec leur groupe et les mots de passe récupérés" width="100%">
+
+| Logiciel | Import auto | Mots de passe |
+|---|---|---|
+| Cyberduck | Oui | Non : ils sont dans le trousseau macOS |
+| FileZilla | Oui | Oui, sauf avec mot de passe principal |
+| WebSSH | Oui | Oui |
+| VS Code / `~/.ssh/config` | Oui | Ce fichier n'en contient pas |
+| Transmit | Oui | Non : ils sont dans le trousseau |
+| WinSCP | Oui (Windows) | Oui, sauf avec mot de passe principal |
+| rclone | Oui | Oui, y compris si la config est chiffrée (mot de passe demandé) |
+| SecureCRT | Oui | Oui (phrase de passe demandée si besoin) |
+| MobaXterm | Oui (Windows) | Oui, avec le mot de passe principal |
+| PuTTY | Oui, et fichiers `.reg` | PuTTY n'en enregistre pas |
+| Tabby | Oui | Non : ils sont dans son propre coffre |
+| Termius, Commander One | Non | Termius chiffre ses hôtes sans proposer d'export ; l'emplacement des connexions de Commander One est inconnu |
+
+Les mots de passe importés sont chiffrés avec le trousseau du système, comme ceux que vous saisissez. Le résumé explique pourquoi un serveur arrive sans son mot de passe.
 
 ---
 
@@ -140,48 +204,6 @@ La fiche d'un serveur a une page par sujet : **Connexion** (type, hôte, identif
 Le menu clic droit permet aussi de dupliquer un serveur : les champs sont préremplis, sans créer de connexion ni recopier son identifiant.
 
 <img src="docs/screenshots/server-menu.png" alt="Menu d'un serveur avec l'action Dupliquer" width="100%">
-
----
-
-## 🔁 Vous venez de Cyberduck, WinSCP, FileZilla ou Termius ?
-
-Vos serveurs vous suivent en quelques clics, et vos habitudes ont simplement un autre nom :
-
-| Vous utilisiez | Dans Cyberdog |
-|---|---|
-| Les signets de Cyberduck, *Modifier avec* | La liste des serveurs avec groupes et favoris, l'[éditeur intégré](#-éditeur-intégré), ou *Modifier avec…* qui renvoie chaque enregistrement |
-| Les deux panneaux de WinSCP, *Garder le répertoire distant à jour* | La vue scindée et le volet local, la [synchronisation de dossiers](#synchronisation-de-dossiers) |
-| Le gestionnaire de sites et la file de transferts de FileZilla | Les groupes, et une [file de transferts](#gestionnaire-de-transferts-et-navigation-distante) qui demande quoi faire des fichiers existants et sait reprendre |
-| Les hôtes, snippets et rebonds de Termius | Les serveurs, les [actions rapides](#-actions-rapides) sur un ou tous les serveurs ouverts, les [bastions](#-bastions-rebonds-ssh) |
-
-Les comparatifs disent aussi où les autres sont meilleurs : [Cyberdog et Cyberduck](https://pickywawa.github.io/cyberdog/fr/alternative-cyberduck.html) · [Cyberdog et WinSCP](https://pickywawa.github.io/cyberdog/fr/alternative-winscp.html) · [Cyberdog et Termius](https://pickywawa.github.io/cyberdog/fr/alternative-termius.html).
-
-### Importer depuis d'autres logiciels
-
-Cyberdog cherche les logiciels installés sur cet ordinateur : **Cyberduck**, **FileZilla**, **WinSCP**, **Transmit**, **WebSSH**, **MobaXterm**, **SecureCRT**, **PuTTY**, **Tabby**, **rclone** et votre **configuration SSH** (celle que lit VS Code Remote-SSH). La page d'accueil affiche une carte par logiciel avec le nombre de serveurs restant à importer (mise en avant tant qu'il en reste), et le menu d'import les liste aussi. Chacun peut aussi être lu depuis un fichier (*Importer → Depuis un fichier*), par exemple un INI WinSCP via [Outils → Exporter/Sauvegarder la configuration](https://winscp.net/eng/docs/config).
-
-<img src="docs/screenshots/home.png" alt="Page d'accueil : cartes d'import pour Cyberduck, FileZilla, rclone et la configuration SSH, avec le nombre de serveurs en attente" width="100%">
-
-Avant toute écriture, un **résumé** liste les nouveaux serveurs (cochés) et ceux déjà importés (décochés : cochez-les pour les mettre à jour au lieu d'en créer une copie). Les groupes et dossiers suivent, et SFTP, FTP/FTPS, S3, WebDAV, Azure et les stockages cloud sont reconnus.
-
-<img src="docs/screenshots/import.png" alt="Résumé de l'import FileZilla : cinq serveurs cochés, avec leur groupe et les mots de passe récupérés" width="100%">
-
-| Logiciel | Import auto | Mots de passe |
-|---|---|---|
-| Cyberduck | Oui | Non : ils sont dans le trousseau macOS |
-| FileZilla | Oui | Oui, sauf avec mot de passe principal |
-| WebSSH | Oui | Oui |
-| VS Code / `~/.ssh/config` | Oui | Ce fichier n'en contient pas |
-| Transmit | Oui | Non : ils sont dans le trousseau |
-| WinSCP | Oui (Windows) | Oui, sauf avec mot de passe principal |
-| rclone | Oui | Oui, y compris si la config est chiffrée (mot de passe demandé) |
-| SecureCRT | Oui | Oui (phrase de passe demandée si besoin) |
-| MobaXterm | Oui (Windows) | Oui, avec le mot de passe principal |
-| PuTTY | Oui, et fichiers `.reg` | PuTTY n'en enregistre pas |
-| Tabby | Oui | Non : ils sont dans son propre coffre |
-| Termius, Commander One | Non | Termius chiffre ses hôtes sans proposer d'export ; l'emplacement des connexions de Commander One est inconnu |
-
-Les mots de passe importés sont chiffrés avec le trousseau du système, comme ceux que vous saisissez. Le résumé explique pourquoi un serveur arrive sans son mot de passe.
 
 ---
 
@@ -307,28 +329,6 @@ Le gestionnaire de clés SSH liste aussi les clés publiques autorisées sur le 
 ### Une barre de droite à votre main
 
 Le bouton ⚙️ en bas de la barre de droite la passe en **mode configuration** : glissez les vues pour les mettre dans votre ordre (les autres s'écartent), cliquez sur une vue pour la masquer ou l'afficher, **Réinitialiser** revient à l'ordre d'origine. La disposition est la même pour tous les serveurs et gardée d'un lancement à l'autre.
-
----
-
-## 🔌 Protocoles pris en charge
-
-Chaque protocole s'ouvre dans le même explorateur, avec les mêmes onglets, la même vue scindée, la même recherche, le même glisser-déposer et le même gestionnaire de transferts. Le terminal, la santé, les services, les logs et Docker concernent les serveurs SSH.
-
-| Protocole | Ce que vous obtenez |
-|---|---|
-| **SFTP / SSH** | Explorateur, terminal, tableau de santé, services, logs, Docker, processus, certificats SSL et clés SSH. Mot de passe, clé ou agent SSH, et rebond par un bastion (voir plus bas). |
-| **FTP / FTPS** | TLS explicite ou implicite, option pour accepter les certificats auto-signés, envois en flux, permissions Unix (`SITE CHMOD`), jusqu'à trois connexions de contrôle en parallèle. |
-| **S3 et compatibles** | AWS (profils `~/.aws`, IAM Identity Center, prise de rôle), Google Cloud Storage, Backblaze B2, Wasabi, DigitalOcean Spaces, Scaleway ou tout point d'accès personnalisé. Jetons de session, envois multipart au-delà de 64 Mo, adressage virtual-hosted et **liens partagés** (URL présignées, jusqu'à 7 jours). |
-| **Azure Blob Storage** | Clé de compte, jeton SAS ou Microsoft Entra ID (principal de service, code d'appareil, Azure CLI), ainsi que des **liens partagés** SAS en lecture seule. |
-| **Azure Files** | Partages de fichiers d'un compte de stockage Azure. |
-| **WebDAV** | Authentification Basic, Digest et jeton Bearer, détection automatique du schéma, option pour accepter les certificats non approuvés. |
-| **SMB / partages Windows** | Via le client SMB du système (`mount_smbfs` sur macOS, chemins UNC sous Windows). |
-| **Dropbox, OneDrive, Google Drive** | Connexion OAuth dans votre navigateur. Saisissez l'identifiant client de votre propre application, ou utilisez celui fourni par les mainteneurs. |
-
-FTP, S3, Azure, WebDAV et les drives cloud peuvent passer par un **proxy HTTP (CONNECT) ou SOCKS5**, avec identifiants facultatifs. Les transferts interrompus peuvent être **repris**, les fichiers copiés **d'un serveur à un autre** sans passer par le disque, et un **volet local** facultatif ouvre les fichiers de cet ordinateur à côté du serveur.
-
-<img src="docs/screenshots/protocols.png" alt="Ajout d'un serveur S3 : fournisseur, point d'accès, région, bucket et identifiants" width="100%">
-<img src="docs/screenshots/protocols-list.png" alt="Liste de serveurs mêlant SSH, S3, WebDAV, FTPS, Azure et Google Drive" width="100%">
 
 ---
 

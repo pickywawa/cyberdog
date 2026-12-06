@@ -1,5 +1,13 @@
 [
   {
+    "version": "1.21.2",
+    "date": "2026-12-06",
+    "notes": [
+      "**What's new**: after each update, Cyberdog opens a tab with the release notes of every version, the installed one highlighted with the day it was installed. Click the version number beside the logo to open it again (not in the Mac App Store edition).",
+      "With **Install updates automatically**, the badge and download progress beside the version no longer show: the update downloads and installs silently when you quit Cyberdog."
+    ]
+  },
+  {
     "version": "1.20.1",
     "date": "2026-12-06",
     "notes": [

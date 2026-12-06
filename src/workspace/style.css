@@ -187,7 +187,7 @@
 .se-sum-row[hidden]{display:none}
 .se-sum-ic{display:inline-flex;color:var(--dim)}.se-sum-ic svg{width:16px;height:16px}
 .se-sum-key{color:var(--dim)}
-.se-sum-value{color:var(--text);font-weight:500;overflow-wrap:anywhere}
+.se-sum-value{color:var(--text);font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .se-test{display:flex;flex-direction:column;gap:10px;padding-top:16px;border-top:1px solid var(--line)}
 .se-test-btn{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:42px;border:1.5px solid color-mix(in srgb,var(--accent) 80%,transparent);border-radius:9px;background:color-mix(in srgb,var(--accent) 12%,transparent);color:var(--text);font-size:14px;font-weight:600}
 .se-test-btn:hover{background:color-mix(in srgb,var(--accent) 22%,transparent)}

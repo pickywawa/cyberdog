@@ -23,7 +23,7 @@ app.on('browser-window-created',(_,win)=>win.webContents.once('did-finish-load',
   assert.equal(await js(`document.querySelector('#btn-premium')`),null)
   await js(`document.querySelector('#btn-account').click()`);await wait(`!!document.querySelector('.account-settings input[type=email]')`,'login form')
   assert.equal(await js(`document.querySelector('.settings-nav-item.active').id`),'settings-tab-account','the button opens Settings on the sign-in tab')
-  assert.equal(await js(`document.querySelectorAll('.settings-nav-item').length`),5)
+  assert.equal(await js(`document.querySelectorAll('.settings-nav-item').length`),9) // general, account, servers, quick actions, explorer, transfers, editor, updates, vaults
   const text=await js(`document.body.innerText`);assert(!/premium|lemon|licen[cs]e|licence/i.test(text),'no commercial wording in the UI: '+text.match(/.{20}(premium|lemon|licen[cs]e).{20}/i))
   // wrong password shows a readable error and stays signed out
   await js(`(()=>{const f=document.querySelector('.account-settings');f.querySelector('input[type=email]').value='me@example.test';f.querySelector('input[type=password]').value='wrong-password';[...f.querySelectorAll('button')].find(b=>b.classList.contains('primary')).click()})()`)

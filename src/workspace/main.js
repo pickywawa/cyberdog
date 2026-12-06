@@ -53,6 +53,8 @@ const routeTools=require('./bastions/route')
 const DRAFT=Symbol('route-draft')
 const authorizeRoutes=async()=>{}
 const resolveRoute=async target=>{
+ // a direct draft is only ever opened by a connection test (bastions:test)
+ if(target[DRAFT]&&routeTools.access(target.networkAccess).mode==='direct')return{target,hops:[]}
  if(target.teamId&&!target[DRAFT])return cloud.getRoute(target.id)
  const source=target[DRAFT]?target:ctx.servers.find(s=>s.id===target.id)
  if(!source)throw Error('bastion.missing')

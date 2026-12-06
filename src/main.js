@@ -45,7 +45,7 @@ let actions = []
 const pendingVaultClients = new Set()
 const conns = new Map() // id -> { client, sftp?, stream?, server?, connectMs?, tmp: [dirs] }
 
-const DEFAULT_SETTINGS = { lang: 'en', theme: 'dracula', configPath: '', defaultEditor: 'internal', editorWrap: false, editorMinimap: true, editorFontSize: 13, autoDownload: false, restoreConnections: false, showLocalPane: false, maxTransfers: 2 }
+const DEFAULT_SETTINGS = { lang: 'en', theme: 'dracula', configPath: '', defaultEditor: 'internal', editorWrap: false, editorMinimap: true, editorFontSize: 13, autoDownload: false, restoreConnections: false, showLocalPane: false, maxTransfers: 2, autoTerminal: false, startAction: '', termAction: '', serverLaunch: {} }
 const checkConfigRoot = () => {
   if (settings.configPath && !fs.existsSync(settings.configPath)) throw new Error(t('config.unavailable'))
 }
@@ -143,6 +143,21 @@ ipcMain.handle('settings:set', (_, patch) => {
   if (typeof patch.autoDownload === 'boolean') settings.autoDownload = patch.autoDownload
   if (typeof patch.showLocalPane === 'boolean') settings.showLocalPane = patch.showLocalPane
   if (Number.isInteger(patch.maxTransfers) && patch.maxTransfers >= 1 && patch.maxTransfers <= 10) { settings.maxTransfers = patch.maxTransfers; transfers.setLimit(patch.maxTransfers) }
+  // what happens when a server opens: the terminal, an action at connection, an action typed in each new terminal
+  const actionId = v => typeof v === 'string' && v.length <= 100 && !/[\x00-\x1f]/.test(v)
+  if (typeof patch.autoTerminal === 'boolean') settings.autoTerminal = patch.autoTerminal
+  for (const key of ['startAction', 'termAction']) if (actionId(patch[key]) && patch[key] !== 'none') settings[key] = patch[key]
+  // per server: { [serverId]: { autoTerminal, startAction, termAction } } ('' = the general setting, 'none' = nothing), null removes
+  if (patch.serverLaunch && typeof patch.serverLaunch === 'object') {
+    const all = { ...(settings.serverLaunch || {}) }
+    for (const [id, v] of Object.entries(patch.serverLaunch).slice(0, 1000)) {
+      if (!actionId(id) || !id) continue
+      if (!v) { delete all[id]; continue }
+      const one = { autoTerminal: v.autoTerminal === true, startAction: actionId(v.startAction) ? v.startAction : '', termAction: actionId(v.termAction) ? v.termAction : '' }
+      if (one.autoTerminal || one.startAction || one.termAction) all[id] = one; else delete all[id]
+    }
+    settings.serverLaunch = all
+  }
   if (isMas) { delete patch.configPath; delete patch.autoDownload }
   if ('configPath' in patch) {
     const nextPath = typeof patch.configPath === 'string' ? patch.configPath.trim() : ''

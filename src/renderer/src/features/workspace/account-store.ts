@@ -15,12 +15,21 @@ export interface Team {
   [field: string]: unknown
 }
 
+/** an invitation to a team, waiting for the user's answer */
+export interface Invitation {
+  id: string
+  name: string
+}
+
 export interface Account {
   configured: boolean
   signedIn: boolean
   email: string | null
   personalSpaceId?: string
   teams: Team[]
+  invitations?: Invitation[]
+  /** waiting for the 6-digit code e-mailed after a sign-up or a sign-in */
+  pending?: { kind: 'signup' | 'login' | string; email?: string } | null
   [field: string]: unknown
 }
 

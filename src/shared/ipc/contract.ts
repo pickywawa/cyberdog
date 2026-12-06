@@ -124,7 +124,12 @@ export interface InvokeContract {
   'actions:delete': (id: string) => QuickAction[]
   'actions:exportZip': () => { path: string; count: number } | null
   'actions:importZip': () => { actions: QuickAction[]; added: number } | null
-  'action:run': (connId: string, script: string | Payload, vars?: ActionVars) => ActionRun
+  /** a shared action is sent by id with the script reviewed: the main process checks it did not change */
+  'action:run': (
+    connId: string,
+    script: string | { id: string; expectedScript: string },
+    vars?: ActionVars,
+  ) => ActionRun
   // configuration bundles and imports
   'config:catalog': () => ConfigCatalog
   'config:export': (selection: Payload) => { path: string; count: number } | null

@@ -56,3 +56,13 @@ export const activeSession = (): ServerSession | undefined => {
 /** the tab a pane belongs to */
 export const sessionOfPane = (pane: Pane): ServerSession | undefined =>
   [...sessions.values()].find(session => session.panes.includes(pane))
+
+/** the first tab open on that server */
+export const sessionOfServer = (serverId: string): ServerSession | undefined =>
+  [...sessions.values()].find(session => session.server.id === serverId)
+
+/** brings the tab of the session to the front */
+export function showSession(session: ServerSession): void {
+  const id = [...sessions].find(([, open]) => open === session)?.[0]
+  if (id) useTabs().activate(id)
+}

@@ -1,6 +1,7 @@
 // Every feature adds what it brings to the shell (tabs, sidebar tools, settings pages, hooks of the server list).
 import { api } from '../services/api'
 import { toast } from '../ui/toast'
+import { registerActions } from './actions'
 import { registerCertificates } from './certificates'
 import { registerDashboard } from './dashboard'
 import { registerDocker } from './docker'
@@ -44,6 +45,7 @@ export function registerFeatures(): void {
   if (!api.mas) registerTunnels()
   registerSavedPaths()
   registerSync()
+  registerActions()
   if (!api.mas)
     addSettingsPage({
       name: 'updates',

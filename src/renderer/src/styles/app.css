@@ -650,7 +650,8 @@ body.resizing-y { cursor: row-resize; }
 .rbar .rbar-grip { display: inline-flex; opacity: .45; margin-right: -2px; }
 .rbar .rbar-grip svg { width: 14px; height: 14px; fill: currentColor; }
 .rbar.config .ib:hover .rbar-grip { opacity: .9; }
-.rbar.config .ib.off > svg, .rbar.config .ib.off .rbar-label { opacity: .4; }
+.rbar.config .ib.off > .icon-wrap > svg, .rbar.config .ib.off .rbar-label { opacity: .4; }
+.rbar-move { transition: transform .16s ease; }
 .rbar.config .ib.off .rbar-label { text-decoration: line-through; }
 .rbar .rbar-eye { margin-left: auto; display: inline-flex; opacity: .75; }
 .rbar .rbar-eye svg { width: 15px; height: 15px; }

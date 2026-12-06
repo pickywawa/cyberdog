@@ -18,6 +18,7 @@ type Listener<T extends unknown[]> = (session: ServerSession, ...args: T) => voi
 const opened = new Set<Listener<[OpenServerOptions]>>()
 const ready = new Set<Listener<[]>>()
 const closed = new Set<Listener<[]>>()
+const changed = new Set<Listener<[]>>()
 
 /** a tab was created (open its terminal, start its tunnels) */
 export const onSessionOpened = (listener: Listener<[OpenServerOptions]>): void => void opened.add(listener)
@@ -30,3 +31,7 @@ export const sessionOpened = (session: ServerSession, options: OpenServerOptions
   opened.forEach(listener => listener(session, options))
 export const sessionReady = (session: ServerSession): void => ready.forEach(listener => listener(session))
 export const sessionClosed = (session: ServerSession): void => closed.forEach(listener => listener(session))
+
+/** what the session remembers changed (a terminal opened or closed) */
+export const onSessionChanged = (listener: Listener<[]>): void => void changed.add(listener)
+export const sessionChanged = (session: ServerSession): void => changed.forEach(listener => listener(session))

@@ -13,6 +13,7 @@ import { rememberFolder } from './last-folders'
 import { openServer, sessions } from './open-server'
 import { installPaneShortcuts } from './pane-shortcuts'
 import { sessionFolders } from './server-session'
+import { onSessionChanged } from './server-tab-parts'
 
 /** restoring the session: the tabs reopened are not remembered one by one */
 let restoring = false
@@ -53,6 +54,7 @@ export function registerServerTab(): void {
     rememberSession()
   })
   useTabs().onChange(rememberSession)
+  onSessionChanged(rememberSession)
   listenToClosedConnections()
   listenToChangedFiles()
   installPaneShortcuts()

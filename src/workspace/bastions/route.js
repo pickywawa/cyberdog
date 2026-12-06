@@ -91,7 +91,8 @@ function createRoutes({Client,utils,authorize,resolve,credentials,send,storage,d
   }finally{auth.password='';auth.privateKey='';auth.passphrase=''}
  }
  // resolve() gives { target, hops } (local routes) or { target, bastion } (one hop, shared routes)
- async function freshPlan(target){await authorize();const plan=await resolve(target);const given=plan?.hops||(plan?.bastion?[plan.bastion]:[]);if(!plan?.target||!given.length)fail('bastion.missing');const hops=chain(plan.target,given);if(!hops.length)fail('bastion.missing');return{target:plan.target,hops}}
+ // direct: a connection test may open a draft without bastion (zero hops); real connections and trust resets never do.
+ async function freshPlan(target,direct=false){await authorize();const plan=await resolve(target);const given=plan?.hops||(plan?.bastion?[plan.bastion]:[]);if(!plan?.target||!given.length&&!direct)fail('bastion.missing');const hops=chain(plan.target,given);if(!hops.length&&!direct)fail('bastion.missing');return{target:plan.target,hops}}
  const sameRoute=(a,b)=>identity(a.target)===identity(b.target)&&a.hops.length===b.hops.length&&a.hops.every((h,i)=>identity(h)===identity(b.hops[i]))
  // A channel from an authenticated hop to the next server of the route
  function tunnel(s,gateway,next){return new Promise((ok,no)=>{const timer=setTimeout(()=>{s.waiters.delete(reject);no(Error('bastion.timeout'))},networkTimeout);const reject=e=>{clearTimeout(timer);no(e)};s.waiters.add(reject);gateway.forwardOut('127.0.0.1',0,next.host.replace(/^\[|\]$/g,''),+next.port,(e,ch)=>{clearTimeout(timer);s.waiters.delete(reject);if(e){no(Error('bastion.channel_refused'));return}if(s.closed){ch.destroy();no(Error('bastion.cancelled'));return}s.channels.push(ch);ok(ch)})})}
@@ -101,9 +102,9 @@ function createRoutes({Client,utils,authorize,resolve,credentials,send,storage,d
   // Register before asynchronous resolution: cancellation and revocation also cover pending authentication.
   const s={id,target,started:Date.now(),clients:[],channels:[],waiters:new Set(),closed:false};sessions.set(id,s);progress(s,'validating',null)
   try{
-   const plan=await freshPlan(target);if(s.closed)fail('bastion.cancelled');s.target=plan.target;s.hops=plan.hops
+   const plan=await freshPlan(target,test);if(s.closed)fail('bastion.cancelled');s.target=plan.target;s.hops=plan.hops
    s.permissionTimer=setTimeout(()=>stop(s,'bastion.authorization_expired'),permissionTTL)
-   const refresh=async()=>{if(s.closed||s.rechecking)return;s.rechecking=true;try{const fresh=await freshPlan(target);if(s.closed)return;if(!sameRoute(fresh,s))fail('bastion.route_changed');clearTimeout(s.permissionTimer);s.permissionTimer=setTimeout(()=>stop(s,'bastion.authorization_expired'),permissionTTL)}catch{stop(s,'bastion.access_denied')}finally{s.rechecking=false}}
+   const refresh=async()=>{if(s.closed||s.rechecking)return;s.rechecking=true;try{const fresh=await freshPlan(target,test);if(s.closed)return;if(!sameRoute(fresh,s))fail('bastion.route_changed');clearTimeout(s.permissionTimer);s.permissionTimer=setTimeout(()=>stop(s,'bastion.authorization_expired'),permissionTTL)}catch{stop(s,'bastion.access_denied')}finally{s.rechecking=false}}
    s.recheck=setInterval(refresh,Math.max(1000,Math.floor(permissionTTL/2)));s.recheck.unref?.()
    // The permission TTL also bounds a pending prompt. Refresh is independent of user interaction.
    // Each hop is reached through a channel of the previous one; every SSH session starts on this device.

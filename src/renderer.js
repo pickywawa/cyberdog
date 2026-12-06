@@ -257,6 +257,7 @@ async function serverForm(s, { duplicate = false } = {}) {
   const edit = s && !duplicate
   const keepPass = s?.hasPass ? t(duplicate ? 'f.pass_same' : 'f.pass_keep') : t('f.pass_ph')
   const g = 'general'
+  const own = s?.id ? launchPrefs(s) : {}
   const form = await modal(edit ? t('form.edit_title') : t('form.add_title'), [
     { tab: g, name: 'type', label: t('f.type'), type: 'select', value: s?.type || 'ssh', disabled: !!s, options: serverTypeOptions() },
     ...(sharedLocationField(duplicate?null:s)?[{ tab: g, ...sharedLocationField(duplicate?null:s) }]:[]),
@@ -270,11 +271,19 @@ async function serverForm(s, { duplicate = false } = {}) {
     { tab: 'options', name: 'website', label: t('f.website'), value: s?.website, placeholder: 'https://example.com' },
     { tab: 'options', name: 'tags', label: t('f.tags'), value: (s?.tags || []).join(', '), placeholder: t('f.tags_ph') },
     { tab: 'options', name: 'downloadDir', label: t('f.download_dir'), value: s?.downloadDir, placeholder: '~/Downloads' },
+    // when the server opens (this computer's settings, not the server's: see launchSection in panels.js)
+    { tab: 'options', name: 'autoTerminal', label: t('launch.auto_terminal'), type: 'checkbox', value: !!own.autoTerminal, types: ['ssh'] },
+    { tab: 'options', name: 'startAction', label: t('launch.start_action'), type: 'select', value: own.startAction || '', options: launchOptions(edit ? s : null, 'startAction'), types: ['ssh'] },
+    { tab: 'options', name: 'termAction', label: t('launch.term_action'), type: 'select', value: own.termAction || '', options: launchOptions(edit ? s : null, 'termAction'), types: ['ssh'] },
   ], edit ? t('btn.save') : t('btn.add_ok'), { tabs: [[g, t('settings.tab.general'), 'server'], ['options', t('f.options'), 'sliders']] })
   if (!form) return
+  const launch = { autoTerminal: form.autoTerminal, startAction: form.startAction, termAction: form.termAction }
+  delete form.autoTerminal; delete form.startAction; delete form.termAction
   const v = storagePayload(form, storageFieldDefs(null, ''))
   v.tags = v.tags.split(',').map(x => x.trim()).filter(Boolean)
-  try { servers = await api.invoke('servers:save', { ...v, id: edit ? s.id : undefined, copyFrom: duplicate ? s.id : undefined }); renderServers() } catch (e) { toast(errText(e), true) }
+  const before = new Set(servers.map(x => x.id))
+  try { servers = await api.invoke('servers:save', { ...v, id: edit ? s.id : undefined, copyFrom: duplicate ? s.id : undefined }); renderServers() } catch (e) { return toast(errText(e), true) }
+  await saveLaunchPrefs(savedServerId(s, edit, before), form.type === 'ssh' || (!form.type && isShell(s || {})) ? launch : {})
 }
 
 // mot de passe manquant ou refusé : on le demande, on l'enregistre, l'appelant réessaie
@@ -513,6 +522,15 @@ $('#btn-settings').onclick = () => openSettingsModal()
 api.on('app:open-settings', openSettingsModal)
 function setTheme(name) { theme = name; settings.theme = name; applyTheme(); api.invoke('settings:set', { theme }) }
 function setLang(code) { lang = code; settings.lang = code; refreshLanguage(); api.invoke('settings:set', { lang }) }
+// One setting: its title and control, then its explanation in smaller text, set apart from the next one
+// (Settings, and the server's Other options). inline: a small control on the title's line.
+function settingField(title, control, help, { inline = false } = {}) {
+  return h('div', { className: 'setting' }, h('label', { className: inline ? 'setting-label inline-setting' : 'setting-label' }, h('span', { className: 'setting-title', textContent: title }), control), ...(help ? [settingHelp(help)] : []))
+}
+const settingHelp = (text, cls = '') => h('p', { className: ('setting-help ' + cls).trim(), textContent: text })
+function settingCheck(input, title, help) {
+  return h('div', { className: 'setting' }, h('label', { className: 'check setting-label' }, input, h('span', { className: 'setting-title', textContent: title })), ...(help ? [settingHelp(help, 'in-check')] : []))
+}
 async function openSettingsModal(initialPage = 'general') {
   const [current, editors, currentUpdate] = await Promise.all([
     api.invoke('settings:get'),
@@ -521,7 +539,7 @@ async function openSettingsModal(initialPage = 'general') {
   ])
   updateState = currentUpdate
   const m = $('#modal')
-  const close = () => { paintSettingsUpdate = () => {}; m.hidden = true; m.replaceChildren() }
+  const close = () => { paintSettingsUpdate = () => {}; settingsActions = null; m.hidden = true; m.replaceChildren() }
 
   const langSel = h('select', { className: 'lsel full' }, ...Object.entries(LANGS).map(([k, label]) => h('option', { value: k, selected: k === current.lang, textContent: label })))
   const themeSel = h('select', { className: 'lsel full' }, ...Object.keys(THEMES).map(k => h('option', { value: k, selected: k === (current.theme || 'dracula'), textContent: t('theme.' + k) })))
@@ -551,28 +569,53 @@ async function openSettingsModal(initialPage = 'general') {
     return page
   }
 
+  // When a server opens: the general choices (each server can have its own, in its Other options)
+  const autoTermInput = h('input', { type: 'checkbox', checked: !!current.autoTerminal })
+  const actionSelect = key => {
+    const sel = h('select', { className: 'lsel full' })
+    sel.fill = () => {
+      const value = sel.options.length ? sel.value : current[key] || ''
+      const list = launchChoices(null).map(a => [a.id, a.name])
+      if (value && !list.some(([id]) => id === value)) list.push([value, t('launch.missing')])
+      sel.replaceChildren(...[['', t('launch.none')], ...list].map(([v, label]) => h('option', { value: v, textContent: label })))
+      sel.value = value
+    }
+    sel.fill()
+    return sel
+  }
+  const startActionInput = actionSelect('startAction'), termActionInput = actionSelect('termAction')
   const generalPage = settingsPage('general', 'flex',
-    h('label', { className: 'check' }, restoreInput, h('span', { textContent: t('settings.restore_connections') })),
-    h('div', { className: 'note', textContent: t('settings.restore_help') }),
-    h('label', { className: 'check' }, localPaneInput, h('span', { textContent: t('settings.local_pane') })),
-    h('div', { className: 'note', textContent: t('settings.local_pane_help') }),
-    h('label', { className: 'inline-setting' }, h('span', { textContent: t('settings.max_transfers') }), transfersInput),
-    h('div', { className: 'note', textContent: t('settings.max_transfers_help') }),
-    h('label', {}, t('settings.lang'), langSel),
-    h('label', {}, t('settings.theme'), themeSel),
-    ...(api.mas ? [] : [h('label', {}, t('settings.config_path'), h('span', { className: 'set-row' }, configInput, browseConfig)),
-    h('div', { className: 'note', textContent: t('settings.config_help') })]))
+    settingField(t('settings.lang'), langSel),
+    settingField(t('settings.theme'), themeSel),
+    ...(api.mas ? [] : [settingField(t('settings.config_path'), h('span', { className: 'set-row' }, configInput, browseConfig), t('settings.config_help'))]))
+  const serversPage = settingsPage('servers', 'none',
+    settingCheck(restoreInput, t('settings.restore_connections'), t('settings.restore_help')),
+    h('b', { className: 'settings-subtitle', textContent: t('launch.title') }),
+    settingCheck(autoTermInput, t('launch.auto_terminal'), t('launch.auto_terminal_help')),
+    settingField(t('launch.start_action'), startActionInput, t('launch.start_action_help')),
+    settingField(t('launch.term_action'), termActionInput, t('launch.term_action_help')),
+    h('div', { className: 'settings-aside', textContent: t('launch.per_server') }),
+    h('div', {}, h('button', { type: 'button', className: 'chip', onclick: () => switchTab('actions') }, h('span', { innerHTML: icon('zap') }), h('span', { textContent: t('launch.see_actions') }))))
+  // the general quick actions, in the same view as a server's (without running them: there is no server here)
+  settingsActions = { server: null, results: [], rpanelBody: h('div', { className: 'rp-body settings-actions' }), rpanelActions: h('span', { className: 'rp-actions' }), onChange: () => { startActionInput.fill(); termActionInput.fill() } }
+  paintActions(settingsActions)
+  const actionsPage = settingsPage('actions', 'none',
+    h('div', { className: 'settings-actions-head' }, h('div', { className: 'note', textContent: t('settings.actions_help') }), settingsActions.rpanelActions),
+    settingsActions.rpanelBody)
+  const explorerPage = settingsPage('explorer', 'none',
+    settingCheck(localPaneInput, t('settings.local_pane'), t('settings.local_pane_help')))
+  const transfersPage = settingsPage('transfers', 'none',
+    settingField(t('settings.max_transfers'), transfersInput, t('settings.max_transfers_help'), { inline: true }))
   const wrapInput = h('input', { type: 'checkbox', checked: !!current.editorWrap })
   const minimapInput = h('input', { type: 'checkbox', checked: current.editorMinimap !== false })
   const fontInput = h('select', { className: 'lsel' }, ...[11, 12, 13, 14, 15, 16, 18, 20].map(n => h('option', { value: String(n), textContent: n + ' px' })))
   fontInput.value = String(current.editorFontSize || 13)
   const editorPage = settingsPage('editor', 'none',
-    h('label', {}, t('settings.editor'), editorInput),
-    h('div', { className: 'note', textContent: t('settings.editor_help') }),
+    settingField(t('settings.editor'), editorInput, t('settings.editor_help')),
     h('b', { className: 'settings-subtitle', textContent: t('editor.internal') }),
-    h('label', { className: 'check' }, wrapInput, h('span', { textContent: t('editor.wrap') })),
-    h('label', { className: 'check' }, minimapInput, h('span', { textContent: t('editor.minimap') })),
-    h('label', { className: 'inline-setting' }, h('span', { textContent: t('editor.font_size') }), fontInput))
+    settingCheck(wrapInput, t('editor.wrap')),
+    settingCheck(minimapInput, t('editor.minimap')),
+    settingField(t('editor.font_size'), fontInput, '', { inline: true }))
   const updateSummary = h('div', { className: 'update-summary' })
   const updateNotes = h('div', { className: 'update-notes' })
   const updateButton = h('button', {
@@ -581,8 +624,7 @@ async function openSettingsModal(initialPage = 'general') {
     onclick: () => api.invoke('app:update:action').catch(e => toast(errText(e), true)),
   })
   const updatesPage = settingsPage('updates', 'none',
-    h('label', { className: 'check' }, autoDownloadInput, h('span', { textContent: t('settings.auto_download') })),
-    h('div', { className: 'note', textContent: t('settings.update_help') }),
+    settingCheck(autoDownloadInput, t('settings.auto_download'), t('settings.update_help')),
     updateSummary,
     updateNotes,
     h('div', { className: 'update-actions' }, updateButton))
@@ -610,8 +652,8 @@ async function openSettingsModal(initialPage = 'general') {
   let accountMounted=false
   const vaultsPage=settingsPage('vaults','none')
   let vaultsMounted=false
-  const pages=[generalPage,accountPage,editorPage,updatesPage,vaultsPage]
-  const sections=[['general','cog','settings.tab.general'],['account','user','account.connect'],['editor','file','settings.tab.editor'],['updates','download','settings.tab.updates'],['vaults','key','settings.vaults']]
+  const pages=[generalPage,accountPage,serversPage,actionsPage,explorerPage,transfersPage,editorPage,updatesPage,vaultsPage]
+  const sections=[['general','cog','settings.tab.general'],['account','user','account.connect'],['servers','server','settings.tab.servers'],['actions','zap','bar.actions'],['explorer','folder','settings.tab.explorer'],['transfers','sync','settings.tab.transfers'],['editor','file','settings.tab.editor'],['updates','download','settings.tab.updates'],['vaults','key','settings.vaults']]
     // sections whose code is not packaged in this edition
     .filter(([name])=>!((name==='updates'&&api.mas)||(name==='vaults'&&typeof buildVaultSettings!=='function')||(name==='account'&&typeof buildAccountSettings!=='function')))
   const buttons=new Map()
@@ -644,6 +686,9 @@ async function openSettingsModal(initialPage = 'general') {
         restoreConnections: restoreInput.checked,
         showLocalPane: localPaneInput.checked,
         maxTransfers: +transfersInput.value,
+        autoTerminal: autoTermInput.checked,
+        startAction: startActionInput.value,
+        termAction: termActionInput.value,
       }
       const configChanged = patch.configPath !== current.configPath
       if (patch.configPath && configChanged) {
@@ -869,6 +914,7 @@ async function startPane(tab, pane) {
       if (!paneAlive(tab, pane, id)) { api.invoke('conn:close', id); return }
       pane.fit.fit()
       api.send('term:resize', id, term.cols, term.rows)
+      typeTermAction(tab, pane)
       break
     } catch (e) {
       if (!paneAlive(tab, pane, id)) return
@@ -1493,6 +1539,11 @@ async function dropFiles(ex, e, dir) {
     const same = src.ex.server.id === ex.server.id
     const mode = same && !e.altKey ? 'move' : 'copy'
     if (same && mode === 'move' && src.paths.every(p => parentOf(p) === dir || p === dir)) return
+    // a drag that ends on the wrong folder must not move server files silently (issue #6)
+    if (same && mode === 'move') {
+      const one = src.paths.length === 1 && src.paths[0].slice(src.paths[0].lastIndexOf('/') + 1)
+      if (!confirm(one ? t('dlg.confirm_move_one', { name: one, dir }) : t('dlg.confirm_move_many', { n: src.paths.length, dir }))) return
+    }
     return transferFiles(ex, src.connId, src.paths, dir, mode)
   }
   if (paths.length) upload(ex, paths, dir)
@@ -1976,8 +2027,11 @@ function openFiles(server, { terminal = false, path = null, split = null } = {})
     tab.wsMain.classList.remove('opening')
     tab.wsMain.ariaBusy = 'false'
     tab.openLoader.remove()
+    // the action chosen to run when this server opens (Settings › Servers, or the server's Other options)
+    const startAction = launchAction(server, 'startAction')
+    if (startAction && !tab.closed && tab.connId) runAction(tab, startAction, false, { auto: true })
   })
-  if (terminal && isShell(server)) openTerminal(tab)
+  if ((terminal || autoTerminal(server)) && isShell(server)) openTerminal(tab)
   return tab
 }
 

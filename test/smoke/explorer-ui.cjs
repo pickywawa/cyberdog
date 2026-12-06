@@ -63,11 +63,18 @@ app.on('browser-window-created', (_, win) => win.webContents.once('did-finish-lo
     await js(`__t.select('b.txt'); __t.mod('d')`)
     await wait(() => fs.existsSync(at('sub', 'b (1).txt')), 'duplicated')
 
-    // drag a file onto a folder row: moved into it
+    // drag a file onto a folder row: a confirmation first (issue #6); cancelled, nothing moves; accepted, moved into it
     await go(W)
-    await js(`(() => { const dt = new DataTransfer(); __t.row('a.txt').dispatchEvent(new DragEvent('dragstart', { dataTransfer: dt, bubbles: true, cancelable: true }))
-      __t.row('config').dispatchEvent(new DragEvent('dragover', { dataTransfer: dt, bubbles: true, cancelable: true }))
-      __t.row('config').dispatchEvent(new DragEvent('drop', { dataTransfer: dt, bubbles: true, cancelable: true })) })()`)
+    const dragInto = (name, folder, answer) => js(`(() => { window.__asked = []; window.confirm = m => { __asked.push(m); return ${answer} }
+      const dt = new DataTransfer(); __t.row(${JSON.stringify(name)}).dispatchEvent(new DragEvent('dragstart', { dataTransfer: dt, bubbles: true, cancelable: true }))
+      __t.row(${JSON.stringify(folder)}).dispatchEvent(new DragEvent('dragover', { dataTransfer: dt, bubbles: true, cancelable: true }))
+      __t.row(${JSON.stringify(folder)}).dispatchEvent(new DragEvent('drop', { dataTransfer: dt, bubbles: true, cancelable: true })) })()`)
+    // (another file for the cancelled drag: a second drag of the same file starts as a native one, which a test cannot fake)
+    await dragInto('app.log', 'config', false)
+    assert.deepEqual(await js(`__asked`), [await js(`t('dlg.confirm_move_one', { name: 'app.log', dir: ${JSON.stringify(W + '/config')} })`)])
+    await pause(500)
+    assert.equal(fs.existsSync(at('app.log')), true, 'cancelled: not moved')
+    await dragInto('a.txt', 'config', true)
     await wait(() => fs.existsSync(at('config', 'a.txt')) && !fs.existsSync(at('a.txt')), 'dragged into config')
     // Move to…
     await wait(`__t.names().includes('app.log')`, 'app.log listed')

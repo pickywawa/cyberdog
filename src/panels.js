@@ -155,7 +155,64 @@ function paintHealth(tab) {
 
 // ---------- Actions rapides ----------
 let quickActions = []
-const repaintActions = () => tabs.forEach(tb => { if (tb.panel === 'actions') paintActions(tb) })
+let settingsActions = null // the Actions page of the settings while it is open (a tab without a server)
+const repaintActions = () => { tabs.forEach(tb => { if (tb.panel === 'actions') paintActions(tb) }); if (settingsActions?.rpanelBody.isConnected) { paintActions(settingsActions); settingsActions.onChange?.() } }
+
+// ---------- When a server opens (Settings › Servers, and each server's Other options) ----------
+// General settings: autoTerminal, startAction, termAction. Per server (settings.serverLaunch[id]): the same, where
+// '' is the general setting and 'none' turns the general action off for that server.
+const launchPrefs = server => settings.serverLaunch?.[server.id] || {}
+const autoTerminal = server => isShell(server) && (!!settings.autoTerminal || !!launchPrefs(server).autoTerminal)
+function launchAction(server, key) {
+  if (!isShell(server)) return null
+  const own = launchPrefs(server)[key]
+  const id = own === 'none' ? '' : own || settings[key] || ''
+  const a = id && quickActions.find(x => x.id === id)
+  return a && actionFor(a, server) ? a : null
+}
+// the actions a select offers: the general ones, and with a server those of that server too
+const launchChoices = server => quickActions.filter(a => server?.id ? actionFor(a, server) : !a.serverId).sort((x, y) => !!y.serverId - !!x.serverId || x.name.localeCompare(y.name))
+// options of a server's select: the general setting (named), nothing, its actions; a removed action stays visible
+function launchOptions(server, key) {
+  const general = quickActions.find(a => a.id === settings[key])
+  const list = launchChoices(server).map(a => [a.id, a.serverId ? `${a.name} · ${t('qa.this_server')}` : a.name])
+  const own = server?.id && launchPrefs(server)[key]
+  if (own && own !== 'none' && !list.some(([id]) => id === own)) list.push([own, t('launch.missing')])
+  return [['', general ? t('launch.default_named', { name: general.name }) : t('launch.default')], ['none', t('launch.none')], ...list]
+}
+async function saveLaunchPrefs(id, v) {
+  if (!id) return
+  try { settings = await api.invoke('settings:set', { serverLaunch: { [id]: { autoTerminal: !!v.autoTerminal, startAction: v.startAction || '', termAction: v.termAction || '' } } }) } catch (e) { toast(errText(e), true) }
+}
+// after a save: the id of the server just saved (a new one is the one that was not there before)
+const savedServerId = (s, edit, before) => edit ? s.id : servers.find(x => !before.has(x.id))?.id
+// The "When the server opens" part of a server's Other options. server: the one edited (null for a new one),
+// from: the server whose choices are shown (the original of a duplicate) -> { el, value(), setVisible(on) }
+function launchSection(server, from = server) {
+  const own = from?.id ? launchPrefs(from) : {}
+  const check = h('input', { type: 'checkbox', checked: !!own.autoTerminal })
+  const select = key => {
+    const sel = h('select', { className: 'lsel full' }, ...launchOptions(server, key).map(([v, label]) => h('option', { value: v, textContent: label })))
+    sel.value = own[key] || ''
+    if (sel.value !== (own[key] || '')) sel.value = ''
+    return sel
+  }
+  const start = select('startAction'), term = select('termAction')
+  const el = h('div', { className: 'launch-section' },
+    h('h4', { textContent: t('launch.title') }),
+    h('p', { className: 'settings-aside', textContent: t('launch.server_help') }),
+    settingCheck(check, t('launch.auto_terminal'), t('launch.auto_terminal_help') + (settings.autoTerminal ? ' ' + t('launch.auto_terminal_all') : '')),
+    settingField(t('launch.start_action'), start, t('launch.start_action_help')),
+    settingField(t('launch.term_action'), term, t('launch.term_action_help')))
+  return { el, value: () => ({ autoTerminal: check.checked, startAction: start.value, termAction: term.value }), setVisible: on => { el.hidden = !on } }
+}
+// The action of a new terminal is typed in its shell (it can change the folder or the environment of the session)
+async function typeTermAction(tab, pane) {
+  const a = launchAction(tab.server, 'termAction')
+  if (!a || !(await beforeActionRun(a)) || pane.closed || !termPanes.has(pane.id)) return
+  api.send('term:write', pane.id, a.script.trimEnd().replace(/\r?\n/g, '\r') + '\r')
+}
+
 
 // An action is for every server, or for one (the server of the tab it is created from)
 const actionServer = a => a.serverId && servers.find(s => s.id === a.serverId)
@@ -192,12 +249,23 @@ async function exportActions() {
 // un onglet par serveur (le premier ouvert)
 const openServerTabs = () => [...new Map(tabs.filter(tb => isShell(tb.server)).map(tb => [tb.server.id, tb])).values()]
 
-async function runAction(tab, a, all) {
+// auto: run when the server opens (Settings › Servers); its results wait in the Actions view, a message says when it ends
+async function runAction(tab, a, all, { auto = false } = {}) {
   const targets = (all ? openServerTabs() : [tab]).filter(tb => actionFor(a, tb.server))
   if(!await beforeActionRun(a))return
   if (all && !confirm(t('qa.confirm_all', { name: a.name, n: targets.length }))) return
-  const repaint = () => paintActions(tab)
-  await Promise.all(targets.map(async tb => {
+  const repaint = () => { if (tab.panel === 'actions') paintActions(tab) }
+  if (auto) {
+    const before = tab.results.length
+    await runOn(tab, a, targets, repaint)
+    const r = tab.results.slice(0, tab.results.length - before).find(x => x.code !== 0)
+    if (!tab.closed) toast(t(r ? 'launch.action_failed' : 'launch.action_done', { name: a.name, server: tab.server.name }), !!r, 6000, { label: t('launch.see'), fn: () => { activate(tab.id); if (tab.panel !== 'actions') setPanel(tab, 'actions') } })
+    return
+  }
+  return runOn(tab, a, targets, repaint)
+}
+function runOn(tab, a, targets, repaint) {
+  return Promise.all(targets.map(async tb => {
     // An action that asks (cyberdog:select / input / buttons) runs again with the answers, up to 10 times
     let vars = {}
     for (let round = 0; round < 10; round++) {
@@ -348,7 +416,7 @@ function paintActions(tab) {
   body.replaceChildren()
   if (!tab.rpanelActions.childElementCount) tab.rpanelActions.append(hib('info', 'qa.help', () => { tab.actionsHelp = !tab.actionsHelp; paintActions(tab) }), hib('plus', 'qa.add', () => actionForm(null, tab)), hib('download', 'qa.import', importActions), hib('upload', 'qa.export', exportActions))
   tab.rpanelActions.querySelector('.ib')?.classList.toggle('on', !!tab.actionsHelp)
-  const shown = quickActions.filter(a => actionFor(a, tab.server)).sort((x, y) => !!y.serverId - !!x.serverId)
+  const shown = tab.server ? quickActions.filter(a => actionFor(a, tab.server)).sort((x, y) => !!y.serverId - !!x.serverId) : quickActions.filter(a => !a.serverId)
   if (!shown.length) {
     body.append(h('div', { className: 'qa-empty' }, h('span', { innerHTML: icon('zap') }), h('p', { textContent: t('qa.empty') }), h('button', { className: 'primary', textContent: t('qa.add'), onclick: () => actionForm(null, tab) })))
   }
@@ -360,8 +428,8 @@ function paintActions(tab) {
     body.append(h('div', { className: 'qa-card' },
       h('div', { className: 'qa-head' }, h('b', { textContent: a.name }),h('small',{className:'dim',textContent:a.serverId ? t('qa.this_server') : sharedScopeName(a)}),
         h('span', { className: 'qa-btns' },
-          btn('play', 'qa.run', () => runAction(tab, a, false), 'accent'),
-          btn('grid', 'qa.run_all', () => runAction(tab, a, true)),
+          ...(tab.server ? [btn('play', 'qa.run', () => runAction(tab, a, false), 'accent'),
+          btn('grid', 'qa.run_all', () => runAction(tab, a, true))] : []),
           ...(!a.teamId||a.canEditServers?[btn('pencil', 'qa.edit', () => actionForm(a, tab)),
           btn('trash', 'qa.delete', async () => { if (confirm(t('qa.confirm_delete', { name: a.name }))) { quickActions = await api.invoke('actions:delete', a.id); repaintActions() } })]:[]))),
       h('pre', { className: 'qa-prev', textContent: preview })))

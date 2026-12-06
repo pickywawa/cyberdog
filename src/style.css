@@ -982,3 +982,21 @@ button.linkish.on { color: var(--text); font-weight: 600; }
 .db-grant { margin: 0; white-space: pre-wrap; }
 .db-view .chip { display: inline-flex; align-items: center; gap: 6px; }
 .db-view .chip svg { width: 13px; height: 13px; flex: none; }
+/* Settings › Quick actions: the general actions, in the same cards as a server's Actions view */
+.settings-actions-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+.settings-actions-head .note { flex: 1; }
+.rp-body.settings-actions { padding: 0; overflow: visible; flex: none; }
+.settings-page .chip { display: inline-flex; align-items: center; gap: 6px; }
+.settings-page .chip svg { width: 13px; height: 13px; }
+/* One setting (Settings, a server’s Other options): title and control, then its explanation in smaller, fainter text */
+.setting { display: flex; flex-direction: column; gap: 6px; padding-bottom: 14px; }
+.card label.setting-label, .bastion-page label.setting-label { gap: 8px; }
+.setting-title { color: var(--text); font-size: 13px; font-weight: 550; }
+.bastion-page .setting-label input[type=checkbox] { width: 16px; height: 16px; padding: 0; flex: none; }
+.setting-help { margin: 0; color: color-mix(in srgb, var(--dim) 65%, transparent); font-size: 11.5px; line-height: 1.55; }
+.setting-help.in-check { padding-left: 24px; }
+.settings-subtitle { margin-top: 10px; padding-top: 4px; font-size: 11px; text-transform: uppercase; letter-spacing: .6px; color: var(--accent); }
+.settings-aside { margin: 0; padding: 10px 12px; border-radius: 8px; background: color-mix(in srgb, var(--accent) 7%, transparent); color: var(--dim); font-size: 11.5px; line-height: 1.55; }
+.launch-section { display: flex; flex-direction: column; gap: 14px; }
+.launch-section[hidden] { display: none; }
+.launch-section h4 { margin: 22px 0 0; }

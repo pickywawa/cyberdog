@@ -3,6 +3,7 @@ import i18nModule from '@shared/i18n/i18n.js'
 import workspaceI18nModule from '@shared/i18n/workspace-i18n.js'
 import archiveModule from '@shared/files/archive.js'
 import fileToolsModule from '@shared/files/file-tools.js'
+import kubeModule from '@shared/kube/kube.js'
 import logsModule from '@shared/logs/logs.js'
 import processesModule from '@shared/processes/processes.js'
 import schedulesModule from '@shared/schedules/schedules.js'
@@ -150,3 +151,21 @@ export const scheduleTools = schedulesModule as unknown as ScheduleTools
 export const fileTools = fileToolsModule as unknown as FileTools
 export const archiveTools = archiveModule as unknown as ArchiveTools
 export const shortcuts = shortcutsModule as unknown as Shortcuts
+
+export interface KubeShell {
+  bin?: string
+  sudo?: boolean
+  context?: string
+  namespace: string
+  pod: string
+  container?: string
+}
+
+export interface KubeTools {
+  /** the command typed in the terminal for a shell in a pod (throws for a name kubectl would not accept) */
+  execCommand(target: KubeShell): string
+  /** "8029804Ki" -> bytes, null when unreadable */
+  bytes(quantity: string): number | null
+}
+
+export const kubeTools = kubeModule as unknown as KubeTools

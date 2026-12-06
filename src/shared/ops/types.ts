@@ -188,7 +188,16 @@ export type LogSpec =
   | { kind: 'journal'; unit?: string; pid?: number; sudo?: boolean }
   | { kind: 'file'; path: string; sudo?: boolean }
   | { kind: 'docker'; id: string; sudo?: boolean }
-  | { kind: 'kube'; [field: string]: unknown }
+  | {
+      kind: 'kube'
+      context?: string
+      namespace?: string
+      pod?: string
+      container?: string
+      type?: string
+      name?: string
+      sudo?: boolean
+    }
 
 export interface LogLine {
   m: string
@@ -234,12 +243,19 @@ export interface DockerInspection {
 
 export type DockerAction = 'start' | 'stop' | 'restart' | 'pause' | 'unpause'
 
+export type KubeKind = 'pods' | 'workloads' | 'services' | 'ingresses' | 'nodes' | 'events'
+
+/** a resource targeted by kubectl: the list of a kind, or one resource (its describe/yaml, an action, its logs) */
 export interface KubeQuery {
-  kind?: string
-  namespace?: string
-  name?: string
+  kind?: KubeKind
   context?: string
-  [field: string]: unknown
+  namespace?: string
+  /** the singular type of one resource: pod, deployment, service… */
+  type?: string
+  name?: string
+  action?: 'delete' | 'restart' | 'scale'
+  replicas?: number
+  format?: 'describe' | 'yaml'
 }
 
 export interface KubeInfo {
@@ -249,8 +265,97 @@ export interface KubeInfo {
   current: string
 }
 
+export type KubeLevel = 'ok' | 'warn' | 'crit' | 'idle'
+
+interface KubeResource {
+  name: string
+  namespace: string
+  /** ms since the epoch, 0 when unknown */
+  created: number
+  level: KubeLevel
+}
+
+export interface KubePod extends KubeResource {
+  kind: 'Pod'
+  type: 'pod'
+  status: string
+  /** "1/2" containers ready */
+  ready: string
+  restarts: number
+  /** why a container last ended (OOMKilled…) */
+  lastTerm: string
+  node: string
+  ip: string
+  containers: string[]
+  images: string[]
+  owner: string
+  /** from `kubectl top` (millicores, bytes) */
+  cpu?: number
+  memory?: number
+}
+
+export interface KubeWorkload extends KubeResource {
+  kind: 'Deployment' | 'StatefulSet' | 'DaemonSet'
+  type: 'deployment' | 'statefulset' | 'daemonset'
+  ready: string
+  desired: number
+  updated: number
+  images: string[]
+  scalable: boolean
+}
+
+export interface KubeService extends KubeResource {
+  kind: 'Service'
+  type: 'service'
+  svcType: string
+  clusterIP: string
+  external: string[]
+  ports: string[]
+}
+
+export interface KubeIngress extends KubeResource {
+  kind: 'Ingress'
+  type: 'ingress'
+  hosts: string[]
+  routes: string[]
+  address: string[]
+  className: string
+  tls: boolean
+}
+
+export interface KubeNode extends KubeResource {
+  kind: 'Node'
+  type: 'node'
+  status: string
+  pressure: string[]
+  roles: string[]
+  version: string
+  os: string
+  /** the capacity, as Kubernetes writes it ("4", "8029804Ki") */
+  cpu: string
+  memory: string
+  ip: string
+}
+
+export interface KubeEvent extends KubeResource {
+  kind: 'Event'
+  type: 'event'
+  last: number
+  eventType: string
+  reason: string
+  message: string
+  /** "Pod/web-1" */
+  object: string
+  /** the singular type of that object, when Cyberdog knows it */
+  objectType: string | null
+  objectName: string
+  count: number
+}
+
+export type KubeItem = KubePod | KubeWorkload | KubeService | KubeIngress | KubeNode | KubeEvent
+
 export interface KubeList {
-  items: Array<Record<string, unknown>>
+  items: KubeItem[]
   metrics: boolean
   sudo: boolean
   bin: string

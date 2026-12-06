@@ -1,6 +1,6 @@
 // kubectl on the server (kubectl, k3s or microk8s): the first one found is kept for the connection; an unreadable
 // kubeconfig (k3s, microk8s) switches to sudo, as Docker does.
-import kubeModel from '../../../shared/kube/kube'
+import * as kubeModel from '../../../shared/kube/kube'
 import type { Connection, SshClient } from '../../core/connections'
 import type { Translate } from '../../core/i18n'
 import { sudoOf } from '../../core/privilege'

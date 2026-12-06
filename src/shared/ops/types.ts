@@ -18,25 +18,6 @@ export interface ServiceUnit {
 
 export type ServiceAction = 'start' | 'stop' | 'restart' | 'reload' | 'enable' | 'disable'
 
-export interface ProcessInfo {
-  pid: number
-  ppid?: number
-  user?: string
-  name?: string
-  cmd?: string
-  [field: string]: unknown
-}
-
-export interface ProcessSnapshot {
-  list: ProcessInfo[]
-  hz: number
-  uptime: number
-  total: number
-  idle: number
-  memTotal: number
-  memUsed: number
-}
-
 /** a line of a crontab (the user's, or a file of /etc/cron.d run as the user it names) */
 export interface CronEntry {
   id: string

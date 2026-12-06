@@ -3,7 +3,7 @@
 // list (groups opened on demand) and the process selected.
 import { computed, onBeforeUnmount, onMounted, watch } from 'vue'
 import { t } from '../../i18n'
-import { processTools } from '../../services/shared-modules'
+import * as processTools from '@shared/processes/processes'
 import AppIcon from '../../ui/AppIcon.vue'
 import { sizeOf } from '../explorer/file-format'
 import type { ServerSession } from '../server-tab/server-session'

@@ -3,12 +3,8 @@
 import { markRaw } from 'vue'
 import { t } from '../../i18n'
 import { api } from '../../services/api'
-import {
-  processTools,
-  type ObservedProcess,
-  type ObservedSnapshot,
-  type ProcessSample,
-} from '../../services/shared-modules'
+import * as processTools from '@shared/processes/processes'
+import type { ObservedProcess, ObservedSnapshot, ProcessSample } from '@shared/processes/processes'
 import { confirmChoice } from '../../ui/dialogs/ask'
 import { errorText } from '../../ui/errors'
 import { toast } from '../../ui/toast'

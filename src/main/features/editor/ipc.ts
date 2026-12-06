@@ -3,7 +3,7 @@
 // meanwhile.
 import { posix } from 'node:path'
 import type { EditorReadResult, EditorWriteResult } from '@shared/files/types'
-import configProfiles from '../../../shared/editor/config-profiles'
+import * as configProfiles from '../../../shared/editor/config-profiles'
 import * as editorFiles from './text-files'
 import type { AppContext } from '../../core/app-context'
 import type { FileAccess } from '../../core/connections'

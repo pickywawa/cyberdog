@@ -1,5 +1,5 @@
 // Process explorer (Linux over SSH, no agent): a snapshot of /proc, details of a process, signals.
-import processModel from '../../../shared/processes/processes'
+import * as processModel from '../../../shared/processes/processes'
 import type { AppContext } from '../../core/app-context'
 import { handle } from '../../core/ipc'
 import { exec } from '../../core/shell'

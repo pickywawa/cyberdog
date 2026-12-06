@@ -1,7 +1,8 @@
 // A configuration file the editor knows (nginx, Apache, sshd, HAProxy, Caddy, systemd units, Docker Compose, sudoers):
 // its profile, the state of its service and the result of the last action (config-actions.ts runs them).
 import { t } from '../../i18n'
-import { configProfiles, type ConfigProblem, type ConfigProfile } from '../../services/shared-modules'
+import * as configProfiles from '@shared/editor/config-profiles'
+import type { ConfigProblem, ConfigProfile } from '@shared/editor/config-profiles'
 
 export interface ConfigStatus {
   unit: string

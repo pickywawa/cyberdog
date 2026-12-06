@@ -1,7 +1,7 @@
 <script setup lang="ts">
 // The CPU or memory of a process over the last 5 minutes.
 import { computed } from 'vue'
-import type { ProcessSample } from '../../services/shared-modules'
+import type { ProcessSample } from '@shared/processes/processes'
 import { sizeOf } from '../explorer/file-format'
 import { chartOf } from './process-list'
 

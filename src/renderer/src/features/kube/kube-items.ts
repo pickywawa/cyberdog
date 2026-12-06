@@ -1,7 +1,7 @@
 // How the Kubernetes resources read in the list: a line under the name and chips, by kind; the search; what each
 // resource can do (logs, shell, describe, scale, restart, delete).
 import type { KubeEvent, KubeItem, KubeKind, KubeLevel } from '@shared/ops/types'
-import { kubeTools } from '../../services/shared-modules'
+import * as kubeTools from '@shared/kube/kube'
 import { uptimeText } from '../dashboard/health'
 import { sizeOf } from '../explorer/file-format'
 

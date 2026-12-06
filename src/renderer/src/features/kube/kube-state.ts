@@ -5,7 +5,7 @@ import type { KubeInfo, KubeItem, KubeKind, KubePod, KubeQuery } from '@shared/o
 import { markRaw, toRaw } from 'vue'
 import { t } from '../../i18n'
 import { api } from '../../services/api'
-import { kubeTools } from '../../services/shared-modules'
+import * as kubeTools from '@shared/kube/kube'
 import { confirmChoice } from '../../ui/dialogs/ask'
 import { formDialog } from '../../ui/dialogs/form'
 import { errorText } from '../../ui/errors'

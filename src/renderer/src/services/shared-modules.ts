@@ -1,10 +1,7 @@
 // The pure modules of src/shared/ shared with the main process, typed for the interface.
 import i18nModule from '@shared/i18n/i18n.js'
 import workspaceI18nModule from '@shared/i18n/workspace-i18n.js'
-import configProfilesModule from '@shared/editor/config-profiles.js'
 import databasesModule from '@shared/databases/databases.js'
-import kubeModule from '@shared/kube/kube.js'
-import processesModule from '@shared/processes/processes.js'
 import schedulesModule from '@shared/schedules/schedules.js'
 import shortcutsModule from '@shared/shortcuts/shortcuts.js'
 
@@ -44,56 +41,6 @@ export interface Shortcuts {
   label(combo: string, mac: boolean): string
 }
 
-/** a process of a snapshot, as the shared model reads and observes it (shared/processes/processes.js) */
-export interface ObservedProcess {
-  pid: number
-  ppid: number
-  user: string
-  /** ps state: R, S, D (blocked), Z (zombie)… */
-  state: string
-  rss: number
-  /** seconds since it started */
-  age: number
-  name: string
-  command: string
-  ticks: number
-  /** its start time in clock ticks: with the pid, its identity (a pid can be reused) */
-  start: string
-  service?: string
-  container?: string
-  /** % of one core since the previous snapshot; null on the first one */
-  cpu: number | null
-  alerts: Array<{ key: string; ratio?: string; seconds?: number; size?: number }>
-}
-
-export interface ObservedSnapshot {
-  list: ObservedProcess[]
-  uptime: number
-  memTotal: number
-  memUsed: number
-  /** % of the whole machine since the previous snapshot */
-  cpu: number | null
-}
-
-export interface ProcessSample {
-  ts: number
-  cpu: number | null
-  rss: number
-}
-
-export interface ProcessTools {
-  identity(process: Pick<ObservedProcess, 'pid' | 'start'>): string
-  /** adds cpu and alerts to the processes, from the previous snapshot and the history (updated) */
-  observe(
-    snapshot: unknown,
-    previous: ObservedSnapshot | null,
-    histories: Map<string, ProcessSample[]>,
-  ): ObservedSnapshot
-  group(list: ObservedProcess[], mode: string): Array<{ name: string; list: ObservedProcess[] }>
-}
-
-export const processTools = processesModule as unknown as ProcessTools
-
 /** a parsed cron schedule (@reboot has no runs) */
 export interface CronSchedule {
   expr: string
@@ -111,49 +58,6 @@ export interface ScheduleTools {
 
 export const scheduleTools = schedulesModule as unknown as ScheduleTools
 export const shortcuts = shortcutsModule as unknown as Shortcuts
-
-export interface KubeShell {
-  bin?: string
-  sudo?: boolean
-  context?: string
-  namespace: string
-  pod: string
-  container?: string
-}
-
-export interface KubeTools {
-  /** the command typed in the terminal for a shell in a pod (throws for a name kubectl would not accept) */
-  execCommand(target: KubeShell): string
-  /** "8029804Ki" -> bytes, null when unreadable */
-  bytes(quantity: string): number | null
-}
-
-export const kubeTools = kubeModule as unknown as KubeTools
-
-/** a configuration file the editor knows how to check and apply (nginx, sshd, systemd units…) */
-export interface ConfigProfile {
-  id: string
-  name: string
-  /** the action "Save and apply" runs after the test, null for none */
-  apply: string | null
-  /** reloading it can lock you out (sshd): asked first */
-  careful?: boolean
-}
-
-export interface ConfigProblem {
-  line: number
-  message: string
-  severity: 'error' | 'warning'
-}
-
-export interface ConfigProfiles {
-  profileFor(path: string): ConfigProfile | null
-  actionsOf(profile: ConfigProfile): string[]
-  /** the checker's output -> the problems found in that file */
-  problems(out: string, path: string): ConfigProblem[]
-}
-
-export const configProfiles = configProfilesModule as unknown as ConfigProfiles
 
 /** a Redis database of INFO keyspace: db0 → { name: '0', keys: 12, expires: 1 } */
 export interface RedisKeyspace {

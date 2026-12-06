@@ -3,7 +3,7 @@ import crypto from 'node:crypto'
 import fs from 'node:fs'
 import path from 'node:path'
 import type { LogFavorite, LogLine, LogSpec } from '@shared/ops/types'
-import kubeModel from '../../../shared/kube/kube'
+import * as kubeModel from '../../../shared/kube/kube'
 import * as logFormat from '../../../shared/logs/logs'
 import type { AppContext } from '../../core/app-context'
 import { handle } from '../../core/ipc'
@@ -38,7 +38,7 @@ function commandOf(spec: Spec): string[] {
     if (!DOCKER_ID.test(spec.id ?? '')) throw new Error('invalid id')
     return ['docker', 'logs', '-f', '--tail', TAIL, spec.id ?? '']
   }
-  if (spec.kind === 'kube') return kubeModel.logArgs(spec) as string[]
+  if (spec.kind === 'kube') return kubeModel.logArgs(spec)
   throw new Error('invalid source')
 }
 

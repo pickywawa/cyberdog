@@ -1,6 +1,7 @@
 // Kubernetes: contexts, namespaces, resources and their actions, through the server's kubectl.
 import type { KubeInfo, KubeList, KubeQuery } from '@shared/ops/types'
-import kubeModel from '../../../shared/kube/kube'
+import * as kubeModel from '../../../shared/kube/kube'
+import { summarize } from '../../../shared/kube/kube-resources'
 import type { AppContext } from '../../core/app-context'
 import { handle } from '../../core/ipc'
 import { kubeError, kubeJson, kubectl, type Shell } from './kubectl'
@@ -34,7 +35,7 @@ async function list(connection: Shell, ctx: AppContext, query: KubeQuery): Promi
   ])
   if (result.code !== 0) throw kubeError(result, ctx.t)
   if (result.out.length >= MAX_LIST) throw new Error(ctx.t('kube.err.too_big'))
-  const items = kubeModel.summarize(kubeJson(result.out)) as Array<{ namespace: string; name: string }>
+  const items = summarize(kubeJson(result.out))
   const metrics = top?.code === 0 ? kubeModel.parseTop(top.out, query.namespace) : null
   if (metrics) for (const item of items) Object.assign(item, metrics.get(`${item.namespace}/${item.name}`) || {})
   return { items, metrics: !!metrics, sudo: !!connection.kubeSudo, bin: connection.kubeBin } as KubeList

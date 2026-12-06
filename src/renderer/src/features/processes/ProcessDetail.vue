@@ -3,7 +3,7 @@
 // explanation, and its logs.
 import { computed } from 'vue'
 import { t } from '../../i18n'
-import type { ObservedProcess } from '../../services/shared-modules'
+import type { ObservedProcess } from '@shared/processes/processes'
 import AppIcon from '../../ui/AppIcon.vue'
 import { uptimeText } from '../dashboard/health'
 import { sizeOf } from '../explorer/file-format'

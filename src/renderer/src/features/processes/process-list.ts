@@ -1,6 +1,6 @@
 // What the processes panel lists: the search, the filters, the sort and the groups (pure functions).
 import type { Translate } from '../../i18n'
-import type { ObservedProcess, ProcessSample } from '../../services/shared-modules'
+import type { ObservedProcess, ProcessSample } from '@shared/processes/processes'
 
 export type ProcessMode = 'name' | 'tree' | 'user' | 'service' | 'container' | 'individual'
 export type ProcessFilter = 'all' | 'alerts' | 'cpu' | 'memory' | 'zombies'

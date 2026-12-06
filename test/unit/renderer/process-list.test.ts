@@ -6,7 +6,7 @@ import {
   shownGroups,
   shownProcesses,
 } from '../../../src/renderer/src/features/processes/process-list'
-import type { ObservedProcess } from '../../../src/renderer/src/services/shared-modules'
+import type { ObservedProcess } from '../../../src/shared/processes/processes'
 
 const proc = (pid: number, name: string, extra: Partial<ObservedProcess> = {}): ObservedProcess => ({
   pid,

@@ -3,7 +3,8 @@
 // put back.
 import { t } from '../../i18n'
 import { api } from '../../services/api'
-import { configProfiles, type ConfigProblem } from '../../services/shared-modules'
+import * as configProfiles from '@shared/editor/config-profiles'
+import type { ConfigProblem } from '@shared/editor/config-profiles'
 import { confirmChoice } from '../../ui/dialogs/ask'
 import { errorText } from '../../ui/errors'
 import { toast } from '../../ui/toast'

@@ -60,5 +60,14 @@ module.exports = tseslint.config(
     files: ['test/**/*.ts', '**/*.spec.ts', '**/*.test.ts'],
     rules: { 'max-lines-per-function': 'off', 'max-nested-callbacks': 'off', 'max-lines': 'off' },
   },
+  {
+    // the specs ported from the node test scripts check loose data (kubectl JSON, ps output…)
+    files: ['test/unit/shared/**/*.ts', 'test/unit/main/**/*.ts'],
+    rules: {
+      '@typescript-eslint/no-explicit-any': 'off',
+      '@typescript-eslint/no-non-null-assertion': 'off',
+      'max-params': 'off',
+    },
+  },
   prettier,
 )

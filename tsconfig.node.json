@@ -28,8 +28,7 @@
     "src/main/**/*",
     "src/preload/**/*",
     "src/shared/**/*",
-    "test/e2e/**/*.ts",
-    "test/unit/**/*.ts"
+    "test/e2e/**/*.ts"
   ],
-  "exclude": ["test/unit/renderer/**/*"]
+  "exclude": ["test/unit/**/*"]
 }

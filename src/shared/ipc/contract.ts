@@ -42,8 +42,6 @@ import type {
   LogLine,
   LogSpec,
   PrivateKeyInfo,
-  ProcessInfo,
-  ProcessSnapshot,
   ScheduleEdit,
   ScheduleSnapshot,
   ServiceAction,
@@ -82,6 +80,7 @@ import type {
   TransferPriority,
   TransferView,
 } from '../transfers/types'
+import type { ObservedSnapshot, ProcessIdentity } from '../processes/processes'
 import type { AccountState, ImportSource, Payload, TunnelDraft, TunnelList, TunnelStatus } from '../workspace/types'
 
 export type ConfigCatalog = { groups: Group[]; servers: PublicServer[]; actions: QuickAction[]; paths: SavedPath[] }
@@ -202,9 +201,9 @@ export interface InvokeContract {
   'health:check': (connId: string) => HealthReport
   'svc:list': (connId: string) => ServiceUnit[]
   'svc:action': (connId: string, unit: string, action: ServiceAction) => void
-  'process:list': (connId: string) => ProcessSnapshot
-  'process:details': (connId: string, process: ProcessInfo) => string
-  'process:signal': (connId: string, process: ProcessInfo, signal: string) => void
+  'process:list': (connId: string) => ObservedSnapshot
+  'process:details': (connId: string, process: ProcessIdentity) => string
+  'process:signal': (connId: string, process: ProcessIdentity, signal: string) => void
   'sched:list': (connId: string) => ScheduleSnapshot
   'sched:edit': (connId: string, op: ScheduleEdit) => void
   'sched:run': (connId: string, ref: TaskRef) => CommandOutput

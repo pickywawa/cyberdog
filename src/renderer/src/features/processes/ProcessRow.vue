@@ -3,7 +3,8 @@
 // offers its details, copies, folder, logs, terminal and signals.
 import { computed } from 'vue'
 import { t } from '../../i18n'
-import { processTools, type ObservedProcess } from '../../services/shared-modules'
+import * as processTools from '@shared/processes/processes'
+import type { ObservedProcess } from '@shared/processes/processes'
 import AppIcon from '../../ui/AppIcon.vue'
 import { openMenu } from '../../ui/menu/menu'
 import { copyText } from '../explorer/file-operations'

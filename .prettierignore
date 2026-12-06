@@ -9,6 +9,7 @@
 !test/e2e/**/*.ts
 !test/unit/**/*.ts
 !*.config.ts
+!build-tools/**/*.ts
 !*.json
 src/legacy-renderer/
 src/shared/changelog.json
@@ -23,3 +24,6 @@ node_modules/
 test-results/
 playwright-report/
 package-lock.json
+
+# copied as is from the legacy interface
+src/renderer/src/styles/

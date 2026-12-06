@@ -1,5 +1,7 @@
 import { resolve } from 'node:path'
+import vue from '@vitejs/plugin-vue'
 import { defineConfig } from 'electron-vite'
+import { sharedCommonJs } from './build-tools/vite-shared-cjs'
 
 const shared = resolve(__dirname, 'src/shared')
 
@@ -17,6 +19,14 @@ export default defineConfig({
     build: {
       externalizeDeps: true,
       rollupOptions: { input: { index: resolve(__dirname, 'src/preload/index.ts') } },
+    },
+  },
+  renderer: {
+    root: resolve(__dirname, 'src/renderer'),
+    resolve: { alias: { '@shared': shared, '@renderer': resolve(__dirname, 'src/renderer/src') } },
+    plugins: [sharedCommonJs(shared), vue()],
+    build: {
+      rollupOptions: { input: { index: resolve(__dirname, 'src/renderer/index.html') } },
     },
   },
 })

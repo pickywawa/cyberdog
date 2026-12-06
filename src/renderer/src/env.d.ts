@@ -1,0 +1,17 @@
+/// <reference types="vite/client" />
+import type { CyberdogApi } from '@shared/ipc/api'
+
+declare global {
+  interface Window {
+    /** The bridge to the main process (src/preload/index.ts). */
+    api: CyberdogApi
+  }
+}
+
+declare module '*.vue' {
+  import type { DefineComponent } from 'vue'
+  const component: DefineComponent<object, object, unknown>
+  export default component
+}
+
+export {}

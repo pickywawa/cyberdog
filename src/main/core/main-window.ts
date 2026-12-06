@@ -3,8 +3,8 @@ import fs from 'node:fs'
 import path from 'node:path'
 import { BrowserWindow, dialog, Menu, nativeTheme, screen, type BrowserWindowConstructorOptions } from 'electron'
 import type { AppContext } from './app-context'
-import paths from './paths'
-import windowState from './window-state'
+import * as paths from './paths'
+import * as windowState from './window-state'
 
 interface SavedState {
   bounds?: Electron.Rectangle

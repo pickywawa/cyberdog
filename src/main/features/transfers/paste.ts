@@ -11,7 +11,7 @@ import { call } from '../../core/shell'
 import { removePaths } from '../files/remove'
 import { exists, isDirectory, stat } from '../files/sftp'
 import type { TransferQueue } from './queue'
-import transferFiles from './transfer-files'
+import { sftpSide, uniqueTarget } from './transfer-files'
 
 type Open = Connection & { sftp: FileAccess; server: NonNullable<Connection['server']> }
 
@@ -33,13 +33,12 @@ async function renameInto(ctx: AppContext, files: FileAccess, paths: string[], d
 }
 
 async function targetsOf(a: Open, b: Open, paths: string[], dir: string) {
-  const side = transferFiles.sftpSide(b.sftp)
+  const side = sftpSide(b.sftp)
   const same = sameServer(a, b)
   const top: Array<{ source: string; target: string }> = []
   for (const source of paths) {
     let target = posix.join(dir, posix.basename(source))
-    if (same && target === source)
-      target = await transferFiles.uniqueTarget(side, target, (await stat(a.sftp, source)).isDirectory())
+    if (same && target === source) target = await uniqueTarget(side, target, (await stat(a.sftp, source)).isDirectory())
     top.push({ source, target })
   }
   return top

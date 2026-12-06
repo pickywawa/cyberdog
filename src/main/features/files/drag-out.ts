@@ -7,7 +7,7 @@ import { nativeImage } from 'electron'
 import type { AppContext } from '../../core/app-context'
 import type { FileAccess } from '../../core/connections'
 import { handle, listen } from '../../core/ipc'
-import paths from '../../core/paths'
+import * as paths from '../../core/paths'
 import { call } from '../../core/shell'
 import { readdir, stat } from './sftp'
 

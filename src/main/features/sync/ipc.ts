@@ -6,7 +6,7 @@ import path from 'node:path'
 import type { AppContext } from '../../core/app-context'
 import { handle } from '../../core/ipc'
 import type { FileConnections } from '../files/file-connections'
-import transferFiles from '../transfers/transfer-files'
+import { diskSide, sftpSide } from '../transfers/transfer-files'
 import type { TransferQueue } from '../transfers/queue'
 import { SyncManager } from './sync-manager'
 
@@ -23,7 +23,7 @@ function createManager(ctx: AppContext, queue: TransferQueue, fileConnections: F
     transfers: queue.transfers,
     side: async (ref: Parameters<FileConnections['resolve']>[0]) => {
       const files = await fileConnections.resolve(ref)
-      return files ? transferFiles.sftpSide(files) : transferFiles.diskSide
+      return files ? sftpSide(files) : diskSide
     },
     send: (views: unknown) => window.sendUntyped('sync:update', views),
     notify: (text: string, error?: unknown) => window.send('toast', text, !!error),

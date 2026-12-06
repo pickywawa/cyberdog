@@ -1,14 +1,14 @@
 // Exporting and importing the configuration as a ZIP, and importing servers from other clients (FileZilla, WinSCP,
-// Cyberduck…, see import-main.js).
+// Cyberduck…, see import/import-main.ts).
 import crypto from 'node:crypto'
 import path from 'node:path'
 import { dialog, ipcMain } from 'electron'
 import type { ServerDraft } from '@shared/servers/types'
 import type { AppContext } from '../../core/app-context'
 import { handle } from '../../core/ipc'
-import importMain from '../import/import-main'
+import * as importMain from '../import/import-main'
 import { ServerEditor } from '../servers/server-editor'
-import configTransfer from './config-transfer'
+import * as configTransfer from './config-transfer'
 
 type Data = ReturnType<typeof configTransfer.portable>
 
@@ -30,7 +30,8 @@ async function exportConfiguration(ctx: AppContext, selection: unknown) {
   // portable server references come before filtering: a path can target an existing server on import
   let data = configTransfer.select(
     configTransfer.portable(configData(ctx)),
-    configTransfer.withServerItems(configData(ctx), selection),
+    // select() checks the selection
+    configTransfer.withServerItems(configData(ctx), selection as configTransfer.Selection),
   ) as Data
   if (extension.prepareExport) data = extension.prepareExport(data) as Data
   const lists = data as Record<string, unknown[] | undefined>
@@ -56,8 +57,9 @@ async function importConfiguration(ctx: AppContext) {
   const bundle = configTransfer.readBundle(file, extension.readBundleOptions?.() as object | undefined)
   settings.checkConfigRoot(t('config.unavailable'))
   config.assertPathsReadable()
-  const result = configTransfer.merge(configData(ctx), bundle, extension.finalizeImport)
-  const { groups, servers, actions, paths } = result.data
+  const result = configTransfer.merge(configData(ctx), bundle, extension.finalizeImport as configTransfer.Finalize)
+  // the merge checked every item it added
+  const { groups, servers, actions, paths } = result.data as unknown as ReturnType<typeof configData>
   config.replaceAll({ groups, servers, actions, savedPaths: paths })
   return { ...catalog(ctx), added: result.added, skipped: result.skipped }
 }
@@ -78,7 +80,7 @@ function registerClientImport(ctx: AppContext): void {
       config.persistGroups()
       return group
     },
-    saveServer: (draft: ServerDraft) => editor.save(draft),
+    saveServer: draft => editor.save(draft as ServerDraft),
     list: () => servers.list(),
   })
 }

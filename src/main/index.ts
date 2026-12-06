@@ -1,9 +1,9 @@
 // Cyberdog's main process: the application's lifecycle. The services and features are assembled in app.ts.
 import { app } from 'electron'
 import { createContext, registerFeatures } from './app'
-import configPath from './core/config-path'
+import * as configPath from './core/config-path'
 import { createMainWindow, installMenu } from './core/main-window'
-import paths from './core/paths'
+import * as paths from './core/paths'
 
 app.setName('Cyberdog')
 // the data location stays the same whatever the application bundle and its version

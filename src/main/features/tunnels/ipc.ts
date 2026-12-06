@@ -2,7 +2,7 @@
 import { app, ipcMain } from 'electron'
 import * as serverType from '../../../shared/servers/server-type'
 import type { AppContext } from '../../core/app-context'
-import persistentList from '../../core/persistent-list'
+import * as persistentList from '../../core/persistent-list'
 import tunnelsMain from './tunnels-main'
 
 export interface TunnelsFeature {

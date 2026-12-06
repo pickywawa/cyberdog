@@ -3,8 +3,8 @@
 import fs from 'node:fs'
 import path from 'node:path'
 import type { Group, QuickAction, SavedPath, StoredServer } from '@shared/servers/types'
-import configTransfer from '../features/config-transfer/config-transfer'
-import persistentList from './persistent-list'
+import * as configTransfer from '../features/config-transfer/config-transfer'
+import * as persistentList from './persistent-list'
 import { ItemFolder, JsonFile } from './json-store'
 
 export interface ConfigLocation {

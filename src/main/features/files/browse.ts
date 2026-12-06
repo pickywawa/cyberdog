@@ -5,7 +5,7 @@ import type { AppContext } from '../../core/app-context'
 import type { FileAccess } from '../../core/connections'
 import { handle } from '../../core/ipc'
 import { call, exec } from '../../core/shell'
-import sftpNavigation from '../storage/sftp-navigation'
+import * as sftpNavigation from '../storage/sftp-navigation'
 import permissions from './permissions'
 import { fileType, isDirectory, S_IFDIR, S_IFLNK, stat, type DirEntry } from './sftp'
 
@@ -31,12 +31,16 @@ async function entryOf(files: FileAccess, dir: string, item: DirEntry): Promise<
 
 /** A folder's entries; a path naming a file lists its folder and selects it. */
 async function list(files: FileAccess, dir: string | null, known: boolean): Promise<DirectoryListing> {
-  const resolved = (await sftpNavigation.resolveDirectory(files, dir, known)) as { path: string; selected?: string }
+  const resolved = await sftpNavigation.resolveDirectory(
+    files as unknown as sftpNavigation.Navigable,
+    dir ?? '.',
+    known,
+  )
   const items = (await call<DirEntry[]>(files, 'readdir', resolved.path)).filter(
     f => f.filename !== '.' && f.filename !== '..',
   )
   const entries = await Promise.all(items.map(item => entryOf(files, resolved.path, item)))
-  return { path: resolved.path, entries, selected: resolved.selected }
+  return { path: resolved.path, entries, selected: resolved.selected ?? undefined }
 }
 
 async function ownership(ctx: AppContext, connId: string, file: string): Promise<Ownership> {

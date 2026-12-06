@@ -1,7 +1,7 @@
 // The transfer queue and synchronized folders.
 
 export type TransferState = 'queued' | 'running' | 'paused' | 'done' | 'error' | 'cancelled' | 'interrupted'
-export type TransferDirection = 'upload' | 'download' | 'copy'
+export type TransferDirection = 'upload' | 'download' | 'copy' | 'sync'
 export type TransferPriority = 'high' | 'normal' | 'low'
 
 export interface TransferView {
@@ -27,18 +27,34 @@ export interface TransferView {
   current?: string
   /** a download on this computer: what "Show in Finder" opens */
   local?: string
+  /** a file already exists at the target: the user is asked what to do */
+  asking?: boolean
+  /** when it first started and when it ended (ms) */
+  firstStart?: number
+  finished?: number
 }
 
 export type ConflictAction = 'overwrite' | 'newer' | 'size' | 'resume' | 'rename' | 'skip' | 'cancel'
 
+export interface ConflictSide {
+  size?: number
+  mtime?: number
+}
+
+/** a file (or folder) of the transfer already exists at the target */
 export interface ConflictQuestion {
   id: string
+  /** the transfer asking */
   job: string
   direction: TransferDirection
-  name?: string
-  source?: { size?: number; mtime?: number }
-  target?: { size?: number; mtime?: number }
-  [key: string]: unknown
+  name: string
+  /** the path at the target */
+  path: string
+  source: ConflictSide
+  target: ConflictSide
+  directory?: boolean
+  /** the partial target can be completed */
+  canResume?: boolean
 }
 
 export interface ConflictAnswer {

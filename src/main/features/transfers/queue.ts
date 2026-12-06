@@ -2,7 +2,7 @@
 // exists at the target.
 import crypto from 'node:crypto'
 import path from 'node:path'
-import type { ConflictAction, ConflictAnswer, TransferDirection } from '@shared/transfers/types'
+import type { ConflictAction, ConflictAnswer, ConflictQuestion, TransferDirection } from '@shared/transfers/types'
 import type { AppContext } from '../../core/app-context'
 import type { FileAccess } from '../../core/connections'
 import type { EndpointRef } from '../files/file-connections'
@@ -68,7 +68,8 @@ export class TransferQueue {
       if (!this.ctx.window.current) return resolve({ action: 'skip' })
       const id = crypto.randomUUID()
       this.asks.set(id, resolve)
-      this.ctx.window.send('transfer:conflict', { id, job: job.id, direction: job.direction, ...info })
+      const question = { id, job: job.id, direction: job.direction, ...info } as ConflictQuestion
+      this.ctx.window.send('transfer:conflict', question)
     })
   }
 }

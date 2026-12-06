@@ -45,6 +45,9 @@ const startedListeners = new Set<(dock: TerminalDock, pane: TerminalPane) => voi
 export const onTerminalStarted = (listener: (dock: TerminalDock, pane: TerminalPane) => void): void =>
   void startedListeners.add(listener)
 
+/** a command to type in the first SSH terminal of a dock once it is connected */
+const pendingCommands = new WeakMap<TerminalDock, string>()
+
 /** the panes by session id, for the data and the end of a session */
 const panesById = new Map<string, TerminalPane>()
 
@@ -104,6 +107,9 @@ async function startSsh(dock: TerminalDock, pane: TerminalPane, server: PublicSe
     if (!alive(dock, pane, id)) return void api.invoke('conn:close', id)
     startedResize(pane)
     startedListeners.forEach(listener => listener(dock, pane))
+    const pending = pendingCommands.get(dock)
+    pendingCommands.delete(dock)
+    if (pending) api.send('term:write', id, pending)
   } catch (error) {
     if (!alive(dock, pane, id)) return
     pane.closed = true
@@ -153,6 +159,17 @@ export function openTerminal(
   dock.panes.push(pane)
   panesById.set(pane.id, pane)
   focusTerminal(dock, pane)
+}
+
+/** types a command (ending with \r to run it) in the focused terminal, or in a new one once it is connected */
+export function runCommand(dock: TerminalDock, command: string): void {
+  const pane = dock.focused
+  if (!pane) {
+    pendingCommands.set(dock, command)
+    return openTerminal(dock)
+  }
+  api.send('term:write', pane.id, command)
+  pane.term.focus()
 }
 
 /** called by the pane's screen once its xterm is open and fitted */

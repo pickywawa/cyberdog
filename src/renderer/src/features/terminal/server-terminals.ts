@@ -3,7 +3,7 @@
 import type { ServerSession } from '../server-tab/server-session'
 import { sessionChanged } from '../server-tab/server-tab-parts'
 import { isShell } from '../servers/server-labels'
-import { closeAllTerminals, createDock, openTerminal, type TerminalDock } from './terminal-dock'
+import { closeAllTerminals, createDock, openTerminal, runCommand, type TerminalDock } from './terminal-dock'
 
 const docks = new WeakMap<ServerSession, TerminalDock>()
 
@@ -33,6 +33,11 @@ export function toggleServerTerminal(session: ServerSession): void {
   if (!dock.panes.length) return openServerTerminal(session)
   if (document.activeElement?.closest('.term-body')) closeAllTerminals(dock)
   else dock.focused?.term.focus()
+}
+
+/** runs a command in the terminal under the explorers (a shell in a container, a quick action) */
+export function runInServerTerminal(session: ServerSession, command: string): void {
+  if (isShell(session.server)) runCommand(dockOf(session), command)
 }
 
 export const closeServerTerminals = (session: ServerSession): void => closeAllTerminals(dockOf(session))

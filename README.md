@@ -417,7 +417,7 @@ Reach servers that are only visible from a bastion, without opening a terminal o
 
 Download the latest installer from the **[Releases page](https://github.com/pickywawa/cyberdog/releases/latest)**.
 
-Cyberdog shows its version beside the logo and highlights new versions with an animated **New** badge. On Windows (standard installation), click it to download and install the update, then restart the app. On macOS, once the DMG has downloaded, Cyberdog offers to open it and quit automatically so you can drag the update into Applications, then reopen the app. Choose Later to keep using Cyberdog and install the downloaded DMG another time. If the DMG cannot be opened, Cyberdog stays running. The portable Windows build downloads and opens its executable.
+Cyberdog shows its version beside the logo and highlights new versions with an animated **New** badge: click it to install the update and restart the app. With **Install updates automatically** (Settings › Updates), Cyberdog downloads new versions in the background and installs them the next time you quit it. This works with the Windows installer, the macOS app (in a folder you can write to, such as Applications) and the AppImage. The .deb package installs on click, after asking for the administrator password. The other copies (portable Windows build, a macOS app you cannot replace, other Linux packages) download the release package instead: on macOS, Cyberdog offers to open the DMG and quit so you can drag the update into Applications.
 
 Update checks and downloads use Electron’s native networking to honor the system proxy, including enterprise PAC/WPAD configurations.
 
@@ -558,6 +558,10 @@ The bilingual showcase is hosted at [pickywawa.github.io/cyberdog](https://picky
 ## 📰 Release notes
 
 Every version is on the [GitHub releases](https://github.com/pickywawa/cyberdog/releases) page.
+
+### 1.20.0
+
+- **Automatic updates**: the Windows installer, the macOS app and the AppImage install updates by themselves. With **Install updates automatically** (Settings › Updates, the former "Download updates automatically" option, which keeps its value), a new version downloads in the background and is installed the next time you quit Cyberdog. The **New** badge installs it right away and restarts the app. The .deb package installs on click, after asking for the administrator password. This update itself still installs the usual way: automatic installation applies from the next version on.
 
 ### 1.19.0
 

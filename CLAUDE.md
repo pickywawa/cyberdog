@@ -28,16 +28,19 @@ the App Store or keep a removed key.
 
 ## Running the app from the sources without touching the user's data
 
-The main process (`src/main/index.js`, bundled by electron-vite into `out/main/index.js`) forces `userData` to
+The main process (`src/main/index.ts`, bundled by electron-vite into `out/main/index.js`) forces `userData` to
 `<appData>/Cyberdog` (`initializeUserData`), so setting `userData` alone still writes the real profile. Set
 `app.setPath('appData', <temporary folder>)` before requiring `out/main/index.js` (see `test/e2e/launcher.cjs`), and
 check `app.getPath('userData')` before the app is ready.
 
 ## Project layout and checks
 
-- `src/main/` main process (`core/` shared services, `features/<feature>/` one folder per feature), `src/preload/` the
-  `window.api` bridge, `src/shared/` pure logic used by both sides, `src/legacy-renderer/` the interface being
-  replaced by the Vue rewrite.
+- `src/main/` main process: `index.ts` the lifecycle, `app.ts` assembles the services (`core/`: settings,
+  configuration, connections, SSH, window) and registers each feature (`features/<feature>/ipc.ts`, one folder per
+  feature, receiving the `AppContext`). IPC handlers use `handle()` / `listen()` of `core/ipc.ts`, typed by
+  `src/shared/ipc/contract.ts`: a new channel goes in the contract, `channels.ts` and its feature.
+- `src/preload/` the `window.api` bridge, `src/shared/` pure logic used by both sides, `src/legacy-renderer/` the
+  interface being replaced by the Vue rewrite.
 - `npm run dev` starts the app with electron-vite; `npm run build` bundles it into `out/`.
 - `npm run check` runs Prettier, ESLint, the type checks and the unit tests; `npm run test:e2e` builds the app and
   runs the Playwright scenarios of `test/e2e/` against a local OpenSSH server.

@@ -1,0 +1,38 @@
+// Server health (load, memory, disks…) and its systemd services.
+import type { HealthReport } from '@shared/ops/types'
+import type { AppContext } from '../../core/app-context'
+import { handle } from '../../core/ipc'
+import { sudoOf } from '../../core/privilege'
+import { asRoot, exec, lastLines, quote, type CommandClient } from '../../core/shell'
+import health from './health'
+
+async function healthOf(client: CommandClient, connectMs: number | undefined): Promise<HealthReport> {
+  const started = Date.now()
+  await exec(client, 'true', { timeout: 10000 })
+  const latencyMs = Date.now() - started
+  const result = await exec(client, 'sh -s', { input: health.HEALTH_SCRIPT })
+  return { ...health.parseHealth(result.out), latencyMs, connectMs, ts: Date.now() } as HealthReport
+}
+
+export function registerHealth(ctx: AppContext): void {
+  const { connections, t } = ctx
+  handle('health:check', connId => {
+    const connection = connections.shell(connId)
+    return healthOf(connection.client, connection.connectMs)
+  })
+  handle('svc:list', async connId => {
+    const list = health.parseServices((await exec(connections.shell(connId).client, health.SERVICES_CMD)).out)
+    if (!list.length) throw new Error(t('svc.unavailable'))
+    return list
+  })
+  handle('svc:action', async (connId, unit, action) => {
+    if (!health.UNIT_RE.test(unit) || !health.SVC_ACTIONS.includes(action)) throw new Error('invalid')
+    const connection = connections.shell(connId)
+    const sudo = sudoOf(connection)
+    const result = await exec(connection.client, asRoot(`systemctl ${action} ${quote(unit)}`, sudo), {
+      input: sudo.input,
+      timeout: 60000,
+    })
+    if (result.code !== 0) throw new Error(lastLines(result.out) || `exit ${result.code}`)
+  })
+}

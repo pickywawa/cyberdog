@@ -18,3 +18,4 @@ playwright-report/
 
 # Build output
 out/
+*.tsbuildinfo

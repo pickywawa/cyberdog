@@ -75,15 +75,32 @@ export interface PaneComparison {
   localPath: string
 }
 
+/** A difference found by a comparison: what would be sent, deleted or is in conflict. */
 export interface SyncChange {
   rel: string
-  op: string
-  size?: number
+  kind: string
+  dir?: boolean
+  checked: boolean
+  reason?: string
+  localChanged?: boolean
   [key: string]: unknown
 }
 
 export interface SyncComparison {
+  /** what sync:apply runs the chosen differences of */
   token: string
-  changes: SyncChange[]
-  [key: string]: unknown
+  /** the saved pair, or null for a comparison of the two panes */
+  id: string | null
+  local: string
+  remote: string
+  items: SyncChange[]
+  /** files already the same on both sides */
+  same: number
+  remoteMissing: boolean
+}
+
+export interface SyncResult {
+  ok: boolean
+  sent: number
+  deleted: number
 }

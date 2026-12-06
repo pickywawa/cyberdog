@@ -76,6 +76,7 @@ import type {
   ConflictQuestion,
   PaneComparison,
   SyncComparison,
+  SyncResult,
   SyncPairDraft,
   SyncPairView,
   TransferOptions,
@@ -127,7 +128,7 @@ export interface InvokeContract {
   // configuration bundles and imports
   'config:catalog': () => ConfigCatalog
   'config:export': (selection: Payload) => { path: string; count: number } | null
-  'config:import': () => (ConfigCatalog & { added: Payload; skipped: Payload }) | null
+  'config:import': () => (ConfigCatalog & { added: Record<string, number>; skipped: number }) | null
   'import:sources': () => ImportSource[]
   'import:preview': (id: string, options?: Payload) => Payload
   'import:apply': (token: string, indices: number[]) => Payload
@@ -186,9 +187,9 @@ export interface InvokeContract {
   'sync:list': (serverId?: string) => SyncPairView[]
   'sync:pick-local': (current?: string) => string | null
   'sync:save': (pair: SyncPairDraft) => SyncPairView[]
-  'sync:remove': (id: string) => SyncPairView[]
+  'sync:remove': (id: string) => void
   'sync:compare': (target: string | PaneComparison) => SyncComparison
-  'sync:apply': (token: string, rels: string[], options?: { watch?: boolean }) => void
+  'sync:apply': (token: string, rels: string[], options?: { watch?: boolean }) => SyncResult
   'sync:watch': (id: string, on: boolean) => void
   // terminals
   'term:open': (id: string, serverId: string, cols: number, rows: number, cwd?: string) => void

@@ -4,6 +4,7 @@ import { toast } from '../ui/toast'
 import { registerActions } from './actions'
 import { registerCertificates } from './certificates'
 import { registerDashboard } from './dashboard'
+import { registerDatabases } from './databases'
 import { registerDocker } from './docker'
 import { registerEditor } from './editor'
 import { registerKube } from './kube'
@@ -43,6 +44,7 @@ export function registerFeatures(): void {
   registerLogs()
   registerDocker()
   registerKube()
+  registerDatabases()
   registerCertificates()
   registerSshKeys()
   if (!api.mas) registerTunnels()

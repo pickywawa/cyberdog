@@ -242,7 +242,7 @@ export interface InvokeContract {
   'db:login': (connId: string, instanceId: string, login: DbLogin | null) => void
   'db:op': (connId: string, instanceId: string, op: string, args?: Payload) => Payload
   'db:run': (connId: string, instanceId: string, text: string, options?: DbRunOptions) => DbResult
-  'db:backup': (connId: string, instanceId: string, db: string) => { path: string; size: number }
+  'db:backup': (connId: string, instanceId: string, db: string | null) => { path: string; size: number }
   'db:log': (connId: string, instanceId: string) => DbLogSource
   // tunnels
   'tunnels:list': () => TunnelList

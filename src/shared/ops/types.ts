@@ -368,11 +368,25 @@ export interface DbLogin {
   keepPass?: boolean
 }
 
+export type DbEngine = 'postgres' | 'mysql' | 'redis'
+
+/** a database found on the server: a service, a process or a Docker container */
 export interface DbInstance {
   id: string
-  engine: 'postgres' | 'mysql' | 'redis' | string
+  engine: DbEngine
+  /** PostgreSQL, MySQL, MariaDB, Redis, Valkey */
+  flavor: string
+  source: 'local' | 'docker'
+  status: 'running' | 'stopped'
+  port?: number
+  version?: string | null
+  cluster?: string
+  container?: string
+  image?: string
+  unit?: string | null
+  /** the database the container was created with */
+  database?: string
   login: { user: string; database: string; hasPass: boolean } | null
-  [field: string]: unknown
 }
 
 export interface DbDiscovery {
@@ -381,12 +395,51 @@ export interface DbDiscovery {
   instances: DbInstance[]
 }
 
+export type DbCell = string | null
+
+/** the result of a statement: a table of rows (SQL), the rows changed, or the reply of a Redis command */
+export interface DbTable {
+  statement: string
+  columns?: string[]
+  rows: DbCell[][]
+  /** the number of rows, when more were found than kept */
+  total?: number
+  truncated?: boolean
+  affected?: number
+  text?: string
+}
+
 export interface DbResult {
-  results: Array<Record<string, unknown>>
-  error?: { message: string } | null
+  results: DbTable[]
+  error?: { message: string; statement?: string } | null
+  /** the script stopped at the first error, or after too many statements */
   cut?: boolean
   ms?: number
-  [field: string]: unknown
+}
+
+/** Redis: a key of the list, its value, a client */
+export interface RedisKey {
+  key: string
+  type: string
+  ttl: number
+}
+
+export interface RedisValue {
+  type: string
+  ttl: number
+  memory?: number
+  value: unknown
+  length: number | null
+}
+
+export interface RedisClient {
+  id: string
+  addr: string
+  name?: string
+  db: string
+  cmd?: string
+  age?: string
+  idle?: string
 }
 
 export interface DbRunOptions {

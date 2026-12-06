@@ -3,6 +3,8 @@ import i18nModule from '@shared/i18n/i18n.js'
 import workspaceI18nModule from '@shared/i18n/workspace-i18n.js'
 import actionCommandsModule from '@shared/actions/action-commands.js'
 import archiveModule from '@shared/files/archive.js'
+import configProfilesModule from '@shared/editor/config-profiles.js'
+import editorFilesModule from '@shared/editor/editor-files.js'
 import fileToolsModule from '@shared/files/file-tools.js'
 import kubeModule from '@shared/kube/kube.js'
 import logsModule from '@shared/logs/logs.js'
@@ -194,3 +196,42 @@ export interface ActionCommands {
 }
 
 export const actionCommands = actionCommandsModule as unknown as ActionCommands
+
+/** a language Monaco knows: its id, the extensions and file names it colours */
+export interface EditorLanguage {
+  id: string
+  extensions?: string[]
+  filenames?: string[]
+}
+
+export interface EditorFileTools {
+  /** the language of a file for its colours: a few server files are added to what the editor knows */
+  languageFor(name: string, languages: EditorLanguage[]): string
+}
+
+export const editorFileTools = editorFilesModule as unknown as EditorFileTools
+
+/** a configuration file the editor knows how to check and apply (nginx, sshd, systemd units…) */
+export interface ConfigProfile {
+  id: string
+  name: string
+  /** the action "Save and apply" runs after the test, null for none */
+  apply: string | null
+  /** reloading it can lock you out (sshd): asked first */
+  careful?: boolean
+}
+
+export interface ConfigProblem {
+  line: number
+  message: string
+  severity: 'error' | 'warning'
+}
+
+export interface ConfigProfiles {
+  profileFor(path: string): ConfigProfile | null
+  actionsOf(profile: ConfigProfile): string[]
+  /** the checker's output -> the problems found in that file */
+  problems(out: string, path: string): ConfigProblem[]
+}
+
+export const configProfiles = configProfilesModule as unknown as ConfigProfiles

@@ -71,8 +71,10 @@ export type ArchiveFormat = 'zip' | 'tar.gz' | 'tar.bz2' | 'tar.xz' | 'tar' | st
 export interface EditorFile {
   text: string
   encoding: string
-  eol?: string
-  bom?: boolean
+  /** the line ending used most */
+  eol: 'lf' | 'crlf'
+  /** several kinds of line endings: saving writes a single one back */
+  mixedEol: boolean
   mtime: number
   size: number
 }

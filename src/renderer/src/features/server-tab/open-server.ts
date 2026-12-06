@@ -6,7 +6,7 @@ import type { Pane } from '../explorer/pane'
 import { useTabs } from '../tabs/tabs-store'
 import { lastFolder } from './last-folders'
 import { addPane, closeSession, createSession, openFolder, type ServerSession } from './server-session'
-import { sessionClosed, sessionOpened, sessionReady } from './server-tab-parts'
+import { sessionClosed, sessionClosing, sessionOpened, sessionReady } from './server-tab-parts'
 import ServerTab from './ServerTab.vue'
 
 /** the open server tabs, by tab id */
@@ -28,6 +28,7 @@ export function openServer(server: PublicServer, options: OpenServerOptions = {}
     server,
     view: ServerTab,
     props: { session },
+    beforeClose: () => sessionClosing(session),
     onClose: () => {
       sessions.delete(tab.id)
       closeSession(session)

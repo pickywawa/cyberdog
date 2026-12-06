@@ -27,6 +27,17 @@ export const onSessionReady = (listener: Listener<[]>): void => void ready.add(l
 /** it closed (its terminals, polling, panels) */
 export const onSessionClosed = (listener: Listener<[]>): void => void closed.add(listener)
 
+type ClosingCheck = (session: ServerSession) => boolean | Promise<boolean>
+const closingChecks = new Set<ClosingCheck>()
+
+/** before it closes: false keeps it open (unsaved files in the editor) */
+export const onSessionClosing = (check: ClosingCheck): void => void closingChecks.add(check)
+
+export async function sessionClosing(session: ServerSession): Promise<boolean> {
+  for (const check of closingChecks) if (!(await check(session))) return false
+  return true
+}
+
 export const sessionOpened = (session: ServerSession, options: OpenServerOptions): void =>
   opened.forEach(listener => listener(session, options))
 export const sessionReady = (session: ServerSession): void => ready.forEach(listener => listener(session))

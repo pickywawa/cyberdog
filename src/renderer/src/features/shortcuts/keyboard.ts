@@ -51,6 +51,8 @@ function keydown(event: KeyboardEvent): void {
   if (dialogStack.length || menuState.open) return
   const context = contextOf(document.activeElement)
   const hit = shortcuts.match(event, context)
+  // in the editor, ⌘/ comments the line
+  if (hit?.action === 'help' && document.activeElement?.closest('.editor-panel')) return
   const used = hit ? run(hit, event) : keyHandlers.some(handler => handler(event, context))
   if (!used) return
   event.preventDefault()

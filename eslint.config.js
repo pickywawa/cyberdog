@@ -32,8 +32,6 @@ module.exports = tseslint.config(
       'tools/**',
       'test-results/**',
       'playwright-report/**',
-      // replaced by the Vue rewrite, then deleted
-      'src/legacy-renderer/**',
       // JavaScript not yet converted to TypeScript (converted feature by feature)
       'src/**/*.js',
       'test/**/*.js',

@@ -87,11 +87,3 @@ export interface CommandOutput {
   code: number
   out: string
 }
-
-export interface MonacoWorkers {
-  editor?: string
-  json?: string
-  css?: string
-  html?: string
-  ts?: string
-}

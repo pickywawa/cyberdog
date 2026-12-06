@@ -1,0 +1,141 @@
+[
+  {
+    "version": "1.20.1",
+    "date": "2026-12-06",
+    "notes": [
+      "Fixed: on macOS, Cyberdog no longer asks to \"access data from other apps\" every time it opens. The home page reads the bookmarks of WebSSH, Transmit (App Store edition) and Cyberduck only once you open their import."
+    ]
+  },
+  {
+    "version": "1.20.0",
+    "date": "2026-12-06",
+    "notes": [
+      "**Automatic updates**: the Windows installer, the macOS app and the AppImage install updates by themselves. With **Install updates automatically** (Settings › Updates, the former \"Download updates automatically\" option, which keeps its value), a new version downloads in the background and is installed the next time you quit Cyberdog. The **New** badge installs it right away and restarts the app. The .deb package installs on click, after asking for the administrator password. This update itself still installs the usual way: automatic installation applies from the next version on."
+    ]
+  },
+  {
+    "version": "1.19.0",
+    "date": "2026-12-06",
+    "notes": [
+      "**When a server opens**: open the terminal automatically, run a quick action at connection (its result shows in the Quick actions view) and type an action's script into each new terminal, e.g. to change folder or load an environment. Set them for every server in Settings › Servers, or per server in its Behavior section ([#6](https://github.com/pickywawa/cyberdog/issues/6)).",
+      "**New server editor**: Connection, Behavior, Bastion and Options pages, server type cards, a live summary and a **Test the connection** button, now for direct SSH servers too. Network access stays direct unless you pick a bastion.",
+      "**Redesigned settings**, in the same style as the server editor.",
+      "**New themes**: Lavender, Sand and Mint (light) and Nebula (dark).",
+      "Fixed: no more black frame around the terminal."
+    ]
+  },
+  {
+    "version": "1.18.0",
+    "date": "2026-12-01",
+    "notes": [
+      "**Local terminal**: open a shell of your own computer in a tab, or split the terminal to keep it next to the SSH session (not in the Mac App Store edition).",
+      "**SSH tunnels**: local (`-L`), remote (`-R`) and dynamic SOCKS5 (`-D`) port forwarding, saved per server and started or stopped from the Tunnels panel.",
+      "**Bastion chains**: a bastion can itself go through another bastion (up to 4 hops); `ProxyJump` and `ProxyCommand ssh -W` from `~/.ssh/config` are imported as such.",
+      "Fixed: the terminal now opens in the home folder on Windows servers ([#5](https://github.com/pickywawa/cyberdog/issues/5))."
+    ]
+  },
+  {
+    "version": "1.17.0",
+    "date": "2026-11-27",
+    "notes": [
+      "**Import from other clients**: Cyberdog finds Cyberduck, FileZilla, WinSCP, Transmit, WebSSH, MobaXterm, SecureCRT, PuTTY, Tabby, rclone and your SSH config (VS Code Remote-SSH) on its own. The home page shows a card per client with the servers still to import; a summary lets you untick servers, and update the ones already imported instead of duplicating them.",
+      "**Passwords** are imported when the client keeps them readable (FileZilla, WinSCP, WebSSH, rclone, SecureCRT and MobaXterm with their master password), encrypted with the system keychain; the summary explains why the others are not.",
+      "S3, WebDAV, Azure and cloud drives are imported too, not only SFTP and FTP."
+    ]
+  },
+  {
+    "version": "1.16.0",
+    "date": "2026-11-24",
+    "notes": [
+      "**Databases**: a new view finds PostgreSQL, MySQL / MariaDB and Redis on the server, as services or in Docker containers, and opens them with the server's own clients over SSH, usually without a password (`sudo -u postgres`, MariaDB's root socket, the container's own settings) or with a login saved per database. Overview, read-only data browser (tables, 100 rows per page, structure and indexes; Redis keys and values), SQL / command editor (read only by default, enforced by the server too), sessions with cancel / end, users and rights, the server's log, and backups (`pg_dump`, `mysqldump`, Redis RDB) downloaded in one click.",
+      "**Kubernetes** gets its own view, right below Docker in the bar.",
+      "**Customizable right bar**: a configuration mode to reorder the views by drag and drop and hide the ones you never use.",
+      "*SSH key manager* is now simply **SSH keys**."
+    ]
+  },
+  {
+    "version": "1.15.0",
+    "date": "2026-11-23",
+    "notes": [
+      "**Folder synchronization**: pair a local folder with a folder on the server. **Compare and synchronize** shows the added, modified and deleted files and the conflicts, each one can be unticked; **Keep the server up to date** then sends every local change on its own, through the transfer queue. Deletions on the server are off by default and never applied in bulk without you. Right-click > *Synchronize with a local folder…*, the new **Sync** view of the right bar, a badge on synchronized folders, and a button that compares the local pane with the server pane.",
+      "**Test and reload from the editor**: for nginx, Apache, `sshd_config`, HAProxy, Caddy, systemd units, Docker Compose and sudoers, a bar shows the service with **Test**, **Reload**, **Restart** and **Save and apply** (reloaded only if the test passes). Errors are underlined on their line; **Restore previous version** puts back what was there before your last save.",
+      "**Scheduled tasks**: a new view gathers your crontab, the system crontabs and the systemd timers, written in plain words with their next runs. Add, edit, disable, delete and **run now** your cron tasks; start, enable or disable timers and follow their journal.",
+      "**Kubernetes**, in the Docker view: contexts and namespaces, pods, workloads, services, ingresses, nodes and events with the server's own `kubectl` (or k3s / microk8s). Live pod logs, shell in a pod, describe, YAML, delete a pod, restart or scale a workload.",
+      "**Container actions in the log view**: restart, pause, stop / start, recreate (`docker compose up -d --force-recreate`) and a shell in the terminal below.",
+      "**AZERTY-safe shortcuts**: ⌘Z on an AZERTY keyboard no longer closes the tab, and shortcuts no longer fire while typing in the editor."
+    ]
+  },
+  {
+    "version": "1.14.0",
+    "date": "2026-11-20",
+    "notes": [
+      "**Click to rename**: click the name of the selected file again to rename it (the name is selected without its extension, as in the Finder). F2 and right-click > Rename still work.",
+      "**Show in Finder / Explorer**: the \"Downloaded\" notification and the finished downloads of the transfer list have a button that shows the file on your computer, as browsers do. The transfer list also gives the start and end times and how long each transfer took.",
+      "**Actions for one server**: an action can be made for a single server (\"Available for\" in its form). It is shown only on that server and exported with it.",
+      "**Right-click a server > Actions**: run any of its actions directly (the server opens on its Actions view), or create one.",
+      "**Cyberdog commands in actions**: a line printed by a script can download a file (`cyberdog:download`), open a file or a folder (`cyberdog:open`), open the terminal (`cyberdog:terminal`), refresh the explorer, show a message or open a web link.",
+      "**Actions that ask**: `cyberdog:select`, `cyberdog:input` and `cyberdog:buttons` show a form (list, text, buttons); the script then runs again with the answers in its variables. Example: pick a log in a list, then download it. Everything is explained with the ⓘ button of the Actions view.",
+      "**Bigger action editor**, with a button that enlarges it to the whole window."
+    ]
+  },
+  {
+    "version": "1.13.1",
+    "date": "2026-11-20",
+    "notes": [
+      "**One tab per double-click**: double-clicking a server in the list opens it once, not twice.",
+      "**Back where you were**: a server you open again comes back at the last folder you were in (home if that folder is gone)."
+    ]
+  },
+  {
+    "version": "1.13.0",
+    "date": "2026-11-20",
+    "notes": [
+      "**Built-in editor**: double-click (or Enter) opens a file in an editor inside Cyberdog, the one of VS Code (Monaco): syntax colours for about 80 languages, search and replace, multiple cursors, VS Code shortcuts. Several files at once in tabs (when they do not fit, a list at the end of the bar gives them all), split in two, minimap and line-wrap buttons, ⌘S / Ctrl+S to save, ⌘W / Ctrl+W to close. Files keep their encoding (UTF-8 with or without BOM, UTF-16, Windows-1252) and their line endings; a file changed on the server meanwhile is never overwritten without asking. Binary files and files over 10 MB open in your usual application, which you can still choose in Settings > Editor.",
+      "**Transfer queue**: up to 10 transfers at the same time (Settings > General), pause and resume, priorities, reorder, retry failed transfers, Queue / Failed / Done tabs. Downloads can be added to the queue without starting.",
+      "**File already there**: overwrite, overwrite if newer, if the size differs, resume, keep both or skip, with \"do the same for the next files\".",
+      "**Copy, cut and paste files** (⌘C / ⌘X / ⌘V, Ctrl on Windows and Linux) between folders, panes and servers; duplicate (⌘D); Move to…; drag onto a folder to move, from one pane to another to copy directly between servers.",
+      "**Explorer**: clickable path (click a folder to go there, click the current one or ⌘L to type a path), Upload button, discreet name filter (`*.log, node_modules`, hidden files), Properties (⌘I) with the size of a folder, Copy URL, symbolic links (SSH), permissions applied to a whole folder (files only or folders only), open a folder in a new tab, Tab to go from pane to pane, type the start of a name to select it.",
+      "**Reopen connections at startup** now brings each tab back at its folders, split view included."
+    ]
+  },
+  {
+    "version": "1.12.0",
+    "date": "2026-11-17",
+    "notes": [
+      "**Create archives** ([#2](https://github.com/pickywawa/cyberdog/issues/2)): right-click > Compress > `.tar.gz` or `.zip` on one or more items (SSH servers). The archive is created on the server, next to the selection; an existing file is never overwritten.",
+      "**Refresh after editing** ([#3](https://github.com/pickywawa/cyberdog/issues/3)): when a file opened from Cyberdog is saved and sent back, the list showing its folder refreshes, so size and date are current right away.",
+      "**Faster folder changes** ([#4](https://github.com/pickywawa/cyberdog/issues/4)): opening a folder already listed (double-click, `..`, back, refresh) takes one round trip to the server instead of four."
+    ]
+  },
+  {
+    "version": "1.11.0",
+    "date": "2026-11-16",
+    "notes": [
+      "**Keyboard shortcuts** ([#1](https://github.com/pickywawa/cyberdog/issues/1)): ⌘R / Ctrl+R or F5 refreshes the list; arrows and Shift+arrows move and extend the selection, Enter opens, ⌘↑ goes to the parent folder, ⌘[ goes back, ⌘A selects all, F2 renames, ⌘⌫ / Delete deletes, ⇧⌘N and ⌥⌘N create a folder or a file, ⌘L edits the path, ⇧⌘C copies the path. Tabs: ⌘1…9, Ctrl+Tab, ⌘W; Ctrl+` toggles the terminal. ⌘/ (or the keyboard button in the sidebar) lists them all. On Windows and Linux, ⌘ is Ctrl; inside the terminal, Ctrl keys stay with the shell."
+    ]
+  },
+  {
+    "version": "1.10.1",
+    "date": "2026-11-15",
+    "notes": [
+      "**Signed macOS releases:** the macOS apps are signed with an Apple Developer ID certificate and notarized, so they open without a Gatekeeper warning. They are also available with Homebrew: `brew install --cask pickywawa/cyberdog/cyberdog`.",
+      "**Bastions:** the route test works again. Since 1.8.0 it stopped at the first step."
+    ]
+  },
+  {
+    "version": "1.10.0",
+    "date": "2026-11-14",
+    "notes": [
+      "**14 interface languages:** ten more (Spanish, Portuguese, Chinese, Arabic with right-to-left layout, Hindi, Russian, Japanese, Korean, Turkish and Indonesian), with their plural rules.",
+      "**Resizable explorer columns.**",
+      "**Accounts:** e-mail verification at sign-up and a code at each sign-in. You can now **delete your account** from *Settings → Sign in*."
+    ]
+  },
+  {
+    "version": "1.9.0",
+    "date": "2026-11-04",
+    "notes": [
+      "**Linux:** AppImage and `.deb` releases."
+    ]
+  }
+]

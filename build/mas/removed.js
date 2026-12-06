@@ -4,6 +4,8 @@
 module.exports = [
   // self-update: the App Store delivers updates
   'src/updater.js', 'src/update-version.js', '**/node_modules/electron-updater/**',
+  // release notes (the "What's new" tab): they describe the GitHub edition, the App Store shows its own
+  'src/changelog.json',
   // SMB (mount_smbfs) and OAuth cloud drives (local loopback listener)
   'src/smb-storage.js', 'src/cloud-drives.js', 'src/oauth.js',
   // Cyberdog account, teams, shared servers and invitation links

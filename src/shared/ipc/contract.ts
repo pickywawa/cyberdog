@@ -85,7 +85,7 @@ import type {
 } from '../transfers/types'
 import type { AccountState, ImportSource, Payload, TunnelView } from '../workspace/types'
 
-type ConfigCatalog = { groups: Group[]; servers: PublicServer[]; actions: QuickAction[]; paths: SavedPath[] }
+export type ConfigCatalog = { groups: Group[]; servers: PublicServer[]; actions: QuickAction[]; paths: SavedPath[] }
 
 /** Requests: ipcRenderer.invoke(channel, ...args) -> Promise<result>. */
 export interface InvokeContract {

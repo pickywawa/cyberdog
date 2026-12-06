@@ -14,4 +14,9 @@ declare module '*.vue' {
   export default component
 }
 
+declare module '*.ico' {
+  const url: string
+  export default url
+}
+
 export {}

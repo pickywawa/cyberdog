@@ -1,0 +1,4 @@
+/* The Vue root holds the sidebar and the main area, which are the columns of the body's grid. */
+#app {
+  display: contents;
+}

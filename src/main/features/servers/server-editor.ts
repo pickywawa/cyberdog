@@ -1,21 +1,16 @@
 // Saving a server from the form: validation, storage fields, credentials (encrypted), duplication.
 import crypto from 'node:crypto'
 import type { PublicServer, ServerDraft, StoredServer } from '@shared/servers/types'
-import serverType from '../../../shared/servers/server-type'
+import { S3_PRESETS, storageFields, type StorageFields } from '../../../shared/servers/server-type'
 import type { AppContext } from '../../core/app-context'
 import { encryptSecret } from '../../core/secrets'
 import localSshKeys from '../keys/local-ssh-keys'
 import serverOptionsModule from './server-options'
 
-type StorageFields = Partial<StoredServer> & { type: string; host: string } & Record<string, unknown>
-
 const DRIVES = ['dropbox', 'onedrive', 'gdrive']
 const AZURE = ['azure', 'azurefiles']
 /** types whose secondary secret is a token (S3 session token, Google client secret) */
 const TOKEN_TYPES = ['s3', 'gdrive']
-
-const storageFieldsOf = (form: ServerDraft): StorageFields | null =>
-  (serverType as unknown as { storageFields(d: unknown): StorageFields | null }).storageFields(form)
 
 /** The form being saved: the server it edits (prev) and the one it duplicates (source). */
 interface SavedForm {
@@ -26,13 +21,12 @@ interface SavedForm {
 }
 
 const presetRegion = (preset: string | undefined): string => {
-  const presets = serverType.S3_PRESETS as Record<string, { region?: string }>
-  return presets[preset || '']?.region || 'us-east-1'
+  return S3_PRESETS[preset || '']?.region || 'us-east-1'
 }
 
 /** The endpoint was the one derived from the previous preset and region. */
 function followedPresetUrl(form: ServerDraft, prev: StoredServer): boolean {
-  const derivedUrl = storageFieldsOf({ type: 's3', preset: prev.preset, region: prev.region })?.url
+  const derivedUrl = storageFields({ type: 's3', preset: prev.preset, region: prev.region })?.url
   return form.url === prev.url && form.url === derivedUrl
 }
 
@@ -79,7 +73,7 @@ export class ServerEditor {
     const prev = this.servers.find(s => s.id === (draft.id || draft.copyFrom))
     const options = serverOptionsModule.serverOptions(draft, prev)
     const networkAccess = await extension.validateServer?.(draft)
-    const storage = storageFieldsOf(followPreset(draft, prev))
+    const storage = storageFields(followPreset(draft, prev))
     const server = this.fill(draft, storage, options)
     if (networkAccess !== undefined) server.networkAccess = networkAccess
     const source = draft.copyFrom ? this.servers.find(s => s.id === draft.copyFrom) : undefined

@@ -1,6 +1,6 @@
 // SSH tunnels (port forwarding, tunnels-main.js), kept in userData.
 import { app, ipcMain } from 'electron'
-import serverType from '../../../shared/servers/server-type'
+import * as serverType from '../../../shared/servers/server-type'
 import type { AppContext } from '../../core/app-context'
 import persistentList from '../../core/persistent-list'
 import tunnelsMain from './tunnels-main'

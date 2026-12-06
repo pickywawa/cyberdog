@@ -5,7 +5,7 @@ const os = require('os')
 const path = require('path')
 const crypto = require('crypto')
 const { execFile } = require('child_process')
-const serverType = require('../../../shared/servers/server-type')
+const serverType = require('../../../shared/servers/server-type.ts')
 const localSshKeys = require('../keys/local-ssh-keys')
 const { SOURCES } = require('./client-sources')
 

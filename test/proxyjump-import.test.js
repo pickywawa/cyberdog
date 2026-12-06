@@ -45,7 +45,7 @@ assert.strictEqual(parsed.off.jumps, undefined)
 const home = fs.mkdtempSync(path.join(os.tmpdir(), 'cyberdog-proxyjump-'))
 fs.mkdirSync(path.join(home, '.ssh'))
 fs.writeFileSync(path.join(home, '.ssh', 'config'), text)
-process.env.HOME = home
+process.env.HOME = home; process.env.USERPROFILE = home // os.homedir() reads USERPROFILE on Windows
 const { validate } = require('../src/workspace/bastions/route')
 const { register } = require('../src/import-main')
 const handlers = {}

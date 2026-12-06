@@ -1,14 +1,9 @@
 // The pure modules of src/shared/ shared with the main process, typed for the interface.
 import i18nModule from '@shared/i18n/i18n.js'
 import workspaceI18nModule from '@shared/i18n/workspace-i18n.js'
-import actionCommandsModule from '@shared/actions/action-commands.js'
-import archiveModule from '@shared/files/archive.js'
 import configProfilesModule from '@shared/editor/config-profiles.js'
 import databasesModule from '@shared/databases/databases.js'
-import editorFilesModule from '@shared/editor/editor-files.js'
-import fileToolsModule from '@shared/files/file-tools.js'
 import kubeModule from '@shared/kube/kube.js'
-import logsModule from '@shared/logs/logs.js'
 import processesModule from '@shared/processes/processes.js'
 import schedulesModule from '@shared/schedules/schedules.js'
 import shortcutsModule from '@shared/shortcuts/shortcuts.js'
@@ -24,36 +19,6 @@ export const i18nCatalog = i18nModule as unknown as I18nCatalog
 
 // the texts of the account, teams, vaults and bastions are added to the catalog once
 ;(workspaceI18nModule as unknown as { apply(d: I18nCatalog['D']): void }).apply(i18nCatalog.D)
-
-export interface FileFilter {
-  enabled: boolean
-  /** names to hide: "*.log, node_modules" */
-  patterns: string
-  /** hide the names starting with a dot */
-  dotfiles: boolean
-}
-
-export interface FileTools {
-  active(filter: FileFilter): boolean
-  apply<T extends { name: string }>(entries: readonly T[], filter: FileFilter): T[]
-  /** the address of a file (Copy URL); null for a storage without one */
-  fileUrl(server: object, path: string): string | null
-  /** the row to select after typing the start of a name, -1 for none */
-  typeAhead(names: string[], query: string, current: number | null): number
-}
-
-export interface ArchiveKind {
-  id: string
-  /** a single compressed file (.gz), not a folder archive */
-  single?: boolean
-}
-
-export interface ArchiveTools {
-  kind(name: string): ArchiveKind | null
-  folderName(name: string): string
-  formats: string[]
-  archiveName(names: string[], format: string): string
-}
 
 export interface ShortcutMatch {
   action: string
@@ -78,13 +43,6 @@ export interface Shortcuts {
   match(event: KeyboardEvent, context: ShortcutContext): ShortcutMatch | null
   label(combo: string, mac: boolean): string
 }
-
-export interface LogTools {
-  /** the level of a line without one of its own (nginx, applications, docker…) */
-  levelOf(text: string): 'error' | 'warn' | 'info' | 'debug'
-}
-
-export const logTools = logsModule as unknown as LogTools
 
 /** a process of a snapshot, as the shared model reads and observes it (shared/processes/processes.js) */
 export interface ObservedProcess {
@@ -152,8 +110,6 @@ export interface ScheduleTools {
 }
 
 export const scheduleTools = schedulesModule as unknown as ScheduleTools
-export const fileTools = fileToolsModule as unknown as FileTools
-export const archiveTools = archiveModule as unknown as ArchiveTools
 export const shortcuts = shortcutsModule as unknown as Shortcuts
 
 export interface KubeShell {
@@ -173,44 +129,6 @@ export interface KubeTools {
 }
 
 export const kubeTools = kubeModule as unknown as KubeTools
-
-/** a value the script asks for before it runs again (cyberdog:select / input / buttons) */
-export type ActionField =
-  | { type: 'select'; name: string; label: string; options: Array<{ value: string; label: string }> }
-  | { type: 'input'; name: string; label: string; value: string }
-  | { type: 'buttons'; name: string; label: string; buttons: Array<{ value: string; label: string }> }
-
-export interface ActionForm {
-  title: string
-  fields: ActionField[]
-}
-
-export interface ActionCommand {
-  name: 'download' | 'open' | 'terminal' | 'refresh' | 'notify' | 'url'
-  arg: string
-}
-
-export interface ActionCommands {
-  COMMANDS: ReadonlyArray<ActionCommand['name']>
-  /** the output without the form lines, the cyberdog: commands to run, the form asked */
-  parse(out: string): { output: string; commands: ActionCommand[]; form: ActionForm | null }
-}
-
-export const actionCommands = actionCommandsModule as unknown as ActionCommands
-
-/** a language Monaco knows: its id, the extensions and file names it colours */
-export interface EditorLanguage {
-  id: string
-  extensions?: string[]
-  filenames?: string[]
-}
-
-export interface EditorFileTools {
-  /** the language of a file for its colours: a few server files are added to what the editor knows */
-  languageFor(name: string, languages: EditorLanguage[]): string
-}
-
-export const editorFileTools = editorFilesModule as unknown as EditorFileTools
 
 /** a configuration file the editor knows how to check and apply (nginx, sshd, systemd units…) */
 export interface ConfigProfile {

@@ -5,7 +5,7 @@ import type { Translate } from '../../core/i18n'
 import { handle } from '../../core/ipc'
 import { lastLines, type ExecResult } from '../../core/shell'
 import { docker, DOCKER_ID, type Shell } from './docker-cli'
-import dockerFormat from './docker'
+import * as dockerFormat from './docker'
 
 type Json = Record<string, string | undefined>
 

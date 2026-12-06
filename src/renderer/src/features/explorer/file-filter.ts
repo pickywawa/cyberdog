@@ -1,6 +1,7 @@
 // One filter for every explorer (names to hide, hidden files), remembered on this computer.
 import { reactive, watch } from 'vue'
-import { fileTools, type FileFilter } from '../../services/shared-modules'
+import * as fileTools from '@shared/files/file-tools'
+import type { FileFilter } from '@shared/files/file-tools'
 
 const KEY = 'cyberdog.filter'
 

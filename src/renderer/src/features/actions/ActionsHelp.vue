@@ -1,7 +1,7 @@
 <script setup lang="ts">
 // What the cyberdog: lines of an action's output do, and how an action asks for values.
 import { t } from '../../i18n'
-import { actionCommands } from '../../services/shared-modules'
+import * as actionCommands from '@shared/actions/action-commands'
 
 const ARGUMENTS: Record<string, string> = {
   download: ' /path/file',

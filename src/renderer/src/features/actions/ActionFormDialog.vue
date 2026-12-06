@@ -3,7 +3,7 @@
 // question with buttons is answered by a click.
 import { onMounted, reactive, ref } from 'vue'
 import { t } from '../../i18n'
-import type { ActionField } from '../../services/shared-modules'
+import type { ActionField } from '@shared/actions/action-commands'
 import { toast } from '../../ui/toast'
 
 const props = defineProps<{ title: string; subtitle: string; fields: ActionField[] }>()

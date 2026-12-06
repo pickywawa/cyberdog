@@ -3,7 +3,7 @@
 import type { LogLine, LogSpec } from '@shared/ops/types'
 import { markRaw, reactive, toRaw } from 'vue'
 import { api } from '../../services/api'
-import { logTools } from '../../services/shared-modules'
+import * as logTools from '@shared/logs/logs'
 import { errorText } from '../../ui/errors'
 import { connectionId, type FileConnection } from '../explorer/connection'
 import { needsPermission, toShownLine, type LevelFilter, type ShownLine } from './log-lines'

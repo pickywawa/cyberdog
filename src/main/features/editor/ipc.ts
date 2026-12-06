@@ -1,10 +1,10 @@
-// The built-in editor. Text is decoded and encoded again in the file's own encoding (editor-files.js): saving never
+// The built-in editor. Text is decoded and encoded again in the file's own encoding (text-files.ts): saving never
 // changes the bytes of what was not edited. The date seen when opening protects against overwriting a file changed
 // meanwhile.
 import { posix } from 'node:path'
 import type { EditorReadResult, EditorWriteResult } from '@shared/files/types'
 import configProfiles from '../../../shared/editor/config-profiles'
-import editorFiles from '../../../shared/editor/editor-files'
+import * as editorFiles from './text-files'
 import type { AppContext } from '../../core/app-context'
 import type { FileAccess } from '../../core/connections'
 import { handle } from '../../core/ipc'
@@ -47,7 +47,7 @@ function encode(ctx: AppContext, text: string, encoding: string): Buffer {
   } catch (error) {
     const failure = error as Error & { code?: string; char?: string }
     if (failure.code !== 'unencodable') throw error
-    const known = (editorFiles.ENCODINGS as string[]).includes(encoding)
+    const known = (editorFiles.ENCODINGS as readonly string[]).includes(encoding)
     throw new Error(ctx.t('editor.unencodable', { char: failure.char, encoding: known ? encoding : '?' }), {
       cause: error,
     })

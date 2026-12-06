@@ -1,7 +1,7 @@
 // File operations run as commands on an SSH server: search, extracting and creating archives.
 import { posix } from 'node:path'
 import type { SearchHit } from '@shared/files/types'
-import archive from '../../../shared/files/archive'
+import * as archive from '../../../shared/files/archive'
 import type { AppContext } from '../../core/app-context'
 import type { CommandClient } from '../../core/shell'
 import { handle } from '../../core/ipc'
@@ -74,7 +74,7 @@ export function registerServerCommands(ctx: AppContext): void {
     if (typeof dir !== 'string' || !valid || !plainName(out) || !archive.formats.includes(format))
       throw new Error(t('err.archive_unknown'))
     const result = await exec(client, 'sh -s', {
-      input: archive.createCommand(format, dir, names, out, quote) ?? undefined,
+      input: archive.createCommand({ format, dir, names, out }, quote) ?? undefined,
       timeout: ARCHIVE_TIMEOUT,
     })
     failOnMissingTool(result)

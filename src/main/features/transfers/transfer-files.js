@@ -173,4 +173,8 @@ module.exports = (transfers, resolve) => {
 
   return { runJob, sftpSide, diskSide }
 }
-Object.assign(module.exports, { decide, numbered, uniqueTarget, sftpSide, diskSide })
+module.exports.decide = decide
+module.exports.numbered = numbered
+module.exports.uniqueTarget = uniqueTarget
+module.exports.sftpSide = sftpSide
+module.exports.diskSide = diskSide

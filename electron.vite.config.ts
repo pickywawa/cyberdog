@@ -9,7 +9,7 @@ export default defineConfig({
     build: {
       // dependencies stay in node_modules (native modules such as node-pty and ssh2's crypto)
       externalizeDeps: true,
-      rollupOptions: { input: { index: resolve(__dirname, 'src/main/index.js') } },
+      rollupOptions: { input: { index: resolve(__dirname, 'src/main/index.ts') } },
     },
   },
   preload: {

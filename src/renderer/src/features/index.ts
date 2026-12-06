@@ -6,6 +6,7 @@ import { registerDocker } from './docker'
 import { registerLogs } from './logs'
 import { registerProcesses } from './processes'
 import { registerSavedPaths } from './saved-paths'
+import { registerSchedules } from './schedules'
 import { registerServices } from './services'
 import { registerServerEditor } from './server-editor'
 import { registerServerTab } from './server-tab'
@@ -29,6 +30,7 @@ export function registerFeatures(): void {
   registerDashboard()
   registerProcesses()
   registerServices()
+  registerSchedules()
   registerLogs()
   registerDocker()
   registerSavedPaths()

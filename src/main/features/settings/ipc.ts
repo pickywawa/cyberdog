@@ -5,9 +5,9 @@ import path from 'node:path'
 import { nativeTheme, shell } from 'electron'
 import { LIGHT_THEMES, type SessionTab, type SettingsPatch } from '@shared/settings/types'
 import type { AppContext } from '../../core/app-context'
-import configPath from '../../core/config-path'
+import * as configPath from '../../core/config-path'
 import { handle, listen } from '../../core/ipc'
-import sessionState from '../../core/session-state'
+import * as sessionState from '../../core/session-state'
 
 export interface SettingsHooks {
   /** the configuration folder changed: everything is read again from the new one */

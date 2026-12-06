@@ -1,4 +1,4 @@
-// The transfer queue (transfers.js) and its engine (transfer-files.js), with the question asked when a file already
+// The transfer queue (transfers.ts) and its engine (transfer-files.ts), with the question asked when a file already
 // exists at the target.
 import crypto from 'node:crypto'
 import path from 'node:path'
@@ -6,7 +6,8 @@ import type { ConflictAction, ConflictAnswer, ConflictQuestion, TransferDirectio
 import type { AppContext } from '../../core/app-context'
 import type { FileAccess } from '../../core/connections'
 import type { EndpointRef } from '../files/file-connections'
-import transferFiles from './transfer-files'
+import { TransferEngine } from './transfer-files'
+import type { Job } from './transfer-job'
 import { Transfers } from './transfers'
 
 const CONFLICT_ACTIONS: ConflictAction[] = ['overwrite', 'newer', 'size', 'resume', 'rename', 'skip', 'cancel']
@@ -19,13 +20,9 @@ export interface TransferJob {
   plan?: Array<{ source: string; target: string; skipped?: boolean }>
 }
 
-interface Engine {
-  runJob(job: unknown, resuming: boolean): Promise<unknown>
-}
-
 export class TransferQueue {
   readonly transfers: Transfers
-  private readonly engine: Engine
+  private readonly engine: TransferEngine
   private readonly asks = new Map<string, (answer: ConflictAnswer) => void>()
 
   constructor(
@@ -36,11 +33,11 @@ export class TransferQueue {
     this.transfers = new Transfers(
       ctx.window.sendUntyped,
       path.join(ctx.app.getPath('userData'), 'transfers.json'),
-      (job: unknown, resuming: boolean) => this.engine.runJob(job, resuming),
+      (job: Job, resuming: boolean) => this.engine.runJob(job, resuming),
     )
-    this.engine = transferFiles(this.transfers, resolve)
+    this.engine = new TransferEngine(this.transfers, ref => resolve(ref))
     // a file already exists at the target: the window asks what to do (the answer can apply to the rest of the job)
-    this.transfers.ask = (job: TransferJob, info: object) => this.askConflict(job, info)
+    this.transfers.ask = (job, info) => this.askConflict(job, info)
     ctx.connections.onDrop = connId => this.transfers.cancelConnection(connId)
   }
 

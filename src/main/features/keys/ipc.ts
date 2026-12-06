@@ -9,8 +9,8 @@ import type { AppContext } from '../../core/app-context'
 import { handle } from '../../core/ipc'
 import { call, exec } from '../../core/shell'
 import { stat } from '../files/sftp'
-import localSshKeys from './local-ssh-keys'
-import sshKeys from './ssh-keys'
+import * as localSshKeys from './local-ssh-keys'
+import * as sshKeys from './ssh-keys'
 
 const MAX_AUTHORIZED_KEYS = 2 * 1024 * 1024
 const MAX_PASSPHRASE = 1024

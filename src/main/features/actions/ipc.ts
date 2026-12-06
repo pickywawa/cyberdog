@@ -6,7 +6,7 @@ import * as actionCommands from '../../../shared/actions/action-commands'
 import type { AppContext, Feature } from '../../core/app-context'
 import { handle } from '../../core/ipc'
 import { exec, quote } from '../../core/shell'
-import share from '../config-transfer/share'
+import * as share from '../config-transfer/share'
 
 /** The script travels base64-encoded on the command line, which caps its size. */
 const MAX_SCRIPT = 60000

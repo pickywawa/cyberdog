@@ -5,7 +5,7 @@ import type { Connection, SshClient } from '../../core/connections'
 import { handle } from '../../core/ipc'
 import { sudoOf } from '../../core/privilege'
 import { exec, quote } from '../../core/shell'
-import certificateTools from './certificates'
+import * as certificateTools from './certificates'
 
 const MAX_OUTPUT = 2e6
 

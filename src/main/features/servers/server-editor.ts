@@ -4,8 +4,8 @@ import type { PublicServer, ServerDraft, StoredServer } from '@shared/servers/ty
 import { S3_PRESETS, storageFields, type StorageFields } from '../../../shared/servers/server-type'
 import type { AppContext } from '../../core/app-context'
 import { encryptSecret } from '../../core/secrets'
-import localSshKeys from '../keys/local-ssh-keys'
-import serverOptionsModule from './server-options'
+import * as localSshKeys from '../keys/local-ssh-keys'
+import * as serverOptionsModule from './server-options'
 
 const DRIVES = ['dropbox', 'onedrive', 'gdrive']
 const AZURE = ['azure', 'azurefiles']

@@ -3,6 +3,8 @@ import { api } from '../services/api'
 import { toast } from '../ui/toast'
 import { registerServerEditor } from './server-editor'
 import { registerServerTab } from './server-tab'
+import { registerServerViews } from './server-views'
+import { registerTerminal } from './terminal'
 import { openSettings } from './settings/open-settings'
 import { addSettingsPage } from './settings/settings-pages'
 import { installShortcuts, onShortcut } from './shortcuts/keyboard'
@@ -16,6 +18,8 @@ export function registerFeatures(): void {
   onShortcut(['settings'], () => void openSettings())
   registerServerEditor()
   registerServerTab()
+  registerServerViews()
+  registerTerminal()
   if (!api.mas)
     addSettingsPage({
       name: 'updates',

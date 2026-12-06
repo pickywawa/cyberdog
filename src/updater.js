@@ -1,12 +1,28 @@
-// Self-update for the GitHub editions (Windows installer through electron-updater, DMG/AppImage/ZIP otherwise).
+// Self-update for the GitHub editions. electron-updater installs the update itself where the platform allows it
+// (Windows installer, signed macOS app, AppImage, .deb: see detectInstallSupport); the Windows portable exe, unsigned
+// macOS builds and the other Linux packages download the release package (or open the release page) instead.
 // The Mac App Store edition ships build/mas/stubs/src/updater.js instead: updates come from the App Store.
 const path = require('path')
 const crypto = require('crypto')
 const fs = require('fs')
-const { autoUpdater } = require('electron-updater')
-const { isNewerVersion, selectUpdateAsset, openUpdatePackage } = require('./update-version')
+const { execFile } = require('child_process')
+const electronUpdater = require('electron-updater')
+const { isNewerVersion, selectUpdateAsset, openUpdatePackage, detectInstallSupport, parseSigningTeam } = require('./update-version')
 
-module.exports = function createUpdater({ app, ipcMain, net, shell, dialog, send, t, getWindow, getSettings, isWin }) {
+// The AppImage and the .deb are packed from the same directory, so an AppImage may carry the .deb "package-type"
+// marker that makes electron-updater pick its DebUpdater: the APPIMAGE variable is the reliable signal.
+const autoUpdater = process.platform === 'linux' && process.env.APPIMAGE
+  ? new electronUpdater.AppImageUpdater()
+  : electronUpdater.autoUpdater
+
+const signingTeam = bundle => new Promise(resolve => {
+  execFile('/usr/bin/codesign', ['-dv', '--verbose=2', bundle], { timeout: 10000 }, (error, stdout, stderr) => {
+    resolve(error ? '' : parseSigningTeam(stderr))
+  })
+})
+const canWrite = file => fs.promises.access(file, fs.constants.W_OK).then(() => true, () => false)
+
+module.exports = function createUpdater({ app, ipcMain, net, shell, dialog, send, t, getWindow, getSettings }) {
   let releaseUrl
   let updateVersion
   let updateMode = 'manual'
@@ -21,6 +37,25 @@ module.exports = function createUpdater({ app, ipcMain, net, shell, dialog, send
   let updatePercent = 0
   let lastUpdateState = 'current'
   let updateOpenPromise
+  let installSupportPromise
+
+  let installSupport = { install: false, onQuit: false }
+  function getInstallSupport() {
+    if (!app.isPackaged) return Promise.resolve(installSupport)
+    installSupportPromise ||= detectInstallSupport({
+      platform: process.platform,
+      env: process.env,
+      execPath: process.execPath,
+      resourcesPath: process.resourcesPath,
+      readFile: file => fs.promises.readFile(file, 'utf8'),
+      canWrite,
+      signingTeam,
+    }).catch(error => {
+      console.error('Unable to detect how Cyberdog can update itself:', error)
+      return { install: false, onQuit: false }
+    }).then(support => (installSupport = support))
+    return installSupportPromise
+  }
 
   function openDownloadedUpdate() {
     installAfterDownload = false
@@ -38,13 +73,20 @@ module.exports = function createUpdater({ app, ipcMain, net, shell, dialog, send
     notes: updateNotes,
     url: releaseUrl,
     percent: updatePercent,
+    // the downloaded update replaces the application on its own when Cyberdog quits
+    installOnQuit: updateMode === 'install' && autoUpdater.autoInstallOnAppQuit,
+    // the settings then offer "install updates automatically" rather than "download"
+    canAutoInstall: installSupport.onQuit,
     ...extra,
   })
   const sendUpdate = (state, extra) => {
     lastUpdateState = state
     send('app:update', updateStatus(state, extra))
   }
-  ipcMain.handle('app:update:status', () => updateStatus(lastUpdateState))
+  ipcMain.handle('app:update:status', async () => {
+    await getInstallSupport()
+    return updateStatus(lastUpdateState)
+  })
 
   function useManualUpdate(error) {
     if (error) console.error('Cyberdog update failed; opening the release page instead:', error)
@@ -117,7 +159,8 @@ module.exports = function createUpdater({ app, ipcMain, net, shell, dialog, send
     }
     try { await updateCheckPromise } catch (e) { useManualUpdate(e); return shell.openExternal(releaseUrl) }
     if (updateMode !== 'install') return shell.openExternal(releaseUrl)
-    if (updateReady) return install ? autoUpdater.quitAndInstall() : undefined
+    // silent install, then Cyberdog starts again on the new version
+    if (updateReady) return install ? autoUpdater.quitAndInstall(true, true) : undefined
     if (updateDownloadStarted) return
     updateDownloadStarted = true
     sendUpdate('downloading', { percent: 0 })
@@ -159,7 +202,9 @@ module.exports = function createUpdater({ app, ipcMain, net, shell, dialog, send
       releaseUrl = /^https:\/\/github\.com\/pickywawa\/cyberdog\/releases\//.test(release.html_url)
         ? release.html_url
         : 'https://github.com/pickywawa/cyberdog/releases/latest'
-      updateMode = isWin && !process.env.PORTABLE_EXECUTABLE_DIR ? 'install' : 'manual'
+      const support = await getInstallSupport()
+      updateMode = support.install ? 'install' : 'manual'
+      autoUpdater.autoInstallOnAppQuit = support.onQuit && !!getSettings().autoDownload
       updateAsset = selectUpdateAsset(release, process.platform, process.arch, updateVersion)
 
       if (updateMode === 'install') {
@@ -170,7 +215,7 @@ module.exports = function createUpdater({ app, ipcMain, net, shell, dialog, send
         } catch (e) {
           return useManualUpdate(e)
         }
-        if (!result?.isUpdateAvailable) return useManualUpdate(new Error('No compatible Windows installer was found.'))
+        if (!result?.isUpdateAvailable) return useManualUpdate(new Error('The release does not contain a compatible update package.'))
       }
       if (getSettings().autoDownload) {
         if (updateMode === 'manual') downloadReleaseAsset(false).catch(error => console.error('Unable to download Cyberdog update:', error))
@@ -198,14 +243,28 @@ module.exports = function createUpdater({ app, ipcMain, net, shell, dialog, send
     updateDownloadStarted = false
     updatePercent = 100
     sendUpdate('ready', { version: info.version })
-    if (installAfterDownload) autoUpdater.quitAndInstall()
+    if (installAfterDownload) autoUpdater.quitAndInstall(true, true)
+  })
+  // A failed download, or an update the platform refuses to stage (Squirrel.Mac signature check, missing package):
+  // offer the release package instead so the user is never stuck on an update that silently never installs.
+  autoUpdater.on('error', error => {
+    if (updateMode !== 'install' || !updateVersion) return
+    updateReady = false
+    autoUpdater.autoInstallOnAppQuit = false
+    useManualUpdate(error)
   })
   autoUpdater.on('update-not-available', () => {
     if (updateMode === 'install' && updateVersion) useManualUpdate(new Error('The release does not contain a compatible update package.'))
   })
 
   return {
-    setAutoDownload(value) { autoUpdater.autoDownload = !!value },
+    // On a platform that installs by itself, this setting is "install updates automatically": download in the
+    // background, then replace the application when Cyberdog quits.
+    setAutoDownload(value) {
+      autoUpdater.autoDownload = !!value
+      autoUpdater.autoInstallOnAppQuit = !!value && updateMode === 'install' && installSupport.onQuit
+      if (lastUpdateState === 'ready') sendUpdate('ready')
+    },
     check: checkForAppUpdate,
   }
 }

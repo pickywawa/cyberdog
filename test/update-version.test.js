@@ -1,5 +1,5 @@
 const assert = require('node:assert/strict')
-const { isNewerVersion, selectUpdateAsset, openUpdatePackage } = require('../src/update-version')
+const { isNewerVersion, selectUpdateAsset, openUpdatePackage, detectInstallSupport, parseSigningTeam } = require('../src/update-version')
 
 assert.equal(isNewerVersion('v1.3.0', '1.2.9'), true)
 assert.equal(isNewerVersion('1.2.1', '1.2.0'), true)
@@ -55,5 +55,41 @@ assert.equal(selectUpdateAsset({ assets: [{ name: 'Cyberdog-1.3.0-portable-x64.e
   options.shell.openPath = async () => { calls.push('open'); return '' }
   await openUpdatePackage(options)
   assert.deepEqual(calls, ['open'], 'portable Windows behavior is unchanged')
+  console.log('ok')
+})().catch(error => { console.error(error); process.exitCode = 1 })
+
+// Self-install support: which copies electron-updater may replace, and which ones install silently at quit.
+assert.equal(parseSigningTeam('Identifier=com.pickywawa.cyberdog\nTeamIdentifier=C68LA5KQ8J\nSealed Resources version=2'), 'C68LA5KQ8J')
+assert.equal(parseSigningTeam('Signature=adhoc\nTeamIdentifier=not set'), '', 'ad hoc builds have no team')
+assert.equal(parseSigningTeam(''), '')
+;(async () => {
+  const YES = { install: true, onQuit: true }
+  const NO = { install: false, onQuit: false }
+  const mac = {
+    platform: 'darwin', execPath: '/Applications/Cyberdog.app/Contents/MacOS/Cyberdog',
+    canWrite: async () => true, signingTeam: async () => 'C68LA5KQ8J',
+  }
+  assert.deepEqual(await detectInstallSupport(mac), YES)
+  assert.deepEqual(await detectInstallSupport({ ...mac, signingTeam: async () => '' }), NO, 'unsigned builds keep the DMG')
+  assert.deepEqual(await detectInstallSupport({ ...mac, execPath: '/private/var/folders/x/AppTranslocation/1234/d/Cyberdog.app/Contents/MacOS/Cyberdog' }), NO, 'translocated copy')
+  const writable = []
+  assert.deepEqual(await detectInstallSupport({ ...mac, execPath: '/Volumes/Cyberdog 1.20.0/Cyberdog.app/Contents/MacOS/Cyberdog', canWrite: async dir => { writable.push(dir); return false } }), NO, 'running from the DMG')
+  assert.deepEqual(writable, ['/Volumes/Cyberdog 1.20.0'])
+  assert.deepEqual(await detectInstallSupport({ ...mac, canWrite: async dir => dir !== '/Applications/Cyberdog.app' }), NO, 'bundle not writable')
+  assert.deepEqual(await detectInstallSupport({ ...mac, execPath: '/usr/local/bin/cyberdog' }), NO, 'not inside a bundle')
+
+  assert.deepEqual(await detectInstallSupport({ platform: 'win32', env: {} }), YES, 'NSIS installer')
+  assert.deepEqual(await detectInstallSupport({ platform: 'win32', env: { PORTABLE_EXECUTABLE_DIR: 'C:\\Tools' } }), NO, 'portable exe')
+
+  const linux = type => ({ platform: 'linux', env: {}, resourcesPath: '/opt/Cyberdog/resources', readFile: async file => {
+    assert.equal(file, '/opt/Cyberdog/resources/package-type')
+    if (type == null) throw Object.assign(new Error('ENOENT'), { code: 'ENOENT' })
+    return type + '\n'
+  } })
+  assert.deepEqual(await detectInstallSupport({ ...linux('deb'), env: { APPIMAGE: '/home/me/Cyberdog.AppImage' } }), YES, 'the AppImage wins over a stray deb marker')
+  assert.deepEqual(await detectInstallSupport(linux('deb')), { install: true, onQuit: false }, '.deb needs a password: no install at quit')
+  assert.deepEqual(await detectInstallSupport(linux('rpm')), NO)
+  assert.deepEqual(await detectInstallSupport(linux(null)), NO)
+  assert.deepEqual(await detectInstallSupport({ platform: 'freebsd' }), NO)
   console.log('ok')
 })().catch(error => { console.error(error); process.exitCode = 1 })

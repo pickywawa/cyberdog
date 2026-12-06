@@ -1,0 +1,97 @@
+// Preferences of this computer (userData/settings.json).
+
+export type ThemeId =
+  'system' | 'light' | 'lavender' | 'sand' | 'mint' | 'dark' | 'nebula' | 'midnight' | 'dracula' | 'forest' | 'sunset'
+
+/** What happens when a server opens: '' follows the general setting, 'none' does nothing. */
+export interface LaunchPreferences {
+  autoTerminal: boolean
+  startAction: string
+  termAction: string
+}
+
+export interface Settings {
+  lang: string
+  theme: ThemeId | string
+  configPath: string
+  defaultEditor: string
+  editorWrap: boolean
+  editorMinimap: boolean
+  editorFontSize: number
+  autoDownload: boolean
+  restoreConnections: boolean
+  showLocalPane: boolean
+  maxTransfers: number
+  autoTerminal: boolean
+  startAction: string
+  termAction: string
+  serverLaunch: Record<string, LaunchPreferences>
+  lastVersion?: string
+  installedOn?: string
+  editorMigrated?: boolean
+}
+
+export type SettingsPatch = Partial<Omit<Settings, 'serverLaunch'>> & {
+  serverLaunch?: Record<string, LaunchPreferences | null>
+  copyConfigOnChange?: boolean
+}
+
+export const DEFAULT_SETTINGS: Settings = {
+  lang: 'en',
+  theme: 'dracula',
+  configPath: '',
+  defaultEditor: 'internal',
+  editorWrap: false,
+  editorMinimap: true,
+  editorFontSize: 13,
+  autoDownload: false,
+  restoreConnections: false,
+  showLocalPane: false,
+  maxTransfers: 2,
+  autoTerminal: false,
+  startAction: '',
+  termAction: '',
+  serverLaunch: {},
+}
+
+/** Light themes; the others are dark (native dialogs, scroll bars, form controls). */
+export const LIGHT_THEMES: readonly string[] = ['light', 'lavender', 'sand', 'mint']
+
+/** A tab restored at launch: the server, its terminal, the folders of its explorers. */
+export interface SessionTab {
+  serverId: string
+  terminal: boolean
+  paths: string[]
+}
+
+export interface ConfigStatus {
+  path: string
+  hasConfig: boolean
+}
+
+export interface ExternalApp {
+  label: string
+  target: string
+}
+
+export interface ChangelogEntry {
+  version: string
+  date: string
+  notes: string[]
+}
+
+export interface Changelog {
+  entries: ChangelogEntry[]
+  current: string
+  installedOn: string
+  today: string
+  show: boolean
+}
+
+export interface UpdateState {
+  state: 'current' | 'available' | 'downloading' | 'ready' | 'error' | string
+  version?: string
+  percent?: number
+  installOnQuit?: boolean
+  [key: string]: unknown
+}

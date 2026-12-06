@@ -9,6 +9,9 @@ const current = ref('en')
 
 export const LANGS = i18nCatalog.LANGS
 
+/** the language of the interface (dates and numbers follow it) */
+export const language = (): string => current.value
+
 export const t: Translate = (key, vars) => i18nCatalog.t(current.value, key, vars)
 
 export function setLanguage(lang: string): void {

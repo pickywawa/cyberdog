@@ -2,12 +2,20 @@
 import { api } from '../services/api'
 import { toast } from '../ui/toast'
 import { registerServerEditor } from './server-editor'
+import { registerServerTab } from './server-tab'
+import { openSettings } from './settings/open-settings'
 import { addSettingsPage } from './settings/settings-pages'
+import { installShortcuts, onShortcut } from './shortcuts/keyboard'
+import { installTabShortcuts } from './tabs/tab-shortcuts'
 import UpdatesPage from './updates/UpdatesPage.vue'
 
 export function registerFeatures(): void {
   api.on('toast', (message, error, ms) => toast(message, error, ms))
+  installShortcuts()
+  installTabShortcuts()
+  onShortcut(['settings'], () => void openSettings())
   registerServerEditor()
+  registerServerTab()
   if (!api.mas)
     addSettingsPage({
       name: 'updates',

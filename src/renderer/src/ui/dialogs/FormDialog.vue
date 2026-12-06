@@ -49,7 +49,9 @@ function submit(): void {
 onMounted(() => {
   const first = card.value?.querySelector<HTMLInputElement>('input, select, textarea')
   first?.focus()
-  first?.select?.()
+  const end = props.fields[0]?.selectEnd
+  if (end && first instanceof HTMLInputElement) first.setSelectionRange(0, end)
+  else first?.select?.()
 })
 </script>
 

@@ -185,7 +185,7 @@ async function workspaceServerForm(server,{duplicate=false,seedTeamId=''}={}){
  // ---------- summary and connection test
  const summaryRows={}
  const summaryRow=(key,ico,label)=>{const value=h('span',{className:'se-sum-value'}),ic=h('span',{className:'se-sum-ic',innerHTML:icon(ico)}),row=h('div',{className:'se-sum-row'},ic,h('span',{className:'se-sum-key',textContent:label}),value);summaryRows[key]={row,value,ic};return row}
- const setRow=(key,value,ico)=>{const r=summaryRows[key];r.row.hidden=value==null;if(value!=null)r.value.textContent=value;if(ico)r.ic.innerHTML=icon(ico)}
+ const setRow=(key,value,ico)=>{const r=summaryRows[key];r.row.hidden=value==null;if(value!=null){r.value.textContent=value;r.value.title=value}if(ico)r.ic.innerHTML=icon(ico)}
  function paintSummary(){
   if(!summaryRows.type)return
   const v=typeSelect.value,ssh=v==='ssh',raw={type:v,...storageRaw()},dash='—'

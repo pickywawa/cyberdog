@@ -1,7 +1,6 @@
 // The built-in editor. Text is decoded and encoded again in the file's own encoding (editor-files.js): saving never
 // changes the bytes of what was not edited. The date seen when opening protects against overwriting a file changed
 // meanwhile.
-import fs from 'node:fs'
 import { posix } from 'node:path'
 import type { EditorReadResult, EditorWriteResult } from '@shared/files/types'
 import configProfiles from '../../../shared/editor/config-profiles'
@@ -9,7 +8,6 @@ import editorFiles from '../../../shared/editor/editor-files'
 import type { AppContext } from '../../core/app-context'
 import type { FileAccess } from '../../core/connections'
 import { handle } from '../../core/ipc'
-import paths from '../../core/paths'
 import { sudoOf } from '../../core/privilege'
 import { asRoot, call, exec, quote } from '../../core/shell'
 import { stat } from '../files/sftp'
@@ -79,19 +77,6 @@ async function write(ctx: AppContext, connId: string, request: WriteRequest): Pr
   return { mtime: secondsOf(after.mtime), size: after.size }
 }
 
-/** Monaco's web workers: their file names carry a hash that changes with each version. */
-function monacoWorkers() {
-  const files = fs.readdirSync(paths.nodeModule('monaco-editor', 'min', 'vs', 'assets'))
-  const pick = (prefix: string) => files.find(f => f.startsWith(prefix + '-') && f.endsWith('.js'))
-  return {
-    editor: pick('editor.worker'),
-    json: pick('json.worker'),
-    css: pick('css.worker'),
-    html: pick('html.worker'),
-    ts: pick('ts.worker'),
-  }
-}
-
 export function registerEditor(ctx: AppContext): void {
   const { connections } = ctx
   handle('editor:read', (connId, path) => read(connections.files(connId), path))
@@ -112,5 +97,4 @@ export function registerEditor(ctx: AppContext): void {
     })
     return { code: result.code, out: result.out }
   })
-  handle('editor:workers', monacoWorkers)
 }

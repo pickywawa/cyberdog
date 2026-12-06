@@ -11,7 +11,6 @@
 !*.config.ts
 !build-tools/**/*.ts
 !*.json
-src/legacy-renderer/
 src/shared/changelog.json
 src/shared/i18n/
 build/
@@ -25,5 +24,5 @@ test-results/
 playwright-report/
 package-lock.json
 
-# copied as is from the legacy interface
+# the stylesheets of the interface, kept as written
 src/renderer/src/styles/

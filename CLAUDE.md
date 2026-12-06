@@ -39,8 +39,10 @@ check `app.getPath('userData')` before the app is ready.
   configuration, connections, SSH, window) and registers each feature (`features/<feature>/ipc.ts`, one folder per
   feature, receiving the `AppContext`). IPC handlers use `handle()` / `listen()` of `core/ipc.ts`, typed by
   `src/shared/ipc/contract.ts`: a new channel goes in the contract, `channels.ts` and its feature.
-- `src/preload/` the `window.api` bridge, `src/shared/` pure logic used by both sides, `src/legacy-renderer/` the
-  interface being replaced by the Vue rewrite.
+- `src/renderer/` the interface: Vue 3 (`<script setup>`), Pinia and TypeScript, one folder per feature in
+  `src/renderer/src/features/<feature>/` registered by its `index.ts` (tabs, server views, settings pages, sidebar
+  tools, hooks of the server list); `ui/` the shared components and dialogs, `layout/` the window.
+- `src/preload/` the `window.api` bridge, `src/shared/` pure logic used by both sides.
 - `npm run dev` starts the app with electron-vite; `npm run build` bundles it into `out/`.
 - `npm run check` runs Prettier, ESLint, the type checks and the unit tests; `npm run test:e2e` builds the app and
   runs the Playwright scenarios of `test/e2e/` against a local OpenSSH server.

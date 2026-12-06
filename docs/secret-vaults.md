@@ -125,7 +125,7 @@ L’architecture sépare le stockage local, la normalisation des champs et les a
 
 ## Vérifications
 
-`npm test` valide les dix adaptateurs, les permissions et le stockage ; `node test/smoke/vault-protocol-sandbox.cjs` exerce les protocoles HTTPS locaux et des CLI simulées. Les comptes réels des fournisseurs doivent être validés avec leurs propres autorisations.
+`npm test` valide les dix adaptateurs, les permissions et le stockage ; `node test/integration/vault-protocol-sandbox.cjs` exerce les protocoles HTTPS locaux et des CLI simulées. Les comptes réels des fournisseurs doivent être validés avec leurs propres autorisations.
 
 ### Connecteurs d’entreprise et validation
 

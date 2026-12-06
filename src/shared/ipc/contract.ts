@@ -10,7 +10,6 @@ import type {
   EditorReadResult,
   EditorWriteResult,
   FileAttributes,
-  MonacoWorkers,
   OpenedConnection,
   Ownership,
   PasteMode,
@@ -176,7 +175,6 @@ export interface InvokeContract {
     force?: boolean,
   ) => EditorWriteResult
   'editor:config': (connId: string, path: string, profileId: string, action: string) => CommandOutput
-  'editor:workers': () => MonacoWorkers
   // transfers and synchronized folders
   'transfers:list': () => TransferView[]
   'transfers:cancel': (id: string) => void

@@ -72,7 +72,6 @@ export const INVOKE_CHANNELS = [
   'editor:read',
   'editor:write',
   'editor:config',
-  'editor:workers',
   'transfers:list',
   'transfers:cancel',
   'transfers:pause',

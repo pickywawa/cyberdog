@@ -143,7 +143,7 @@ async function loadDbView(tab) {
   }
   if (D.view === 'data' && inst.engine === 'redis') {
     if (!S.overview) await run('overview', () => dbOp(tab, 'overview'))
-    if (!S.redis.loaded) await loadKeys(tab, true)
+    if (!S.redis.loaded) await loadRedisKeys(tab, true)
   }
   if (D.view === 'sql' && inst.engine !== 'redis' && !S.databases) await run('databases', () => dbOp(tab, 'databases'))
   if (D.view === 'sql' && inst.engine === 'redis' && !S.overview) await run('overview', () => dbOp(tab, 'overview'))
@@ -326,7 +326,7 @@ async function loadTable(tab) {
 }
 
 // ---------- Redis keys ----------
-async function loadKeys(tab, reset) {
+async function loadRedisKeys(tab, reset) {
   const inst = curInst(tab), S = dbState(tab, inst.id), R = S.redis
   if (reset) { R.keys = []; R.cursor = '0' }
   R.busy = true
@@ -347,9 +347,9 @@ function paintRedisData(tab, el, inst, S) {
   if (R.key) return paintRedisKey(tab, el, inst, S)
   const spaces = S.overview ? dbModel.keyspace(S.overview.info) : []
   const dbs = [...new Set(['0', ...spaces.map(d => d.name)])]
-  const sel = h('select', { className: 'lsel', title: dt('redis_db'), onchange: () => { R.db = sel.value; loadKeys(tab, true) } }, ...dbs.map(d => h('option', { value: d, textContent: `db${d}` + (spaces.find(x => x.name === d) ? ` (${fmtNum(spaces.find(x => x.name === d).keys)})` : '') })))
+  const sel = h('select', { className: 'lsel', title: dt('redis_db'), onchange: () => { R.db = sel.value; loadRedisKeys(tab, true) } }, ...dbs.map(d => h('option', { value: d, textContent: `db${d}` + (spaces.find(x => x.name === d) ? ` (${fmtNum(spaces.find(x => x.name === d).keys)})` : '') })))
   sel.value = R.db
-  const pat = h('input', { className: 's-filter', spellcheck: false, value: R.pattern === '*' ? '' : R.pattern, placeholder: dt('redis_pattern'), onkeydown: e => { if (e.key === 'Enter') { R.pattern = pat.value.trim() || '*'; loadKeys(tab, true) } } })
+  const pat = h('input', { className: 's-filter', spellcheck: false, value: R.pattern === '*' ? '' : R.pattern, placeholder: dt('redis_pattern'), onkeydown: e => { if (e.key === 'Enter') { R.pattern = pat.value.trim() || '*'; loadRedisKeys(tab, true) } } })
   el.append(h('div', { className: 'kube-tools' }, sel, pat))
   if (R.error) return el.append(h('div', { className: 'msg small err db-err', textContent: R.error }))
   if (!R.loaded) return el.append(h('div', { className: 'msg small', textContent: t('dash.checking') }))
@@ -360,7 +360,7 @@ function paintRedisData(tab, el, inst, S) {
     h('div', { className: 'svc-main' }, h('b', { textContent: k.key, title: k.key })),
     h('small', { className: 'dim', textContent: k.ttl >= 0 ? dt('ttl', { time: fmtDur(k.ttl) }) : '' })))
   el.append(list)
-  if (R.cursor !== '0') el.append(h('button', { className: 'chip', textContent: R.busy ? t('dash.checking') : dt('more'), disabled: R.busy, onclick: () => loadKeys(tab, false) }))
+  if (R.cursor !== '0') el.append(h('button', { className: 'chip', textContent: R.busy ? t('dash.checking') : dt('more'), disabled: R.busy, onclick: () => loadRedisKeys(tab, false) }))
 }
 async function openRedisKey(tab, key) {
   const inst = curInst(tab), R = dbState(tab, inst.id).redis

@@ -91,6 +91,7 @@ function refreshLanguage() {
     tb.panes.forEach(p => { draw(p); paintSearch(p); paintPathsBox(p) })
     renderPanel(tb)
     updateBar(tb)
+    tb.repaint?.()
   })
 }
 
@@ -130,7 +131,9 @@ let paintSettingsUpdate = () => {}
 function paintUpdateBadge() {
   const button = $('#app-update')
   const state = updateState
-  button.hidden = !state || state.state === 'current' || state.state === 'error'
+  // with "install updates automatically", the update downloads and installs at quit without a word: no badge
+  // (it comes back if this copy falls back to the release package)
+  button.hidden = !state || state.state === 'current' || state.state === 'error' || !!state.installOnQuit
   if (button.hidden) return
   button.textContent = state.state === 'downloading'
     ? t('update.downloading', { percent: state.percent ?? 0 })
@@ -746,7 +749,7 @@ async function openSettingsModal(initialPage = 'general') {
 // ---------- Onglets ----------
 function renderTabs() {
   $('#tabs').replaceChildren(...tabs.map(tb => h('div', { className: 'tab' + (tb.id === activeId ? ' active' : ''), title: tb.server.name+(typeof connectionExtraLabel==='function'?' · '+connectionExtraLabel(tb.server):''), onclick: () => activate(tb.id), onauxclick: e => { if (e.button === 1) closeTab(tb.id) } },
-    h('span', { innerHTML: icon(tb.kind === 'localterm' ? 'terminal' : 'folder'), style: 'display:inline-flex' }),
+    h('span', { innerHTML: icon(tb.kind === 'localterm' ? 'terminal' : tb.kind === 'whatsnew' ? 'sparkles' : 'folder'), style: 'display:inline-flex' }),
     h('span', { className: 't', textContent: tb.server.name }),
     h('span', { className: 'x', innerHTML: icon('x'), onclick: e => { e.stopPropagation(); closeTab(tb.id) } }))))
 }
@@ -2081,4 +2084,6 @@ function openFiles(server, { terminal = false, path = null, split = null } = {})
     try { for (const item of session) { const server = servers.find(s => s.id === item.serverId); if (server) openFiles(server, { terminal: item.terminal, path: item.paths?.[0], split: item.paths?.[1] }) } }
     finally { restoringConnections = false; rememberConnections() }
   }
+  // first launch of a newer version: the "What's new" tab (whats-new-ui.js)
+  if (typeof checkWhatsNew === 'function') checkWhatsNew()
 })()

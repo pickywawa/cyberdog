@@ -30,6 +30,7 @@ const kubeModel = require('./kube')
 const dbModel = require('./databases')
 const { HEALTH_SCRIPT, parseHealth, SERVICES_CMD, parseServices, UNIT_RE, SVC_ACTIONS } = require('./health')
 const { restoreWindow } = require('./window-state')
+const whatsNew = require('./whats-new')
 
 const { Transfers } = require('./transfers')
 let transferEngine
@@ -216,6 +217,25 @@ const q = p => `'${p.replace(/'/g, `'\\''`)}'`
 const cdCommand = p => /^\/[A-Za-z]:(\/|$)/.test(p) ? `cd "${p.slice(1).padEnd(3, '/')}"` : `cd ${q(p)}`
 const send = (...a) => win && !win.isDestroyed() && win.webContents.send(...a)
 ipcMain.handle('app:version', () => app.getVersion())
+// ---------- "What's new" tab (src/changelog.json, built from the README release notes) ----------
+let changelog = []
+try { changelog = require('./changelog.json') } catch {}
+let showWhatsNew = false
+function recordVersionLaunch() {
+  // before this version, nothing recorded the version: a saved settings or window state means an update
+  const existingUser = ['settings.json', 'window-state.json'].some(f => fs.existsSync(path.join(app.getPath('userData'), f)))
+  const { show, patch } = whatsNew.versionLaunch({ lastVersion: settings.lastVersion, current: app.getVersion(), existingUser })
+  if (!patch) return
+  showWhatsNew = show && changelog.length > 0
+  Object.assign(settings, patch)
+  try { fs.writeFileSync(settingsFile(), JSON.stringify(settings, null, 2)) } catch (e) { console.error('Unable to save the version launch:', e) }
+}
+// show: open the tab now (first launch of this version; answered once)
+ipcMain.handle('app:changelog', () => {
+  const show = showWhatsNew
+  showWhatsNew = false
+  return { entries: changelog, current: app.getVersion(), installedOn: settings.installedOn || '', today: whatsNew.localDate(), show }
+})
 const updater = require('./updater')({ app, ipcMain, net, shell, dialog, send, t: (...a) => t(...a), getWindow: () => win, getSettings: () => settings })
 
 async function connect(s, options = {}) {
@@ -1667,6 +1687,7 @@ app.whenReady().then(() => {
   if (!isMas) require('./smb-storage').cleanupStaleMounts().catch(() => {}) // shares left mounted by a crash
   powerMonitor.on('resume', () => syncManager.rescanAll()) // events may have been missed while asleep
   loadSettings()
+  recordVersionLaunch()
   setInterval(() => { extension.refresh().catch(() => {}) }, 6 * 60 * 60 * 1000).unref()
   load()
   loadGroups()

@@ -17,6 +17,7 @@ import { registerServerTab } from './server-tab'
 import { registerServerViews } from './server-views'
 import { registerSync } from './sync'
 import { registerTerminal } from './terminal'
+import { registerTransfers } from './transfers'
 import { registerTunnels } from './tunnels'
 import { openSettings } from './settings/open-settings'
 import { addSettingsPage } from './settings/settings-pages'
@@ -43,6 +44,7 @@ export function registerFeatures(): void {
   registerCertificates()
   registerSshKeys()
   if (!api.mas) registerTunnels()
+  registerTransfers()
   registerSavedPaths()
   registerSync()
   registerActions()

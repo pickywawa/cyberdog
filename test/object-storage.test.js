@@ -4,7 +4,7 @@ const fs = require('fs')
 const os = require('os')
 const path = require('path')
 const { open, sign } = require('../src/main/features/storage/object-storage')
-const { storageFields } = require('../src/shared/servers/server-type')
+const { storageFields } = require('../src/shared/servers/server-type.ts')
 
 const call = (sftp, m, ...a) => new Promise((ok, ko) => sftp[m](...a, (e, v) => e ? ko(e) : ok(v)))
 

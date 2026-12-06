@@ -1,7 +1,6 @@
 const {app,safeStorage,net}=require('electron')
 const fs=require('node:fs'),path=require('node:path'),crypto=require('node:crypto')
 function createExtension(ctx){
- require('../../../shared/i18n/workspace-i18n').apply(require('../../../shared/i18n/i18n').D)
  const {accountIPC,send,conns,pendingVaultClients,list,t,saveGroups,persistActions,writePaths,allGroups,allActions,allPaths}=ctx
 // Team permissions are enforced server-side from the verified account session.
 const serverAuth=require('./server-auth').createServerAuth({storage:safeStorage,readPrivateKey:file=>ctx.readPrivateKey(file),keyPassphrase:id=>ctx.keyPassphrase?.(id)})

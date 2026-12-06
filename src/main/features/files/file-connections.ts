@@ -4,7 +4,7 @@ import os from 'node:os'
 import { clipboard, shell } from 'electron'
 import type { OpenedConnection } from '@shared/files/types'
 import type { StoredServer } from '@shared/servers/types'
-import serverType from '../../../shared/servers/server-type'
+import { isShell } from '../../../shared/servers/server-type'
 import type { AppContext } from '../../core/app-context'
 import type { FileAccess, LocalDisk, SshClient } from '../../core/connections'
 import { decryptSecret, encryptSecret, keychainAvailable } from '../../core/secrets'
@@ -36,7 +36,7 @@ export class FileConnections {
     let client: SshClient | undefined
     try {
       const server = await servers.resolve(serverId)
-      if (!serverType.isShell(server)) return await this.openStorage(server, serverId)
+      if (!isShell(server)) return await this.openStorage(server, serverId)
       client = await this.ctx.ssh.connect(server, { ticket })
       const sftp = await call<FileAccess>(client, 'sftp')
       const home = await call<string>(sftp, 'realpath', '.')

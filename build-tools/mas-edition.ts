@@ -3,7 +3,6 @@
 // dropped, their texts are pruned from the translation catalog, and __MAS__ is true so that the interface leaves
 // their registration out. build/mas-check.js then checks the bundles.
 import fs from 'node:fs'
-import { createRequire } from 'node:module'
 import { relative, resolve } from 'node:path'
 import type { Plugin } from 'vite'
 import edition from '../build/mas/edition.js'
@@ -12,34 +11,12 @@ export const isMasEdition = process.env.CYBERDOG_EDITION === 'mas'
 
 const root = resolve(__dirname, '..')
 const stubs = resolve(root, 'build/mas/stubs')
-const i18nDir = resolve(root, 'src/shared/i18n')
-const load = createRequire(resolve(root, 'package.json'))
 
 const fileOf = (id: string): string => (id.split('?')[0] ?? '').replace(/\\/g, '/')
 const sourcePath = (file: string): string => relative(root, file).replace(/\\/g, '/')
 
 const isCatalog = (file: string): boolean =>
-  file === `${i18nDir}/i18n.js`.replace(/\\/g, '/') || file.startsWith(`${i18nDir}/locales/`.replace(/\\/g, '/'))
-
-/** workspace-i18n.js builds its texts with code: it runs here, and only the texts kept are written out */
-function workspaceTexts(): string {
-  const languages = Object.keys(load(resolve(i18nDir, 'i18n.js')).D as Record<string, unknown>)
-  const tables: Record<string, Record<string, string>> = Object.fromEntries(languages.map(code => [code, {}]))
-  load(resolve(i18nDir, 'workspace-i18n.js')).apply(tables)
-  const kept = Object.fromEntries(
-    Object.entries(tables).map(([code, table]) => [
-      code,
-      Object.fromEntries(Object.entries(table).filter(([key]) => !edition.isRemovedKey(key))),
-    ]),
-  )
-  return `// Generated for the Mac App Store edition (build-tools/mas-edition.ts).
-function applyWorkspaceTranslations(D) {
-  const texts = ${JSON.stringify(kept)}
-  for (const code of Object.keys(D)) if (texts[code]) Object.assign(D[code], texts[code])
-}
-module.exports = { apply: applyWorkspaceTranslations }
-`
-}
+  file.startsWith(`${resolve(root, 'src/shared/i18n/locales')}/`.replace(/\\/g, '/')) && file.endsWith('.json')
 
 export function masEdition(): Plugin {
   return {
@@ -51,7 +28,6 @@ export function masEdition(): Plugin {
       if (stub) return fs.readFileSync(resolve(stubs, stub), 'utf8')
       // an asset imported is written to the package even when the code using it is left out
       if ((edition.REMOVED_ASSETS as string[]).some(dir => sourcePath(file).startsWith(dir))) return 'export default ""'
-      if (file.endsWith('/src/shared/i18n/workspace-i18n.js')) return workspaceTexts()
       return null
     },
     transform(code, id) {

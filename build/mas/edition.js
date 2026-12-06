@@ -71,21 +71,14 @@ function stripMarkers(text, file) {
   return kept.join('\n')
 }
 
-const KEY_LINE = /^\s*["']([^"']+)["']\s*:/
-/** a block of texts on one line (the vault settings) */
-const BLOCK_LINE = /Object\.entries\(\{\s*["']([^"']+)["']\s*:/
-
-/** i18n.js and the language packs hold one entry per line: the lines of removed keys are dropped */
-function pruneCatalog(text, file) {
-  const kept = text.split('\n').filter(line => {
-    const entry = KEY_LINE.exec(line) ?? BLOCK_LINE.exec(line)
-    return entry ? !isRemovedKey(entry[1]) : true
-  })
-  kept.forEach((line, index) => {
-    const word = !/^\s*\/\//.test(line) && FORBIDDEN_TEXT.exec(line)
-    if (word) throw new Error(`mas edition: "${word[0]}" in the texts, ${file}:${index + 1}`)
-  })
-  return kept.join('\n')
+/** a catalog of src/shared/i18n/locales without the texts of the removed features */
+function pruneCatalog(json, file) {
+  const kept = Object.entries(JSON.parse(json)).filter(([key]) => !isRemovedKey(key))
+  for (const [key, text] of kept) {
+    const word = FORBIDDEN_TEXT.exec(text)
+    if (word) throw new Error(`mas edition: "${word[0]}" in the text ${key}, ${file}`)
+  }
+  return JSON.stringify(Object.fromEntries(kept), null, 2) + '\n'
 }
 
 module.exports = {

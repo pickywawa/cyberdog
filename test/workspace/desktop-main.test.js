@@ -1,6 +1,6 @@
 const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),os=require('node:os'),vm=require('node:vm')
 const directory=fs.mkdtempSync(path.join(os.tmpdir(),'cyberdog-private-bridge-'))
-const D={en:{},fr:{},de:{},it:{}},handlers=new Map(),events=[]
+const handlers=new Map(),events=[]
 let extension,cloudHooks,cloudServers=[],assets=[],saved=0,saveDenied=false
 const cloudSecrets=new Map(),localCredentials=new Map()
 const state=()=>({signedIn:true,userId:'owner',personalSpaceId:'personal',teams:[{id:'team',role:'owner'}],servers:cloudServers,assets,invitations:[]})
@@ -15,8 +15,6 @@ vm.runInNewContext(fs.readFileSync(mainFile,'utf8'),{module:stub,__dirname:path.
  if(name==='electron')return{app:{getPath:()=>directory},safeStorage:{isEncryptionAvailable:()=>true,encryptString:value=>Buffer.from(value),decryptString:value=>value.toString()},shell:{openExternal:async()=>{}},net:{fetch:async()=>{throw Error('unexpected request')}}}
  if(name==='./cloud-account')return{createCloudAccount:options=>{cloudHooks=options;return cloud}}
  if(name==='./config.json')return require('../../src/main/features/workspace/config.json')
- if(name==='../../../shared/i18n/i18n')return{D}
- if(name==='../../../shared/i18n/workspace-i18n')return require('../../src/shared/i18n/workspace-i18n')
  if(name==='./server-auth')return require('../../src/main/features/workspace/server-auth')
  if(name==='./bastions/config')return require('../../src/main/features/workspace/bastions/config')
  if(name==='./bastions/route')return require('../../src/main/features/workspace/bastions/route')
@@ -52,6 +50,5 @@ const ctx={readPrivateKey:()=>({text:'-----BEGIN PRIVATE KEY-----\nfixture-key\n
  await extension.routeAsset('groups',{name:'Shared group',teamId:'team'});assert.equal(extension.groups()[0].name,'Shared group')
  assert(extension.updateGroup('shared-group',{collapsed:true}));assert.equal(extension.groups()[0].collapsed,true)
  await extension.deleteAsset('groups','shared-group');assert.equal(extension.groups().length,0)
- const keys=Object.keys(D.en).sort();for(const lang of ['fr','de','it'])assert.deepEqual(Object.keys(D[lang]).sort(),keys)
- console.log('workspace bridge: secure handlers, server transfers, local persistence, shared groups and translation parity ok')
+ console.log('workspace bridge: secure handlers, server transfers, local persistence, shared groups ok')
 }finally{fs.rmSync(directory,{recursive:true,force:true})}})().catch(error=>{console.error(error);process.exitCode=1})

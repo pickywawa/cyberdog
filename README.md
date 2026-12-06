@@ -559,6 +559,11 @@ The bilingual showcase is hosted at [pickywawa.github.io/cyberdog](https://picky
 
 Every version is on the [GitHub releases](https://github.com/pickywawa/cyberdog/releases) page. Cyberdog also shows these notes in its **What's new** tab, which opens after each update (click the version number beside the logo to open it again).
 
+### 1.21.2
+
+- **What's new**: after each update, Cyberdog opens a tab with the release notes of every version, the installed one highlighted with the day it was installed. Click the version number beside the logo to open it again (not in the Mac App Store edition).
+- With **Install updates automatically**, the badge and download progress beside the version no longer show: the update downloads and installs silently when you quit Cyberdog.
+
 ### 1.20.1
 
 - Fixed: on macOS, Cyberdog no longer asks to "access data from other apps" every time it opens. The home page reads the bookmarks of WebSSH, Transmit (App Store edition) and Cyberduck only once you open their import.

@@ -559,6 +559,10 @@ The bilingual showcase is hosted at [pickywawa.github.io/cyberdog](https://picky
 
 Every version is on the [GitHub releases](https://github.com/pickywawa/cyberdog/releases) page.
 
+### 1.20.1
+
+- Fixed: on macOS, Cyberdog no longer asks to "access data from other apps" every time it opens. The home page reads the bookmarks of WebSSH, Transmit (App Store edition) and Cyberduck only once you open their import.
+
 ### 1.20.0
 
 - **Automatic updates**: the Windows installer, the macOS app and the AppImage install updates by themselves. With **Install updates automatically** (Settings › Updates, the former "Download updates automatically" option, which keeps its value), a new version downloads in the background and is installed the next time you quit Cyberdog. The **New** badge installs it right away and restarts the app. The .deb package installs on click, after asking for the administrator password. This update itself still installs the usual way: automatic installation applies from the next version on.

@@ -122,11 +122,19 @@ export interface TaskRef {
 export type TimerAction = 'start' | 'enable' | 'disable'
 
 export interface Certificate {
+  /** SHA-256 */
   fingerprint: string
-  certName?: string
+  subject: string
+  issuer: string
+  isCA: boolean
+  /** subjectAltName: "DNS:example.com, DNS:www.example.com" */
+  domains: string
   validFrom: number
   validTo: number
-  [field: string]: unknown
+  /** the files holding it */
+  paths: string[]
+  /** its Certbot name (/etc/letsencrypt/live/<name>/): it can be renewed */
+  certName?: string
 }
 
 export interface CertificateScan {
@@ -141,11 +149,12 @@ export interface CertificateScanOptions {
   sudo?: boolean
 }
 
+/** a line of the server's ~/.ssh/authorized_keys */
 export interface AuthorizedKey {
+  name: string
   type: string
   fingerprint: string
-  comment?: string
-  [field: string]: unknown
+  publicKey: string
 }
 
 export interface LocalKey {

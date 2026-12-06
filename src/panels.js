@@ -200,10 +200,9 @@ function launchSection(server, from = server) {
   const start = select('startAction'), term = select('termAction')
   const el = h('div', { className: 'launch-section' },
     h('h4', { textContent: t('launch.title') }),
-    h('p', { className: 'settings-aside', textContent: t('launch.server_help') }),
     settingCheck(check, t('launch.auto_terminal'), t('launch.auto_terminal_help') + (settings.autoTerminal ? ' ' + t('launch.auto_terminal_all') : '')),
-    settingField(t('launch.start_action'), start, t('launch.start_action_help')),
-    settingField(t('launch.term_action'), term, t('launch.term_action_help')))
+    settingField(t('launch.start_action'), iconField(start, 'zap'), t('launch.start_action_help')),
+    settingField(t('launch.term_action'), iconField(term, 'terminal'), t('launch.term_action_help')))
   return { el, value: () => ({ autoTerminal: check.checked, startAction: start.value, termAction: term.value }), setVisible: on => { el.hidden = !on } }
 }
 // The action of a new terminal is typed in its shell (it can change the folder or the environment of the session)

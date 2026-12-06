@@ -124,7 +124,8 @@ function loadSettings() {
   applyNativeTheme()
 }
 // thèmes clairs : seul 'light' ; les autres sont sombres (dialogues natifs, barres, champs)
-const applyNativeTheme = () => { nativeTheme.themeSource = settings.theme === 'system' ? 'system' : settings.theme === 'light' ? 'light' : 'dark' }
+const LIGHT_THEMES = ['light', 'lavender', 'sand', 'mint']
+const applyNativeTheme = () => { nativeTheme.themeSource = settings.theme === 'system' ? 'system' : LIGHT_THEMES.includes(settings.theme) ? 'light' : 'dark' }
 const t = (k, v) => i18n.t(settings.lang, k, v)
 ipcMain.handle('settings:get', () => settings)
 ipcMain.handle('settings:set', (_, patch) => {

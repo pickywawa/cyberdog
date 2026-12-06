@@ -189,8 +189,8 @@ app.on('browser-window-created', (_, win) => win.webContents.once('did-finish-lo
 
     // settings: simultaneous transfers
     await js(`openSettingsModal()`)
-    await wait(`!!document.querySelector('.inline-setting select')`, 'settings')
-    await js(`document.querySelector('.inline-setting select').value = '4'; document.querySelector('.settings-save').click()`)
+    await wait(`!!document.querySelector('.settings-page[data-page=transfers] select')`, 'settings')
+    await js(`document.querySelector('.settings-page[data-page=transfers] select').value = '4'; document.querySelector('.settings-save').click()`)
     await wait(() => JSON.parse(fs.readFileSync(path.join(app.getPath('userData'), 'settings.json'), 'utf8')).maxTransfers === 4, 'max transfers saved')
     console.log('Explorer UI passed: copy/paste, conflict, cut/move, duplicate, drag into folder, move to, context menu, type to select, properties, filter, breadcrumb, recursive permissions, Tab, queue, click to rename, new tab, settings.')
     app.exit(0)

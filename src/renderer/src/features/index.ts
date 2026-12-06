@@ -24,11 +24,10 @@ import { registerTransfers } from './transfers'
 import { registerTunnels } from './tunnels'
 import { registerVaults } from './vaults'
 import { openSettings } from './settings/open-settings'
-import { addSettingsPage } from './settings/settings-pages'
 import { registerShortcutsHelp } from './shortcuts'
 import { installShortcuts, onShortcut } from './shortcuts/keyboard'
 import { installTabShortcuts } from './tabs/tab-shortcuts'
-import UpdatesPage from './updates/UpdatesPage.vue'
+import { registerUpdates } from './updates'
 import { registerWhatsNew } from './whats-new'
 
 export function registerFeatures(): void {
@@ -52,22 +51,16 @@ export function registerFeatures(): void {
   registerDatabases()
   registerCertificates()
   registerSshKeys()
-  if (!api.mas) registerTunnels()
   registerTransfers()
   registerSavedPaths()
   registerSync()
   registerActions()
-  registerWhatsNew()
-  if (!api.mas) {
+  // what the Mac App Store edition leaves out of its package (__MAS__ is a constant of the build)
+  if (!__MAS__) {
+    registerTunnels()
+    registerWhatsNew()
+    registerUpdates()
     registerAccount()
     registerVaults()
   }
-  if (!api.mas)
-    addSettingsPage({
-      name: 'updates',
-      icon: 'download',
-      label: 'settings.tab.updates',
-      component: UpdatesPage,
-      editsDraft: true,
-    })
 }

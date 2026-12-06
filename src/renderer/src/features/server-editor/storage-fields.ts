@@ -13,7 +13,7 @@ export const SERVER_TYPES: Array<readonly [string, string]> = [
   ['webdav', 'type.webdav'],
 ]
 const PROXIED = ['ftp', 's3', 'azure', 'azurefiles', 'webdav']
-// <mas-omit> SMB and OAuth cloud drives (see build/mas/removed.js)
+// <mas-omit> SMB and OAuth cloud drives (see build/mas/edition.js)
 const DRIVES = ['dropbox', 'onedrive', 'gdrive']
 SERVER_TYPES.splice(2, 0, ['smb', 'type.smb'])
 SERVER_TYPES.push(...DRIVES.map(type => [type, 'type.' + type] as const))

@@ -4,8 +4,8 @@ import { useClientImport } from './features/client-import/client-import'
 import { useSavedPaths } from './features/explorer/saved-paths-store'
 import { useServers } from './features/servers/servers-store'
 import { useSettings } from './features/settings/settings-store'
-import { useUpdate } from './features/updates/update-store'
 import { useAccount } from './features/workspace/account-store'
+import { loadAppVersion } from './layout/brand'
 import { toastError } from './ui/toast'
 
 /** steps that run once the lists are loaded (restore the session, What's new) */
@@ -19,7 +19,7 @@ export async function startApplication(): Promise<void> {
   try {
     await useSettings().load()
     await Promise.all([
-      useUpdate().load(),
+      loadAppVersion(),
       useServers().load(),
       useQuickActions().load(),
       useSavedPaths().load(),

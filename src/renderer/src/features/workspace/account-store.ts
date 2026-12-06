@@ -49,7 +49,7 @@ export const useAccount = defineStore('account', () => {
   api.on('teams:changed', show)
 
   async function load(): Promise<void> {
-    if (api.mas) return
+    if (__MAS__) return
     show(await api.invoke('teams:status').catch(() => SIGNED_OUT))
   }
 

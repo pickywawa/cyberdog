@@ -1,7 +1,6 @@
 // What the user does with a server or a group from the sidebar: the context menus and their dialogs.
 import type { Group, PublicServer } from '@shared/servers/types'
 import { t } from '../../i18n'
-import { api } from '../../services/api'
 import { confirmChoice } from '../../ui/dialogs/ask'
 import { formDialog } from '../../ui/dialogs/form'
 import type { MenuEntry } from '../../ui/menu/menu'
@@ -40,11 +39,6 @@ async function deleteServer(server: PublicServer): Promise<void> {
   await useServers().remove(server.id).catch(toastError)
 }
 
-async function unpinVaultServer(server: PublicServer): Promise<void> {
-  if (!(await confirmDelete(t('vault.confirm_unpin')))) return
-  useServers().servers = (await api.invoke('vaults:unpin', server.id)) as unknown as PublicServer[]
-}
-
 function groupSubmenu(server: PublicServer): MenuEntry[] {
   const servers = useServers()
   const current = servers.groupOf(server)
@@ -59,11 +53,7 @@ function groupSubmenu(server: PublicServer): MenuEntry[] {
 }
 
 function editEntries(server: PublicServer): MenuEntry[] {
-  if (server.vaultId)
-    return [
-      { label: t('vault.edit_server'), icon: 'pencil', run: () => serverHooks.editVaultServer(server) },
-      { label: t('vault.unpin'), icon: 'trash', run: () => void unpinVaultServer(server) },
-    ]
+  if (server.vaultId) return serverHooks.vaultEntries(server)
   const managed = canManage(server)
   return [
     ...(managed ? [{ label: t('srv.edit'), icon: 'pencil', run: () => void serverHooks.edit(server) }] : []),

@@ -18,7 +18,7 @@ const cloud = require('./cloud-account').createCloudAccount({config:cloudConfig,
   send('servers:changed',list())
   send('shared:changed',{groups:allGroups(),actions:allActions(),paths:allPaths()})
 }})
-// An account stub (available:false, build/mas/removed.js) registers no account channel.
+// An account stub (available:false, build/mas/stubs) registers no account channel.
 if(cloud.available!==false){
 accountIPC('account:sign-in',value=>cloud.signIn(value))
 accountIPC('account:sign-up',value=>cloud.signUp(value))

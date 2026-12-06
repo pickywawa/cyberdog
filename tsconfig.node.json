@@ -24,6 +24,7 @@
     "playwright.config.ts",
     "vitest.config.ts",
     "build-tools/**/*.ts",
+    "build/mas/edition.js",
     "src/main/**/*",
     "src/preload/**/*",
     "src/shared/**/*",

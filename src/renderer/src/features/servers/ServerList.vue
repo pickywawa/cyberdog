@@ -4,11 +4,11 @@ import { computed, ref } from 'vue'
 import { t } from '../../i18n'
 import AppIcon from '../../ui/AppIcon.vue'
 import { useTabs } from '../tabs/tabs-store'
-import { vaultLogo } from '../vaults/vault-providers'
 import { useAccount } from '../workspace/account-store'
 import GroupRow from './GroupRow.vue'
 import ServerRow from './ServerRow.vue'
 import { serverDrag } from './server-drag'
+import { serverHooks } from './server-hooks'
 import { buildServerList } from './server-list'
 import { useServers } from './servers-store'
 
@@ -55,9 +55,9 @@ function dropOnNoGroup(): void {
       <li v-else-if="row.kind === 'no-match'" class="srv-empty">{{ t('srvs.no_match') }}</li>
       <li v-else-if="row.kind === 'vault'" class="sep-label team-separator vault-section">
         <img
-          v-if="vaultLogo(row.provider)"
+          v-if="serverHooks.vaultLogo(row.provider)"
           class="vault-logo"
-          :src="vaultLogo(row.provider)"
+          :src="serverHooks.vaultLogo(row.provider)"
           alt=""
           aria-hidden="true"
         />

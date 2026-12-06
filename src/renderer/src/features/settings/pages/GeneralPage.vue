@@ -13,6 +13,8 @@ async function browse(): Promise<void> {
   const dir = await api.invoke('settings:pick-config')
   if (dir) draft.value.configPath = dir
 }
+/** the Mac App Store edition keeps its configuration in its container */
+const configPathShown = !__MAS__
 </script>
 
 <template>
@@ -30,7 +32,7 @@ async function browse(): Promise<void> {
       </select>
     </IconField>
   </SettingField>
-  <SettingField v-if="!api.mas" :title="t('settings.config_path')" :help="t('settings.config_help')">
+  <SettingField v-if="configPathShown" :title="t('settings.config_path')" :help="t('settings.config_help')">
     <IconField icon="folder">
       <input v-model="draft.configPath" type="text" :placeholder="t('settings.config_path_ph')" spellcheck="false" />
       <template #trailing>

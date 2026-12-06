@@ -15,14 +15,11 @@ import { useServers } from '../features/servers/servers-store'
 import { openSettings } from '../features/settings/open-settings'
 import { useSettings } from '../features/settings/settings-store'
 import { THEME_IDS, THEMES } from '../features/settings/theme'
+import { appVersion, brandBadges, versionAction } from './brand'
 import { sidebarTools } from './sidebar-tools'
-import UpdateBadge from '../features/updates/UpdateBadge.vue'
-import { useUpdate } from '../features/updates/update-store'
-import { hasReleaseNotes, openWhatsNew } from '../features/whats-new'
 
 const servers = useServers()
 const settings = useSettings()
-const update = useUpdate()
 const clientImport = useClientImport()
 const { lang } = useI18n()
 const sidebar = ref<HTMLElement>()
@@ -84,13 +81,13 @@ function resize(event: MouseEvent): void {
       <span
         id="app-version"
         class="app-version"
-        :class="{ clickable: hasReleaseNotes }"
-        :title="hasReleaseNotes ? t('whatsnew.title') : undefined"
-        @click="hasReleaseNotes && openWhatsNew()"
+        :class="{ clickable: versionAction }"
+        :title="versionAction ? t(versionAction.title) : undefined"
+        @click="versionAction?.run()"
       >
-        {{ update.version ? 'v' + update.version : '' }}
+        {{ appVersion ? 'v' + appVersion : '' }}
       </span>
-      <UpdateBadge />
+      <component :is="badge" v-for="(badge, index) in brandBadges" :key="index" />
     </div>
     <div class="side-head">
       <span data-testid="servers-heading">{{ t('app.servers') }}</span>

@@ -137,6 +137,6 @@ export function createMainWindow(ctx: AppContext, onLoaded: () => void): Browser
   })
   state.follow(win)
   win.webContents.once('did-finish-load', onLoaded)
-  void win.loadFile(paths.rendererIndex())
+  void win.loadURL(paths.rendererUrl())
   return win
 }

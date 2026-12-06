@@ -29,5 +29,6 @@
     "src/shared/**/*",
     "test/e2e/**/*.ts",
     "test/unit/**/*.ts"
-  ]
+  ],
+  "exclude": ["test/unit/renderer/**/*"]
 }

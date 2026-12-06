@@ -1,6 +1,5 @@
 // The workspace extension (index.js: Cyberdog account, teams, secret vaults, bastions) and what it gets from the
 // core. Its channels only answer the application's own page.
-import { pathToFileURL } from 'node:url'
 import { ipcMain, type IpcMainInvokeEvent } from 'electron'
 import { Client, utils as sshUtils } from 'ssh2'
 import type { AppContext } from '../../core/app-context'
@@ -16,7 +15,7 @@ export type AccountChannel = (channel: string, handler: (...args: unknown[]) => 
 
 /** Answers only the main frame of the window, showing the application's own page. */
 export function accountChannel(ctx: AppContext): AccountChannel {
-  const expected = pathToFileURL(paths.rendererIndex()).href
+  const expected = paths.rendererUrl().split(/[?#]/)[0]
   const allowed = (event: IpcMainInvokeEvent) => {
     const win = ctx.window.current
     return (

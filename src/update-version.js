@@ -1,3 +1,38 @@
+const path = require('path')
+
+const NO_INSTALL = Object.freeze({ install: false, onQuit: false })
+
+// Whether this copy can replace itself through electron-updater (`install`), and whether a downloaded update may be
+// installed silently when Cyberdog quits (`onQuit`). Everything else falls back to the release package or page.
+// - Windows: the NSIS installer edition (not the portable exe).
+// - Linux: the AppImage replaces itself; the .deb goes through dpkg/apt and asks for an administrator password,
+//   so it waits for an explicit click instead of prompting at quit.
+// - macOS: Squirrel.Mac only accepts an update signed by the same team, so ad hoc builds, translocated copies
+//   and read-only locations (a mounted DMG, an Applications folder the user cannot write to) stay manual.
+async function detectInstallSupport({ platform, env = {}, execPath, resourcesPath, readFile, canWrite, signingTeam }) {
+  if (platform === 'win32') return env.PORTABLE_EXECUTABLE_DIR ? NO_INSTALL : { install: true, onQuit: true }
+  if (platform === 'linux') {
+    if (env.APPIMAGE) return { install: true, onQuit: true }
+    let type = ''
+    try { type = String(await readFile(path.posix.join(resourcesPath, 'package-type'))).trim() } catch {}
+    return type === 'deb' ? { install: true, onQuit: false } : NO_INSTALL
+  }
+  if (platform === 'darwin') {
+    const bundle = path.posix.resolve(execPath, '../../..')
+    if (!bundle.endsWith('.app') || bundle.includes('/AppTranslocation/')) return NO_INSTALL
+    if (!await canWrite(path.posix.dirname(bundle)) || !await canWrite(bundle)) return NO_INSTALL
+    return await signingTeam(bundle) ? { install: true, onQuit: true } : NO_INSTALL
+  }
+  return NO_INSTALL
+}
+
+// `codesign -dv` output (stderr) → the signing team, '' for ad hoc or unsigned builds.
+function parseSigningTeam(output) {
+  const match = /^TeamIdentifier=(.+)$/m.exec(String(output || ''))
+  const team = match ? match[1].trim() : ''
+  return /^[A-Z0-9]{10}$/.test(team) ? team : ''
+}
+
 function isNewerVersion(latest, current) {
   const parse = value => {
     const match = /^v?(\d+)\.(\d+)\.(\d+)$/.exec(String(value))
@@ -47,4 +82,4 @@ async function openUpdatePackage({ platform, file, version, dialog, shell, app, 
   if (quitAfterOpen) app.quit()
 }
 
-module.exports = { isNewerVersion, selectUpdateAsset, openUpdatePackage }
+module.exports = { isNewerVersion, selectUpdateAsset, openUpdatePackage, detectInstallSupport, parseSigningTeam }

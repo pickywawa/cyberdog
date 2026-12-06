@@ -1,6 +1,7 @@
 name: Release
 
-# Builds the installers on every version tag and publishes them as a GitHub release.
+# Builds the installers on every version tag and publishes them as a GitHub release, with the electron-updater
+# manifests (latest*.yml, blockmaps, the macOS ZIPs) that let the installed applications update themselves.
 on:
   push:
     tags: ['v*']
@@ -41,8 +42,8 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { name: macOS, os: macos-latest, script: 'dist:mac', files: 'dist/*.dmg' }
-          - { name: Linux, os: ubuntu-latest, script: 'dist:linux', files: "dist/*.AppImage\ndist/*.deb" }
+          - { name: macOS, os: macos-latest, script: 'dist:mac', files: "dist/*.dmg\ndist/*.zip\ndist/latest-mac.yml\ndist/*.blockmap" }
+          - { name: Linux, os: ubuntu-latest, script: 'dist:linux', files: "dist/*.AppImage\ndist/*.deb\ndist/latest-linux.yml" }
           - { name: Windows, os: windows-latest, script: 'dist:win', files: "dist/*.exe\ndist/latest.yml\ndist/*.blockmap" }
     env:
       # true when the Apple signing secrets exist (not on forks): macOS is then signed with the Developer ID

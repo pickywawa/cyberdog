@@ -216,7 +216,7 @@ const q = p => `'${p.replace(/'/g, `'\\''`)}'`
 const cdCommand = p => /^\/[A-Za-z]:(\/|$)/.test(p) ? `cd "${p.slice(1).padEnd(3, '/')}"` : `cd ${q(p)}`
 const send = (...a) => win && !win.isDestroyed() && win.webContents.send(...a)
 ipcMain.handle('app:version', () => app.getVersion())
-const updater = require('./updater')({ app, ipcMain, net, shell, dialog, send, t: (...a) => t(...a), getWindow: () => win, getSettings: () => settings, isWin })
+const updater = require('./updater')({ app, ipcMain, net, shell, dialog, send, t: (...a) => t(...a), getWindow: () => win, getSettings: () => settings })
 
 async function connect(s, options = {}) {
   if(s.networkAccess&&s.networkAccess.mode!=='direct'){

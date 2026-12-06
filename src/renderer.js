@@ -633,7 +633,10 @@ async function openSettingsModal(initialPage = 'general') {
     onclick: () => api.invoke('app:update:action').catch(e => toast(errText(e), true)),
   })
   const updatesPage = settingsPage('updates', 'none',
-    settingCheck(autoDownloadInput, t('settings.auto_download'), t('settings.update_help')),
+    // same setting, shown as "install automatically" where this copy can replace itself when Cyberdog quits
+    settingCheck(autoDownloadInput,
+      t(currentUpdate?.canAutoInstall ? 'settings.update_auto_install' : 'settings.auto_download'),
+      t(currentUpdate?.canAutoInstall ? 'settings.update_auto_install_help' : 'settings.update_help')),
     updateSummary,
     updateNotes,
     h('div', { className: 'update-actions' }, updateButton))
@@ -646,7 +649,7 @@ async function openSettingsModal(initialPage = 'general') {
         : state.state === 'downloading'
           ? t('settings.update_downloading', { percent: state.percent ?? 0 })
           : state.state === 'ready'
-            ? t('settings.update_ready', { version: state.version })
+            ? t(state.installOnQuit ? 'settings.update_ready_quit' : 'settings.update_ready', { version: state.version })
             : t('settings.update_available', { version: state.version })
     updateNotes.hidden = !state.notes
     updateNotes.textContent = state.notes || ''

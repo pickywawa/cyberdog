@@ -1,6 +1,7 @@
 // Every feature adds what it brings to the shell (tabs, sidebar tools, settings pages, hooks of the server list).
 import { api } from '../services/api'
 import { toast } from '../ui/toast'
+import { registerAccount } from './account'
 import { registerActions } from './actions'
 import { registerCertificates } from './certificates'
 import { registerDashboard } from './dashboard'
@@ -21,6 +22,7 @@ import { registerSync } from './sync'
 import { registerTerminal } from './terminal'
 import { registerTransfers } from './transfers'
 import { registerTunnels } from './tunnels'
+import { registerVaults } from './vaults'
 import { openSettings } from './settings/open-settings'
 import { addSettingsPage } from './settings/settings-pages'
 import { registerShortcutsHelp } from './shortcuts'
@@ -56,6 +58,10 @@ export function registerFeatures(): void {
   registerSync()
   registerActions()
   registerWhatsNew()
+  if (!api.mas) {
+    registerAccount()
+    registerVaults()
+  }
   if (!api.mas)
     addSettingsPage({
       name: 'updates',

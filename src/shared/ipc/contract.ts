@@ -254,10 +254,10 @@ export interface InvokeContract {
   'account:sign-in': (value: Payload) => AccountState
   'account:sign-up': (value: Payload) => AccountState
   'account:verify-code': (value: Payload) => AccountState
-  'account:resend-code': () => void
-  'account:cancel-pending': () => void
-  'account:sign-out': () => void
-  'account:delete': () => void
+  'account:resend-code': () => AccountState
+  'account:cancel-pending': () => AccountState
+  'account:sign-out': () => AccountState
+  'account:delete': () => AccountState
   'teams:status': () => Payload
   'teams:refresh': () => Payload
   'teams:action': (action: string, payload?: Payload) => Payload

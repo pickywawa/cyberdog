@@ -2,7 +2,7 @@
 import crypto from 'node:crypto'
 import path from 'node:path'
 import type { AssetDraft, QuickAction } from '@shared/servers/types'
-import actionCommands from '../../../shared/actions/action-commands'
+import * as actionCommands from '../../../shared/actions/action-commands'
 import type { AppContext, Feature } from '../../core/app-context'
 import { handle } from '../../core/ipc'
 import { exec, quote } from '../../core/shell'

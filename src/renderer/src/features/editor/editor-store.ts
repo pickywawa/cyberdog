@@ -4,7 +4,7 @@
 import { markRaw, nextTick, toRaw } from 'vue'
 import { t } from '../../i18n'
 import { api } from '../../services/api'
-import { editorFileTools } from '../../services/shared-modules'
+import { languageFor } from '@shared/editor/languages'
 import { toast, toastError } from '../../ui/toast'
 import { sizeOf } from '../explorer/file-format'
 import { connectionId } from '../explorer/connection'
@@ -125,7 +125,7 @@ async function createDoc(session: ServerSession, pane: Pane, path: string): Prom
     return null
   }
   const name = nameOf(path)
-  const language = editorFileTools.languageFor(name, monaco.languages.getLanguages())
+  const language = languageFor(name, monaco.languages.getLanguages())
   const uri = monaco.Uri.from({ scheme: 'cyberdog', path: `/${crypto.randomUUID()}${path}` })
   const model = markRaw(monaco.editor.createModel(read.text, language, uri))
   const eol: LineEnding = read.eol === 'crlf' ? 'CRLF' : 'LF'

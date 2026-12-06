@@ -154,7 +154,7 @@ export interface DockerImage {
 }
 
 export interface DockerInspection {
-  rows: Array<[string, string]> | Array<Record<string, unknown>>
+  rows: Array<[key: string, value: string | string[]]>
   raw: string
 }
 

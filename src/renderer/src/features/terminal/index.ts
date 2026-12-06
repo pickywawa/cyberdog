@@ -23,6 +23,8 @@ import {
   repaintTerminals,
 } from './terminal-dock'
 
+export { runInServerTerminal } from './server-terminals'
+
 export function openLocalTerminal(): void {
   if (!localTerminalAvailable.value) return toast(t('lterm.unavailable'), true)
   const dock = createDock(null)

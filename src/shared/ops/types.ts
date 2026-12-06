@@ -13,7 +13,7 @@ export interface ServiceUnit {
   load?: string
   active: string
   sub?: string
-  description?: string
+  desc?: string
 }
 
 export type ServiceAction = 'start' | 'stop' | 'restart' | 'reload' | 'enable' | 'disable'
@@ -125,7 +125,8 @@ export interface LogLine {
 export interface LogFavorite {
   id: string
   name: string
-  source?: string
+  /** the source of the logs panel: its key, and the unit or the file it needs */
+  source?: { key: string; unit?: string; path?: string }
   text: string
   level: string
 }

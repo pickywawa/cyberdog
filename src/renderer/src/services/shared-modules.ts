@@ -3,6 +3,7 @@ import i18nModule from '@shared/i18n/i18n.js'
 import workspaceI18nModule from '@shared/i18n/workspace-i18n.js'
 import archiveModule from '@shared/files/archive.js'
 import fileToolsModule from '@shared/files/file-tools.js'
+import logsModule from '@shared/logs/logs.js'
 import shortcutsModule from '@shared/shortcuts/shortcuts.js'
 
 export interface I18nCatalog {
@@ -71,6 +72,12 @@ export interface Shortcuts {
   label(combo: string, mac: boolean): string
 }
 
+export interface LogTools {
+  /** the level of a line without one of its own (nginx, applications, docker…) */
+  levelOf(text: string): 'error' | 'warn' | 'info' | 'debug'
+}
+
+export const logTools = logsModule as unknown as LogTools
 export const fileTools = fileToolsModule as unknown as FileTools
 export const archiveTools = archiveModule as unknown as ArchiveTools
 export const shortcuts = shortcutsModule as unknown as Shortcuts

@@ -2,6 +2,8 @@
 import { api } from '../services/api'
 import { toast } from '../ui/toast'
 import { registerDashboard } from './dashboard'
+import { registerLogs } from './logs'
+import { registerServices } from './services'
 import { registerServerEditor } from './server-editor'
 import { registerServerTab } from './server-tab'
 import { registerServerViews } from './server-views'
@@ -22,6 +24,8 @@ export function registerFeatures(): void {
   registerServerViews()
   registerTerminal()
   registerDashboard()
+  registerServices()
+  registerLogs()
   if (!api.mas)
     addSettingsPage({
       name: 'updates',

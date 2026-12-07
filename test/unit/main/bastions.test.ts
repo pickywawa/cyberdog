@@ -53,8 +53,7 @@ function fixture({
   const directory = fs.mkdtempSync(path.join(os.tmpdir(), 'cyberdog-route-unit-')),
     events: Sent[] = [],
     clients: FakeClient[] = []
-  let routes: ReturnType<typeof createRoutes>,
-    version = 'ab'.repeat(32)
+  let version = 'ab'.repeat(32)
   class Client extends EventEmitter implements FakeClient {
     ended = false
     config: any
@@ -116,7 +115,7 @@ function fixture({
       this.end()
     }
   }
-  routes = createRoutes({
+  const routes = createRoutes({
     Client,
     utils: { parseKey: () => ({}) },
     authorize,

@@ -1,8 +1,6 @@
 // The interface: Vue 3 + Pinia. Each feature registers what it adds to the shell, then the data is loaded.
 import '@xterm/xterm/css/xterm.css'
-import './styles/app.css'
-import './styles/workspace.css'
-import './styles/shell.css'
+import './styles/index.css'
 import { createPinia } from 'pinia'
 import { createApp } from 'vue'
 import App from './App.vue'

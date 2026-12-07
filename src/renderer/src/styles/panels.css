@@ -1,0 +1,285 @@
+/* Controls shared by the panels of a server: chips, levels, segmented buttons, cards, tables. */
+.chips {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.chip {
+  padding: 2px 10px;
+  border-radius: 999px;
+  font-size: 12px;
+  color: var(--dim);
+}
+.chip.on {
+  background: color-mix(in srgb, var(--accent) 20%, transparent);
+  border-color: var(--accent);
+  color: var(--text);
+}
+
+/* niveaux (vert / orange / rouge) */
+.lv-ok {
+  --lv: #2fbf71;
+}
+.lv-warn {
+  --lv: #f0a030;
+}
+.lv-crit {
+  --lv: #ef4b4b;
+}
+.lv-idle {
+  --lv: #8b93a8;
+}
+b.lv-ok,
+b.lv-warn,
+b.lv-crit,
+span.lv-ok,
+span.lv-warn,
+span.lv-crit {
+  color: var(--lv);
+}
+.dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--lv);
+  flex: none;
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--lv) 22%, transparent);
+}
+
+/* tableau de bord */
+.seg {
+  display: flex;
+  gap: 2px;
+  padding: 3px;
+  background: var(--side);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+}
+.seg button {
+  flex: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  border: 0;
+  padding: 5px 6px;
+  font-size: 12px;
+  color: var(--dim);
+}
+.seg button.on {
+  background: var(--bg);
+  color: var(--text);
+  box-shadow: 0 1px 4px var(--shadow);
+}
+.dash-view {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.d-card {
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  background: var(--bg);
+}
+.d-card.slim {
+  gap: 6px;
+  padding: 10px 12px;
+}
+.d-card h4,
+.qa-results-head h4 {
+  margin: 0;
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.6px;
+  color: var(--dim);
+}
+.d-status {
+  flex-direction: row;
+  align-items: center;
+  gap: 12px;
+}
+.d-main {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+.d-main small,
+.dim {
+  color: var(--dim);
+}
+.d-main small {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.d-status > small {
+  font-size: 11px;
+  text-align: right;
+  white-space: nowrap;
+}
+.alert {
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+  padding: 7px 9px;
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--lv) 14%, transparent);
+  color: var(--text);
+}
+.alert svg {
+  color: var(--lv);
+  width: 15px;
+  height: 15px;
+  margin-top: 1px;
+}
+.ok-line {
+  color: #2fbf71;
+}
+.tiles {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+.tile-s {
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 9px 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+.tile-s small {
+  color: var(--dim);
+  font-size: 10.5px;
+}
+.tile-s b {
+  font-size: 15px;
+}
+.kv {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+/* vue globale */
+.ov-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  font-size: 12px;
+}
+.ov-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 10px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  cursor: pointer;
+}
+.ov-row:hover {
+  background: var(--hover);
+}
+.ov-metrics {
+  display: inline-flex;
+  gap: 4px;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  max-width: 190px;
+}
+.mchip {
+  font-size: 10.5px;
+  font-weight: 600;
+  padding: 1px 7px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--lv) 16%, transparent);
+  color: var(--lv);
+  white-space: nowrap;
+}
+.s-filter {
+  width: 100%;
+}
+.alert span:last-child {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.seg button span {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.lsel {
+  font: inherit;
+  color: inherit;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 5px 6px;
+  outline: none;
+  max-width: 180px;
+  min-width: 0;
+}
+.lsel:focus {
+  border-color: var(--accent);
+}
+.kvtable {
+  display: flex;
+  flex-direction: column;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  overflow: hidden;
+}
+.kvrow {
+  display: grid;
+  grid-template-columns: 100px 1fr;
+  gap: 8px;
+  padding: 6px 10px;
+  border-bottom: 1px solid var(--line);
+}
+.kvrow:last-child {
+  border-bottom: 0;
+}
+.kvrow .k {
+  color: var(--dim);
+  font-weight: 600;
+  font-size: 11.5px;
+}
+.kvrow .v {
+  white-space: pre-wrap;
+  word-break: break-all;
+  font:
+    11.5px ui-monospace,
+    Menlo,
+    Consolas,
+    monospace;
+  user-select: text;
+}
+.lsel.full {
+  max-width: none;
+  width: 100%;
+  padding: 7px 8px;
+}
+.mono {
+  font-family: ui-monospace, Menlo, Consolas, monospace;
+  font-size: 11.5px;
+}
+.mono {
+  font-family: ui-monospace, Menlo, Consolas, monospace;
+}
+button.linkish {
+  border: 0;
+  padding: 2px 4px;
+  color: var(--accent);
+  background: none;
+}
+button.linkish.on {
+  color: var(--text);
+  font-weight: 600;
+}

@@ -1,0 +1,89 @@
+/* The styles of dashboard, loaded with the rest by styles/index.css. */
+.gauges {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+.gauge {
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 10px 6px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  text-align: center;
+  min-width: 0;
+}
+.gauge small {
+  color: var(--dim);
+  font-size: 10.5px;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.ring {
+  position: relative;
+  width: 64px;
+  height: 64px;
+}
+.ring svg {
+  width: 64px;
+  height: 64px;
+}
+.ring span {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  font-weight: 700;
+  font-size: 13px;
+}
+.g-bg {
+  fill: none;
+  stroke: var(--hover);
+  stroke-width: 7;
+}
+.g-fg {
+  fill: none;
+  stroke: var(--lv);
+  stroke-width: 7;
+  stroke-linecap: round;
+  transition: stroke-dasharray 0.4s;
+}
+.bar {
+  height: 7px;
+  border-radius: 7px;
+  background: var(--hover);
+  overflow: hidden;
+}
+.bar i {
+  display: block;
+  height: 100%;
+  border-radius: 7px;
+  background: var(--lv);
+}
+.disk {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.disk small {
+  font-size: 11px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.hist {
+  display: flex;
+  align-items: flex-end;
+  gap: 3px;
+  height: 36px;
+}
+.hb {
+  width: 7px;
+  border-radius: 3px;
+  background: var(--lv);
+  opacity: 0.85;
+}

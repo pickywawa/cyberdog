@@ -1,0 +1,65 @@
+/* The styles of tunnels, loaded with the rest by styles/index.css. */
+.srv-tunnels {
+  display: inline-flex;
+  vertical-align: -2px;
+  margin-inline-start: 6px;
+  color: var(--accent);
+}
+.srv-tunnels svg {
+  width: 12px;
+  height: 12px;
+}
+.tunnel-intro {
+  margin: 0 0 10px;
+  line-height: 1.45;
+}
+.tunnel-empty {
+  display: grid;
+  gap: 8px;
+}
+.tunnel-example {
+  display: grid;
+  gap: 2px;
+  text-align: start;
+  padding: 10px 12px;
+  border: 1px dashed var(--line);
+  border-radius: 10px;
+  background: transparent;
+  color: var(--fg);
+  cursor: pointer;
+}
+.tunnel-example:hover {
+  border-color: var(--accent);
+}
+.tunnel-example small {
+  color: var(--dim);
+}
+.tunnel-row {
+  cursor: default;
+}
+.tunnel-row .mono {
+  font-family: Menlo, Consolas, monospace;
+  font-size: 11px;
+}
+.tunnel-dot {
+  flex: none;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--dim);
+  margin: 0 10px 0 4px;
+  opacity: 0.6;
+}
+.tunnel-dot.active {
+  background: #2fbf71;
+  opacity: 1;
+  box-shadow: 0 0 0 3px color-mix(in srgb, #2fbf71 25%, transparent);
+}
+.tunnel-dot.starting {
+  background: #f5a524;
+  opacity: 1;
+}
+.tunnel-dot.error {
+  background: var(--danger);
+  opacity: 1;
+}

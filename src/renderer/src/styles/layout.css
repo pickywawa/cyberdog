@@ -1,0 +1,65 @@
+/* Resize handles and the compact layout of narrow right panels. */
+/* ---------- Poignées de redimensionnement ---------- */
+.rz {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 7px;
+  cursor: col-resize;
+  z-index: 30;
+}
+.rz-left {
+  left: -4px;
+}
+#sb-rz {
+  right: -4px;
+}
+.rz:hover,
+body.resizing-x .rz:active {
+  background: color-mix(in srgb, var(--accent) 45%, transparent);
+}
+body.resizing {
+  user-select: none;
+}
+body.resizing-x {
+  cursor: col-resize;
+}
+body.resizing-y {
+  cursor: row-resize;
+}
+.pane-rz {
+  width: 5px;
+  flex: none;
+  cursor: col-resize;
+  background: var(--line);
+  transition: background 0.12s;
+}
+.pane-rz:hover {
+  background: var(--accent);
+}
+/* Compact right panels retain readable controls and details. */
+@container (max-width: 360px) {
+  .rp-head {
+    height: auto;
+    min-height: 45px;
+    flex-wrap: wrap;
+    padding-block: 6px;
+  }
+  .rp-title {
+    min-width: 100px;
+    overflow-wrap: anywhere;
+  }
+  .rp-actions {
+    flex-wrap: wrap;
+  }
+  .proc-charts {
+    grid-template-columns: 1fr;
+  }
+  .kvrow {
+    grid-template-columns: 75px minmax(0, 1fr);
+  }
+  .security-tools > input {
+    min-width: 0;
+    width: 100%;
+  }
+}

@@ -25,6 +25,3 @@ playwright-report/
 package-lock.json
 # the answers of the lab's kubectl, written by test/db-lab/kube-fixtures.py
 test/db-lab/
-
-# the stylesheets of the interface, kept as written
-src/renderer/src/styles/

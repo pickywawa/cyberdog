@@ -1,0 +1,42 @@
+/* The styles of shortcuts, loaded with the rest by styles/index.css. */
+/* Raccourcis clavier (shortcuts.js) */
+.kb-card {
+  max-height: 86vh;
+}
+.kb-list {
+  display: flex;
+  flex-direction: column;
+  overflow: auto;
+  margin: 0 -4px;
+}
+.kb-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 6px 4px;
+  border-bottom: 1px solid var(--line);
+  font-size: 13px;
+}
+.kb-row:last-child {
+  border-bottom: 0;
+}
+.kb-keys {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+.kb-keys kbd {
+  font:
+    12px/1 Menlo,
+    Consolas,
+    monospace;
+  padding: 4px 7px;
+  border-radius: 6px;
+  border: 1px solid var(--line);
+  border-bottom-width: 2px;
+  background: color-mix(in srgb, var(--bg) 70%, transparent);
+  color: var(--fg, inherit);
+  white-space: nowrap;
+}

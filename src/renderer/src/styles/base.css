@@ -1,0 +1,145 @@
+/* Base elements: page, form controls, icon buttons, scrollbars, right-to-left languages. */
+/* ---------- Base ---------- */
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  height: 100vh;
+  display: grid;
+  grid-template-columns: var(--sbw, 290px) 1fr;
+  font:
+    13px -apple-system,
+    BlinkMacSystemFont,
+    'Segoe UI',
+    'Helvetica Neue',
+    sans-serif;
+  color: var(--text);
+  background: var(--bg);
+  user-select: none;
+  overflow: hidden;
+}
+button {
+  font: inherit;
+  color: inherit;
+  background: transparent;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 5px 12px;
+  cursor: pointer;
+  -webkit-app-region: no-drag;
+  transition:
+    background 0.12s,
+    border-color 0.12s,
+    transform 0.12s;
+}
+button:hover {
+  background: var(--hover);
+}
+button.primary {
+  background: var(--grad);
+  border-color: transparent;
+  color: var(--on-accent);
+  font-weight: 600;
+}
+button.primary:hover {
+  filter: brightness(1.08);
+}
+button:disabled {
+  opacity: 0.35;
+  pointer-events: none;
+}
+input {
+  font: inherit;
+  color: inherit;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 6px 10px;
+  outline: none;
+  user-select: text;
+  transition:
+    border-color 0.12s,
+    box-shadow 0.12s;
+}
+input:focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 25%, transparent);
+}
+svg.i {
+  width: 16px;
+  height: 16px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  flex: none;
+}
+
+/* Icon buttons */
+.ib {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: 0;
+  border-radius: 7px;
+  color: var(--dim);
+}
+.ib:hover {
+  background: var(--hover);
+  color: var(--text);
+}
+.ib.lab {
+  width: auto;
+  padding: 0 10px;
+  font-weight: 500;
+}
+.ib.accent {
+  background: var(--grad);
+  color: var(--on-accent);
+}
+.ib.accent:hover {
+  filter: brightness(1.1);
+  color: var(--on-accent);
+}
+.ib [data-icon] {
+  display: inline-flex;
+}
+
+/* Scrollbars : invisibles tant qu'on ne survole pas la zone */
+::-webkit-scrollbar {
+  width: 9px;
+  height: 9px;
+}
+::-webkit-scrollbar-track,
+::-webkit-scrollbar-corner {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background-color: transparent;
+  border-radius: 9px;
+  border: 2px solid transparent;
+  background-clip: padding-box;
+  transition: background-color 0.2s;
+}
+:hover::-webkit-scrollbar-thumb {
+  background-color: var(--scroll);
+}
+::-webkit-scrollbar-thumb:hover {
+  background-color: var(--dim);
+}
+
+/* Langues RTL (arabe) : l'interface se retourne, mais terminaux, journaux et scripts restent LTR. */
+[dir='rtl'] .term-body,
+[dir='rtl'] .xterm,
+[dir='rtl'] pre,
+[dir='rtl'] code,
+[dir='rtl'] textarea {
+  direction: ltr;
+  text-align: left;
+}

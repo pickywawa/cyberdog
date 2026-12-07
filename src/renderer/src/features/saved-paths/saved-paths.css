@@ -1,0 +1,89 @@
+/* The styles of saved-paths, loaded with the rest by styles/index.css. */
+/* ---------- Chemins enregistrés ---------- */
+.pathsbox {
+  position: absolute;
+  top: 46px;
+  left: 40px;
+  width: min(460px, calc(100% - 60px));
+  max-height: 360px;
+  overflow: auto;
+  z-index: 20;
+  background: var(--menu);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  box-shadow: 0 16px 44px var(--shadow);
+  padding: 6px;
+}
+.pathsbox[hidden] {
+  display: none;
+}
+.pathsbox hr {
+  border: 0;
+  border-top: 1px solid var(--line);
+  margin: 6px 2px;
+}
+.pb-row,
+.pb-act {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 8px;
+  border-radius: 7px;
+  cursor: pointer;
+  min-width: 0;
+}
+.pb-row:hover,
+.pb-act:hover {
+  background: color-mix(in srgb, var(--accent) 20%, transparent);
+}
+.pb-row b {
+  white-space: nowrap;
+}
+.pb-path {
+  color: var(--dim);
+  font:
+    11.5px ui-monospace,
+    Menlo,
+    Consolas,
+    monospace;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  flex: 1;
+}
+.pb-act {
+  color: var(--dim);
+}
+.pb-act:hover {
+  color: var(--text);
+}
+.pb-act span:first-child,
+.ps-ic {
+  display: inline-flex;
+  color: var(--accent);
+}
+.ps-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 4px;
+}
+.ps-head h4 {
+  margin: 0;
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.6px;
+  color: var(--dim);
+}
+.ps-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 10px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  cursor: pointer;
+}
+.ps-row:hover {
+  background: var(--hover);
+}

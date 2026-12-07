@@ -1,0 +1,201 @@
+/* The styles of transfers, loaded with the rest by styles/index.css. */
+/* Transfers stay in the explorer footer; their list opens above it. */
+.status {
+  position: relative;
+  align-items: center;
+  gap: 10px;
+  height: var(--foot-h);
+  box-sizing: border-box;
+  padding-top: 0;
+  padding-bottom: 0;
+}
+.status > span {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.status > span:last-child {
+  text-align: right;
+}
+.transfer-widget {
+  position: relative;
+  flex: 0 1 340px;
+  min-width: 100px;
+}
+.transfer-summary {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  position: relative;
+  padding: 3px 5px 8px;
+  font-size: 11px;
+}
+.transfer-summary svg,
+.transfer-heading svg {
+  width: 14px;
+  height: 14px;
+}
+.transfer-name {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  flex: 1;
+  min-width: 0;
+  text-align: left;
+}
+.transfer-summary progress {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  height: 3px;
+}
+.transfer-widget progress {
+  width: 100%;
+  accent-color: var(--accent);
+}
+.transfer-popover {
+  display: none;
+  position: absolute;
+  bottom: 100%;
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(420px, 75vw);
+  max-height: 360px;
+  overflow: auto;
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--side);
+  box-shadow: 0 8px 30px #0005;
+  z-index: 80;
+  color: var(--text);
+}
+.transfer-widget.expanded .transfer-popover {
+  display: block;
+}
+.transfer-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.transfer-row {
+  padding: 10px 0;
+  border-bottom: 1px solid var(--line);
+}
+.transfer-row small {
+  display: block;
+}
+
+/* ---------- File de transferts ---------- */
+.transfer-popover {
+  width: min(460px, 80vw);
+  max-height: 420px;
+}
+.transfer-tabs {
+  display: flex;
+  gap: 4px;
+  margin: 8px 0 2px;
+}
+.transfer-actions {
+  display: flex;
+  gap: 4px;
+}
+.transfer-tools {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  flex: none;
+}
+.transfer-tools .ib {
+  width: 22px;
+  height: 22px;
+}
+.transfer-tools .ib svg {
+  width: 13px;
+  height: 13px;
+}
+.transfer-priority {
+  font: inherit;
+  font-size: 11px;
+  padding: 1px 4px;
+  border-radius: 6px;
+  border: 1px solid var(--line);
+  background: var(--bg);
+  color: var(--text);
+}
+.transfer-empty {
+  display: block;
+  padding: 14px 0 6px;
+  text-align: center;
+}
+.transfer-summary.asking {
+  color: var(--accent);
+  font-weight: 600;
+}
+
+/* ---------- Fichier déjà présent ---------- */
+.conflict-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 70;
+  background: rgba(0, 0, 0, 0.4);
+  backdrop-filter: blur(3px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.conflict-card {
+  width: 470px;
+}
+.conflict-file {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+.conflict-file b,
+.conflict-file small {
+  overflow-wrap: anywhere;
+}
+.conflict-sides {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+.conflict-side {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding: 10px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  font-size: 12px;
+}
+.conflict-newer {
+  color: var(--accent);
+  font-weight: 600;
+}
+.conflict-choices {
+  display: grid;
+  gap: 6px;
+}
+.conflict-card label.check {
+  flex-direction: row;
+  align-items: center;
+  gap: 8px;
+  color: var(--text);
+  font-size: 12.5px;
+}
+.conflict-card label.check.disabled {
+  opacity: 0.45;
+}
+.conflict-card input[type='radio'],
+.conflict-card input[type='checkbox'] {
+  width: 15px;
+  height: 15px;
+  accent-color: var(--accent);
+}

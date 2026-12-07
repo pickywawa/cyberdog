@@ -1,0 +1,57 @@
+/* The styles of config-transfer, loaded with the rest by styles/index.css. */
+/* Configuration bundle selector */
+.config-card {
+  width: min(560px, calc(100vw - 40px));
+  max-height: calc(100vh - 48px);
+}
+.config-card .note {
+  margin: 0;
+}
+.config-sections {
+  overflow: auto;
+  min-height: 0;
+}
+.config-section {
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  margin-bottom: 8px;
+}
+.config-section > summary {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px;
+  cursor: pointer;
+  background: var(--side);
+  border-radius: 8px;
+}
+.config-section > summary::before {
+  content: '▸';
+  color: var(--dim);
+}
+.config-section[open] > summary::before {
+  content: '▾';
+}
+.config-section > summary label {
+  flex: 1;
+  color: var(--text);
+  cursor: pointer;
+}
+.config-card .config-item {
+  padding: 8px 12px 8px 36px;
+  cursor: pointer;
+  border-top: 1px solid var(--line);
+}
+.config-item > span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.config-item small {
+  display: block;
+  font-size: 11px;
+  margin-top: 3px;
+}
+.config-card input[type='checkbox'] {
+  accent-color: var(--accent);
+  flex: none;
+}

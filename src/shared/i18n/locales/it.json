@@ -239,6 +239,8 @@
   "keys.unlock": "Sblocca chiave privata SSH",
   "keys.passphrase_unlock": "Passphrase della chiave privata",
   "keys.unlock_failed": "Impossibile sbloccare la chiave privata con questa passphrase.",
+  "keys.type_pq": "ML-DSA-44 + Ed25519 (post-quantistica)",
+  "keys.unsupported_type": "Cyberdog non supporta questo tipo di chiave SSH.",
   "perm.current_owner": "Proprietario attuale",
   "perm.owner": "Proprietario",
   "perm.group": "Gruppo",

@@ -1,0 +1,486 @@
+diff --git a/node_modules/ssh2/lib/client.js b/node_modules/ssh2/lib/client.js
+index 7291c2c..4e0537c 100644
+--- a/node_modules/ssh2/lib/client.js
++++ b/node_modules/ssh2/lib/client.js
+@@ -263,7 +263,7 @@ class Client extends EventEmitter {
+         // OpenSSH's newer format only stores 1 key for now
+         privateKey = privateKey[0];
+       }
+-      if (privateKey.getPrivatePEM() === null) {
++      if (!privateKey.isPrivateKey()) {
+         throw new Error(
+           'privateKey value does not contain a (valid) private key'
+         );
+diff --git a/node_modules/ssh2/lib/keygen.js b/node_modules/ssh2/lib/keygen.js
+index 570c90e..6fdf7f6 100644
+--- a/node_modules/ssh2/lib/keygen.js
++++ b/node_modules/ssh2/lib/keygen.js
+@@ -12,6 +12,7 @@ const { Ber } = require('asn1');
+ const bcrypt_pbkdf = require('bcrypt-pbkdf').pbkdf;
+ 
+ const { CIPHER_INFO } = require('./protocol/crypto.js');
++const { MLDSA44_ED25519, mldsa44Ed25519Keys } = require('./protocol/pq.js');
+ 
+ const SALT_LEN = 16;
+ const DEFAULT_ROUNDS = 16;
+@@ -67,8 +68,35 @@ function makeArgs(type, opts) {
+   }
+ }
+ 
++const sshString = (buf) => {
++  const len = Buffer.allocUnsafe(4);
++  len.writeUInt32BE(buf.length, 0);
++  return [len, buf];
++};
++
++// ssh-mldsa44-ed25519 (pq.js): OpenSSH blobs directly, without DER
++function generateMLDSA44Ed25519() {
++  const { publicKey, secret } = mldsa44Ed25519Keys();
++  /*
++    OpenSSH ssh-mldsa44-ed25519 public key:
++      string  "ssh-mldsa44-ed25519"
++      string  public key (ML-DSA-44 || Ed25519)
++    private key: the public key, then
++      string  private key (ML-DSA-44 seed || Ed25519 seed)
++  */
++  const pub = Buffer.concat([
++    ...sshString(Buffer.from(MLDSA44_ED25519)),
++    ...sshString(publicKey),
++  ]);
++  const priv = Buffer.concat([pub, ...sshString(secret)]);
++  secret.fill(0);
++  return { pub, priv };
++}
++
+ function parseDERs(keyType, pub, priv) {
+   switch (keyType) {
++    case 'mldsa44-ed25519':
++      return { sshName: MLDSA44_ED25519, priv, pub };
+     case 'rsa': {
+       // Note: we don't need to parse the public key since the PKCS8 private key
+       // already includes the public key parameters
+@@ -561,6 +589,16 @@ module.exports = {
+     }
+     if (typeof cb !== 'function')
+       cb = noop;
++    if (keyType === 'mldsa44-ed25519') {
++      let ret;
++      try {
++        const { pub, priv } = generateMLDSA44Ed25519();
++        ret = convertKeys(keyType, pub, priv, opts);
++      } catch (ex) {
++        return process.nextTick(cb, ex);
++      }
++      return process.nextTick(cb, null, ret);
++    }
+     const args = makeArgs(keyType, opts);
+     generateKeyPair_(...args, (err, pub, priv) => {
+       if (err)
+@@ -575,6 +613,10 @@ module.exports = {
+     });
+   },
+   generateKeyPairSync: (keyType, opts) => {
++    if (keyType === 'mldsa44-ed25519') {
++      const { pub, priv } = generateMLDSA44Ed25519();
++      return convertKeys(keyType, pub, priv, opts);
++    }
+     const args = makeArgs(keyType, opts);
+     const { publicKey: pub, privateKey: priv } = generateKeyPairSync_(...args);
+     return convertKeys(args[0], pub, priv, opts);
+diff --git a/node_modules/ssh2/lib/protocol/constants.js b/node_modules/ssh2/lib/protocol/constants.js
+index ad77592..5d2a6ec 100644
+--- a/node_modules/ssh2/lib/protocol/constants.js
++++ b/node_modules/ssh2/lib/protocol/constants.js
+@@ -51,6 +51,8 @@ const DEFAULT_KEX = [
+ if (curve25519Supported) {
+   DEFAULT_KEX.unshift('curve25519-sha256');
+   DEFAULT_KEX.unshift('curve25519-sha256@libssh.org');
++  // post-quantum hybrid first, as OpenSSH 10 prefers it (pq.js)
++  DEFAULT_KEX.unshift('mlkem768x25519-sha256');
+ }
+ const SUPPORTED_KEX = DEFAULT_KEX.concat([
+   // https://tools.ietf.org/html/rfc4419#section-4
+@@ -71,6 +73,9 @@ const DEFAULT_SERVER_HOST_KEY = [
+ ];
+ if (eddsaSupported)
+   DEFAULT_SERVER_HOST_KEY.unshift('ssh-ed25519');
++// Post-quantum host keys come last: a server keeps the host key users already trust when it has others (pq.js)
++if (eddsaSupported)
++  DEFAULT_SERVER_HOST_KEY.push('ssh-mldsa44-ed25519');
+ const SUPPORTED_SERVER_HOST_KEY = DEFAULT_SERVER_HOST_KEY.concat([
+   'ssh-dss',
+ ]);
+diff --git a/node_modules/ssh2/lib/protocol/kex.js b/node_modules/ssh2/lib/protocol/kex.js
+index 811e631..f04c2ed 100644
+--- a/node_modules/ssh2/lib/protocol/kex.js
++++ b/node_modules/ssh2/lib/protocol/kex.js
+@@ -31,6 +31,7 @@ const {
+   MAC_INFO,
+ } = require('./crypto.js');
+ const { parseDERKey } = require('./keyParser.js');
++const { mlkem768x25519Client, mlkem768x25519Server } = require('./pq.js');
+ const {
+   bufferFill,
+   bufferParser,
+@@ -1276,6 +1277,40 @@ const createKeyExchange = (() => {
+     }
+   }
+ 
++  // mlkem768x25519-sha256: the client sends its ML-KEM-768 and X25519 public keys, the server replies with the ML-KEM
++  // ciphertext and its X25519 public key; K is the SHA-256 of both shared secrets (see pq.js)
++  class MlKem768X25519Exchange extends KeyExchange {
++    constructor(...args) {
++      super(...args);
++
++      this.type = 'mlkem768x25519';
++      this.hashName = 'sha256';
++      this._client = null;
++      this._reply = null;
++    }
++    getPublicKey() {
++      if (this._protocol._server)
++        return this._reply;
++      if (!this._client)
++        this._client = mlkem768x25519Client();
++      return this._client.publicKey;
++    }
++    convertPublicKey(key) {
++      return key;
++    }
++    computeSecret(otherPublicKey) {
++      try {
++        if (!this._protocol._server)
++          return this._client.secret(otherPublicKey);
++        const { reply, secret } = mlkem768x25519Server(otherPublicKey);
++        this._reply = reply;
++        return secret;
++      } catch (ex) {
++        return ex;
++      }
++    }
++  }
++
+   class Curve25519Exchange extends KeyExchange {
+     constructor(hashName, ...args) {
+       super(...args);
+@@ -1587,6 +1622,8 @@ const createKeyExchange = (() => {
+     if (typeof kexType === 'string') {
+       args = [negotiated, ...args];
+       switch (kexType) {
++        case 'mlkem768x25519-sha256':
++          return new MlKem768X25519Exchange(...args);
+         case 'curve25519-sha256':
+         case 'curve25519-sha256@libssh.org':
+           if (!curve25519Supported)
+diff --git a/node_modules/ssh2/lib/protocol/keyParser.js b/node_modules/ssh2/lib/protocol/keyParser.js
+index a276c1a..7e17867 100644
+--- a/node_modules/ssh2/lib/protocol/keyParser.js
++++ b/node_modules/ssh2/lib/protocol/keyParser.js
+@@ -21,6 +21,14 @@ const { Ber } = require('asn1');
+ const bcrypt_pbkdf = require('bcrypt-pbkdf').pbkdf;
+ 
+ const { CIPHER_INFO } = require('./crypto.js');
++const {
++  MLDSA44_ED25519,
++  MLDSA44_ED25519_PUBLIC,
++  MLDSA44_ED25519_SECRET,
++  mldsa44Ed25519Keys,
++  mldsa44Ed25519Sign,
++  mldsa44Ed25519Verify,
++} = require('./pq.js');
+ const { eddsaSupported, SUPPORTED_CIPHER } = require('./constants.js');
+ const {
+   bufferSlice,
+@@ -35,6 +43,7 @@ const SYM_PRIV_PEM = Symbol('Private key PEM');
+ const SYM_PUB_PEM = Symbol('Public key PEM');
+ const SYM_PUB_SSH = Symbol('Public key SSH');
+ const SYM_DECRYPTED = Symbol('Decrypted Key');
++const SYM_SECRET = Symbol('Raw private key');
+ 
+ // Create OpenSSL cipher name -> SSH cipher name conversion table
+ const CIPHER_INFO_OPENSSL = Object.create(null);
+@@ -452,6 +461,50 @@ const BaseKey = {
+ };
+ 
+ 
++// ssh-mldsa44-ed25519 keys have no PEM form: they sign and verify with pq.js
++function genOpenSSHMLDSA44Ed25519Pub(pub) {
++  const type = Buffer.from(MLDSA44_ED25519);
++  const publicKey = Buffer.allocUnsafe(4 + type.length + 4 + pub.length);
++  writeUInt32BE(publicKey, type.length, 0);
++  publicKey.set(type, 4);
++  writeUInt32BE(publicKey, pub.length, 4 + type.length);
++  publicKey.set(pub, 4 + type.length + 4);
++  return publicKey;
++}
++
++function MLDSA44_Ed25519_Key(comment, pub, secret, decrypted) {
++  this.type = MLDSA44_ED25519;
++  this.comment = comment;
++  this[SYM_PRIV_PEM] = null;
++  this[SYM_PUB_PEM] = null;
++  this[SYM_PUB_SSH] = genOpenSSHMLDSA44Ed25519Pub(pub);
++  this[SYM_HASH_ALGO] = null;
++  this[SYM_DECRYPTED] = decrypted;
++  this[SYM_SECRET] = secret;
++  this._pub = pub;
++}
++MLDSA44_Ed25519_Key.prototype = Object.assign(Object.create(BaseKey), {
++  sign(data) {
++    if (this[SYM_SECRET] === null)
++      return new Error('No private key available');
++    try {
++      return mldsa44Ed25519Sign(this[SYM_SECRET], data);
++    } catch (ex) {
++      return ex;
++    }
++  },
++  verify(data, signature) {
++    try {
++      return mldsa44Ed25519Verify(this._pub, data, signature);
++    } catch (ex) {
++      return ex;
++    }
++  },
++  isPrivateKey() {
++    return (this[SYM_SECRET] !== null);
++  },
++});
++
+ function OpenSSH_Private(type, comment, privPEM, pubPEM, pubSSH, algo,
+                          decrypted) {
+   this.type = type;
+@@ -638,6 +691,7 @@ OpenSSH_Private.prototype = BaseKey;
+     let i;
+     let oid;
+     for (i = 0; i < nkeys; ++i) {
++      let pqKey;
+       let algo;
+       let privPEM;
+       let pubPEM;
+@@ -736,6 +790,22 @@ OpenSSH_Private.prototype = BaseKey;
+           algo = null;
+           break;
+         }
++        case MLDSA44_ED25519: {
++          /*
++            string  public key (ML-DSA-44 || Ed25519)
++            string  private key (ML-DSA-44 seed || Ed25519 seed)
++          */
++          const pub = readString(data, data._pos);
++          if (pub === undefined || pub.length !== MLDSA44_ED25519_PUBLIC)
++            return new Error('Malformed OpenSSH private key');
++          const secret = readString(data, data._pos);
++          if (secret === undefined || secret.length !== MLDSA44_ED25519_SECRET)
++            return new Error('Malformed OpenSSH private key');
++          if (!mldsa44Ed25519Keys(secret).publicKey.equals(pub))
++            return new Error('Malformed OpenSSH private key');
++          pqKey = { pub, secret: Buffer.from(secret) };
++          break;
++        }
+         case 'ecdsa-sha2-nistp256':
+           algo = 'sha256';
+           oid = '1.2.840.10045.3.1.7';
+@@ -779,10 +849,11 @@ OpenSSH_Private.prototype = BaseKey;
+       if (privComment === undefined)
+         return new Error('Malformed OpenSSH private key');
+ 
+-      keys.push(
+-        new OpenSSH_Private(type, privComment, privPEM, pubPEM, pubSSH, algo,
+-                            decrypted)
+-      );
++      keys.push(pqKey
++        ? new MLDSA44_Ed25519_Key(privComment, pqKey.pub, pqKey.secret,
++                                  decrypted)
++        : new OpenSSH_Private(type, privComment, privPEM, pubPEM, pubSSH, algo,
++                              decrypted));
+     }
+     let cnt = 0;
+     for (i = data._pos; i < data.length; ++i) {
+@@ -1189,7 +1260,7 @@ OpenSSH_Public.prototype = BaseKey;
+ {
+   let regexp;
+   if (eddsaSupported)
+-    regexp = /^(((?:ssh-(?:rsa|dss|ed25519))|ecdsa-sha2-nistp(?:256|384|521))(?:-cert-v0[01]@openssh.com)?) ([A-Z0-9a-z/+=]+)(?:$|\s+([\S].*)?)$/;
++    regexp = /^(((?:ssh-(?:rsa|dss|ed25519|mldsa44-ed25519))|ecdsa-sha2-nistp(?:256|384|521))(?:-cert-v0[01]@openssh.com)?) ([A-Z0-9a-z/+=]+)(?:$|\s+([\S].*)?)$/;
+   else
+     regexp = /^(((?:ssh-(?:rsa|dss))|ecdsa-sha2-nistp(?:256|384|521))(?:-cert-v0[01]@openssh.com)?) ([A-Z0-9a-z/+=]+)(?:$|\s+([\S].*)?)$/;
+   OpenSSH_Public.parse = (str) => {
+@@ -1358,6 +1429,14 @@ function parseDER(data, baseType, comment, fullType) {
+       algo = null;
+       break;
+     }
++    case MLDSA44_ED25519: {
++      const pub = readString(data, data._pos || 0);
++      if (pub === undefined || pub.length !== MLDSA44_ED25519_PUBLIC)
++        return new Error('Malformed OpenSSH public key');
++      const key = new MLDSA44_Ed25519_Key(comment, pub, null, false);
++      key.type = fullType;
++      return key;
++    }
+     case 'ecdsa-sha2-nistp256':
+       algo = 'sha256';
+       oid = '1.2.840.10045.3.1.7';
+@@ -1399,6 +1478,7 @@ function isSupportedKeyType(type) {
+     case 'ecdsa-sha2-nistp521':
+       return true;
+     case 'ssh-ed25519':
++    case MLDSA44_ED25519:
+       if (eddsaSupported)
+         return true;
+     // FALLTHROUGH
+diff --git a/node_modules/ssh2/lib/protocol/pq.js b/node_modules/ssh2/lib/protocol/pq.js
+new file mode 100644
+index 0000000..20a4357
+--- /dev/null
++++ b/node_modules/ssh2/lib/protocol/pq.js
+@@ -0,0 +1,136 @@
++// Post-quantum algorithms of OpenSSH 10 (added to ssh2 by Cyberdog):
++//   - mlkem768x25519-sha256, the hybrid ML-KEM-768 + X25519 key exchange
++//     (draft-ietf-sshm-mlkem-hybrid-kex, OpenSSH kexmlkem768x25519.c)
++//   - ssh-mldsa44-ed25519, the composite ML-DSA-44 + Ed25519 keys and signatures
++//     (draft-miller-sshm-mldsa44-ed25519-composite-sigs, OpenSSH ssh-mldsa-eddsa.c)
++// ML-KEM and ML-DSA come from @noble/post-quantum (pure JavaScript, audited), X25519 and Ed25519 from Node.
++'use strict';
++
++const {
++  createHash,
++  createPrivateKey,
++  createPublicKey,
++  diffieHellman,
++  generateKeyPairSync,
++  randomBytes,
++  sign,
++  verify,
++} = require('crypto');
++const { ml_kem768 } = require('@noble/post-quantum/ml-kem.js');
++const { ml_dsa44 } = require('@noble/post-quantum/ml-dsa.js');
++
++const X25519_SPKI = Buffer.from('302a300506032b656e032100', 'hex');
++const ED25519_SPKI = Buffer.from('302a300506032b6570032100', 'hex');
++const ED25519_PKCS8 = Buffer.from('302e020100300506032b657004220420', 'hex');
++const rawPublic = (key) => key.export({ type: 'spki', format: 'der' }).subarray(-32);
++
++// mlkem768x25519-sha256 ----------------------------------------------------------------------------------------------
++
++const MLKEM768_PUBLIC = 1184;
++const MLKEM768_CIPHERTEXT = 1088;
++
++function x25519Secret(privateKey, peer) {
++  const publicKey = createPublicKey({ key: Buffer.concat([X25519_SPKI, peer]), format: 'der', type: 'spki' });
++  const secret = diffieHellman({ privateKey, publicKey });
++  if (secret.every((byte) => byte === 0))
++    throw new Error('Invalid X25519 public key');
++  return secret;
++}
++
++// K = SHA-256(ML-KEM shared secret || X25519 shared secret), encoded as a string (not an mpint)
++const hybridSecret = (kem, ecdh) => createHash('sha256').update(kem).update(ecdh).digest();
++
++/** client side: C_INIT = ML-KEM-768 public key || X25519 public key */
++function mlkem768x25519Client() {
++  const kem = ml_kem768.keygen();
++  const ecdh = generateKeyPairSync('x25519');
++  return {
++    publicKey: Buffer.concat([kem.publicKey, rawPublic(ecdh.publicKey)]),
++    /** S_REPLY = ML-KEM-768 ciphertext || X25519 public key */
++    secret(reply) {
++      if (reply.length !== MLKEM768_CIPHERTEXT + 32)
++        throw new Error('Invalid mlkem768x25519 server reply');
++      const kemSecret = ml_kem768.decapsulate(reply.subarray(0, MLKEM768_CIPHERTEXT), kem.secretKey);
++      return hybridSecret(kemSecret, x25519Secret(ecdh.privateKey, reply.subarray(MLKEM768_CIPHERTEXT)));
++    },
++  };
++}
++
++/** server side: encapsulates to the client's keys, returns S_REPLY and K */
++function mlkem768x25519Server(init) {
++  if (init.length !== MLKEM768_PUBLIC + 32)
++    throw new Error('Invalid mlkem768x25519 client key');
++  const { cipherText, sharedSecret } = ml_kem768.encapsulate(init.subarray(0, MLKEM768_PUBLIC));
++  const ecdh = generateKeyPairSync('x25519');
++  return {
++    reply: Buffer.concat([cipherText, rawPublic(ecdh.publicKey)]),
++    secret: hybridSecret(sharedSecret, x25519Secret(ecdh.privateKey, init.subarray(MLKEM768_PUBLIC))),
++  };
++}
++
++// ssh-mldsa44-ed25519 ------------------------------------------------------------------------------------------------
++
++const MLDSA44_ED25519 = 'ssh-mldsa44-ed25519';
++const MLDSA44_PUBLIC = 1312;
++const MLDSA44_SIGNATURE = 2420;
++const SEED = 32;
++/** public key: ML-DSA-44 public key || Ed25519 public key */
++const MLDSA44_ED25519_PUBLIC = MLDSA44_PUBLIC + 32;
++/** private key: ML-DSA-44 seed || Ed25519 seed */
++const MLDSA44_ED25519_SECRET = SEED + SEED;
++/** signature: ML-DSA-44 signature || Ed25519 signature */
++const MLDSA44_ED25519_SIGNATURE = MLDSA44_SIGNATURE + 64;
++const COMPOSITE_PREFIX = Buffer.from('CompositeAlgorithmSignatures2025');
++const COMPOSITE_LABEL = Buffer.from('COMPSIG-MLDSA44-Ed25519-SHA512');
++
++const ed25519Private = (seed) =>
++  createPrivateKey({ key: Buffer.concat([ED25519_PKCS8, seed]), format: 'der', type: 'pkcs8' });
++
++/** M' of draft-ietf-lamps-pq-composite-sigs, with an empty context as OpenSSH signs */
++const representative = (data) =>
++  Buffer.concat([COMPOSITE_PREFIX, COMPOSITE_LABEL, Buffer.from([0]), createHash('sha512').update(data).digest()]);
++
++/** the public key of 64 bytes of seeds (new random seeds when none are given) */
++function mldsa44Ed25519Keys(secret = randomBytes(MLDSA44_ED25519_SECRET)) {
++  if (secret.length !== MLDSA44_ED25519_SECRET)
++    throw new Error('Invalid ssh-mldsa44-ed25519 private key');
++  const { publicKey } = ml_dsa44.keygen(secret.subarray(0, SEED));
++  const edPublic = rawPublic(createPublicKey(ed25519Private(secret.subarray(SEED))));
++  return { publicKey: Buffer.concat([publicKey, edPublic]), secret };
++}
++
++function mldsa44Ed25519Sign(secret, data) {
++  const message = representative(data);
++  const { secretKey } = ml_dsa44.keygen(secret.subarray(0, SEED));
++  try {
++    const pq = ml_dsa44.sign(message, secretKey, { context: COMPOSITE_LABEL });
++    return Buffer.concat([pq, sign(null, message, ed25519Private(secret.subarray(SEED)))]);
++  } finally {
++    secretKey.fill(0);
++  }
++}
++
++function mldsa44Ed25519Verify(publicKey, data, signature) {
++  if (publicKey.length !== MLDSA44_ED25519_PUBLIC || signature.length !== MLDSA44_ED25519_SIGNATURE)
++    return false;
++  const message = representative(data);
++  const edPublic = createPublicKey({
++    key: Buffer.concat([ED25519_SPKI, publicKey.subarray(MLDSA44_PUBLIC)]),
++    format: 'der',
++    type: 'spki',
++  });
++  return ml_dsa44.verify(signature.subarray(0, MLDSA44_SIGNATURE), message, publicKey.subarray(0, MLDSA44_PUBLIC),
++                         { context: COMPOSITE_LABEL })
++    && verify(null, message, edPublic, signature.subarray(MLDSA44_SIGNATURE));
++}
++
++module.exports = {
++  MLDSA44_ED25519,
++  MLDSA44_ED25519_PUBLIC,
++  MLDSA44_ED25519_SECRET,
++  mldsa44Ed25519Keys,
++  mldsa44Ed25519Sign,
++  mldsa44Ed25519Verify,
++  mlkem768x25519Client,
++  mlkem768x25519Server,
++};
+diff --git a/node_modules/ssh2/lib/server.js b/node_modules/ssh2/lib/server.js
+index 306d658..b4174aa 100644
+--- a/node_modules/ssh2/lib/server.js
++++ b/node_modules/ssh2/lib/server.js
+@@ -253,7 +253,7 @@ class Server extends EventEmitter {
+         privateKey = privateKey[0];
+       }
+ 
+-      if (privateKey.getPrivatePEM() === null)
++      if (!privateKey.isPrivateKey())
+         throw new Error('privateKey value contains an invalid private key');
+ 
+       // Discard key if we already found a key of the same type

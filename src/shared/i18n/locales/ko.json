@@ -613,6 +613,8 @@
   "keys.unlock": "SSH 개인 키 잠금 해제",
   "keys.passphrase_unlock": "개인 키 암호 문구",
   "keys.unlock_failed": "이 암호 문구로 개인 키의 잠금을 해제할 수 없습니다.",
+  "keys.type_pq": "ML-DSA-44 + Ed25519 (양자 내성)",
+  "keys.unsupported_type": "Cyberdog은 이 유형의 SSH 키를 지원하지 않습니다.",
   "perm.current_owner": "현재 소유자",
   "perm.owner": "소유자",
   "perm.group": "그룹",

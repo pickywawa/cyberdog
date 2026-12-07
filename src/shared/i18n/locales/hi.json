@@ -613,6 +613,8 @@
   "keys.unlock": "SSH निजी कुंजी अनलॉक करें",
   "keys.passphrase_unlock": "निजी कुंजी का पासफ़्रेज़",
   "keys.unlock_failed": "इस पासफ़्रेज़ से निजी कुंजी अनलॉक नहीं हो सकी।",
+  "keys.type_pq": "ML-DSA-44 + Ed25519 (पोस्ट-क्वांटम)",
+  "keys.unsupported_type": "Cyberdog इस प्रकार की SSH कुंजी का समर्थन नहीं करता।",
   "perm.current_owner": "वर्तमान स्वामी",
   "perm.owner": "स्वामी",
   "perm.group": "समूह",

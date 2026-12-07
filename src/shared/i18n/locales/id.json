@@ -613,6 +613,8 @@
   "keys.unlock": "Buka kunci privat SSH",
   "keys.passphrase_unlock": "Frasa sandi kunci privat",
   "keys.unlock_failed": "Kunci privat tidak dapat dibuka dengan frasa sandi ini.",
+  "keys.type_pq": "ML-DSA-44 + Ed25519 (pascakuantum)",
+  "keys.unsupported_type": "Cyberdog tidak mendukung jenis kunci SSH ini.",
   "perm.current_owner": "Pemilik saat ini",
   "perm.owner": "Pemilik",
   "perm.group": "Grup",

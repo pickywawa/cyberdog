@@ -613,6 +613,8 @@
   "keys.unlock": "Разблокировать закрытый SSH-ключ",
   "keys.passphrase_unlock": "Парольная фраза закрытого ключа",
   "keys.unlock_failed": "Не удалось разблокировать закрытый ключ с этой парольной фразой.",
+  "keys.type_pq": "ML-DSA-44 + Ed25519 (постквантовый)",
+  "keys.unsupported_type": "Cyberdog не поддерживает этот тип SSH-ключа.",
   "perm.current_owner": "Текущий владелец",
   "perm.owner": "Владелец",
   "perm.group": "Группа",

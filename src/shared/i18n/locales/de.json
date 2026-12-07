@@ -239,6 +239,8 @@
   "keys.unlock": "Privaten SSH-Schlüssel entsperren",
   "keys.passphrase_unlock": "Passphrase des privaten Schlüssels",
   "keys.unlock_failed": "Der private Schlüssel konnte mit dieser Passphrase nicht entsperrt werden.",
+  "keys.type_pq": "ML-DSA-44 + Ed25519 (Post-Quanten)",
+  "keys.unsupported_type": "Cyberdog unterstützt diesen SSH-Schlüsseltyp nicht.",
   "perm.current_owner": "Aktueller Eigentümer",
   "perm.owner": "Eigentümer",
   "perm.group": "Gruppe",

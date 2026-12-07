@@ -613,6 +613,8 @@
   "keys.unlock": "فتح قفل مفتاح SSH الخاص",
   "keys.passphrase_unlock": "عبارة مرور المفتاح الخاص",
   "keys.unlock_failed": "تعذّر فتح المفتاح الخاص بعبارة المرور هذه.",
+  "keys.type_pq": "ML-DSA-44 + Ed25519 (ما بعد الكم)",
+  "keys.unsupported_type": "لا يدعم Cyberdog هذا النوع من مفاتيح SSH.",
   "perm.current_owner": "المالك الحالي",
   "perm.owner": "المالك",
   "perm.group": "المجموعة",

@@ -57,7 +57,9 @@ check `app.getPath('userData')` before the app is ready.
   with Docker, databases, certificates and a fake `kubectl`); it is skipped when the lab is down. With
   `CYBERDOG_SHOTS=<folder>` it saves the screenshots of the site's tour: convert them with
   `cwebp -q 86 -m 6 <name>.png -o site/assets/tour/<name>.webp` (the steps are listed in `site/app.js`).
-- Everything is TypeScript: unit tests are Vitest files in `test/unit/{main,renderer,shared}`. Tests ported from the
-  former JavaScript scripts start with `// @ts-nocheck -- ported JavaScript scenario: …` and have loosened lint rules.
+- Everything is TypeScript, tests included: Vitest files in `test/unit/{main,renderer,shared}`, one named case per
+  behaviour (`describe` for a scenario whose cases follow each other). The main-process specs may use `any` for
+  loose data; `test/unit/main/ipc-harness.ts` drives the IPC handlers against stub commands and
+  `storage-harness.ts` the storage facades against fake servers.
 - A Mac App Store stub (`build/mas/stubs`) is loaded in place of the module it replaces: it exports the same names,
   and its relative imports resolve from the replaced module's folder.

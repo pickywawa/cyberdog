@@ -58,7 +58,7 @@ module.exports = tseslint.config(
     rules: { 'max-lines-per-function': 'off', 'max-nested-callbacks': 'off', 'max-lines': 'off' },
   },
   {
-    // the specs ported from the node test scripts check loose data (kubectl JSON, ps output…)
+    // the main-process specs check loose data (kubectl JSON, ps output, fake servers' requests…)
     files: ['test/unit/shared/**/*.ts', 'test/unit/main/**/*.ts', 'test/integration/**/*.ts'],
     rules: {
       '@typescript-eslint/no-explicit-any': 'off',
@@ -67,10 +67,6 @@ module.exports = tseslint.config(
       complexity: 'off',
       'max-depth': 'off',
       'no-nested-ternary': 'off',
-      // their state is declared the JavaScript way: one `let` for values the scenario changes and some it does not
-      'prefer-const': 'off',
-      // the storage scenarios drive fake servers (S3, Azure, WebDAV, drives, proxies) written as loose JavaScript
-      '@typescript-eslint/ban-ts-comment': ['error', { 'ts-nocheck': 'allow-with-description' }],
     },
   },
   prettier,

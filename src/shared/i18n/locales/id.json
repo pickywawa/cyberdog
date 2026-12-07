@@ -1589,5 +1589,22 @@
   "palette.none": "Tidak ada perintah yang cocok",
   "palette.empty": "Belum ada perintah: yang dijalankan di terminal ini muncul di sini",
   "palette.hint": "Enter: ketik · {mod}+Enter: jalankan · Esc: tutup",
-  "palette.clear": "Hapus riwayat"
+  "palette.clear": "Hapus riwayat",
+  "notify.setting": "Beri tahu saat tugas panjang selesai",
+  "notify.setting_help": "Notifikasi sistem saat transfer, aksi cepat, sinkronisasi, atau perintah terminal selama 10 detik atau lebih selesai ketika Cyberdog berada di latar belakang.",
+  "notify.transfers": "Transfer selesai",
+  "notify.transfers_done_one": "{n} berkas ditransfer",
+  "notify.transfers_done": "{n} berkas ditransfer",
+  "notify.transfers_failed_one": "{n} transfer gagal",
+  "notify.transfers_failed": "{n} transfer gagal",
+  "notify.action_done": "Selesai di {server}",
+  "notify.action_failed": "Gagal di {server}",
+  "notify.servers_one": "{n} server",
+  "notify.servers": "{n} server",
+  "notify.sync": "Sinkronisasi {name}",
+  "notify.sync_done_one": "{n} berkas disinkronkan",
+  "notify.sync_done": "{n} berkas disinkronkan",
+  "notify.sync_failed": "Gagal: {error}",
+  "notify.command_done": "Perintah selesai di {where}",
+  "notify.this_computer": "komputer ini"
 }

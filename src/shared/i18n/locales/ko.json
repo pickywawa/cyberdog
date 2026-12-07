@@ -1589,5 +1589,22 @@
   "palette.none": "일치하는 명령이 없습니다",
   "palette.empty": "아직 명령이 없습니다: 이 터미널에서 실행한 명령이 여기에 표시됩니다",
   "palette.hint": "Enter: 입력 · {mod}+Enter: 실행 · Esc: 닫기",
-  "palette.clear": "기록 지우기"
+  "palette.clear": "기록 지우기",
+  "notify.setting": "긴 작업이 끝나면 알림",
+  "notify.setting_help": "Cyberdog이 백그라운드에 있을 때 10초 이상 걸린 전송, 빠른 작업, 동기화 또는 터미널 명령이 끝나면 시스템 알림을 표시합니다.",
+  "notify.transfers": "전송 완료",
+  "notify.transfers_done_one": "파일 {n}개 전송됨",
+  "notify.transfers_done": "파일 {n}개 전송됨",
+  "notify.transfers_failed_one": "전송 {n}건 실패",
+  "notify.transfers_failed": "전송 {n}건 실패",
+  "notify.action_done": "{server}에서 완료됨",
+  "notify.action_failed": "{server}에서 실패함",
+  "notify.servers_one": "서버 {n}대",
+  "notify.servers": "서버 {n}대",
+  "notify.sync": "{name} 동기화",
+  "notify.sync_done_one": "파일 {n}개 동기화됨",
+  "notify.sync_done": "파일 {n}개 동기화됨",
+  "notify.sync_failed": "실패: {error}",
+  "notify.command_done": "{where}에서 명령이 끝났습니다",
+  "notify.this_computer": "이 컴퓨터"
 }

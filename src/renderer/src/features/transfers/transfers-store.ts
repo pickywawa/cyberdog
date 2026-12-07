@@ -3,7 +3,10 @@
 import type { TransferPriority, TransferView } from '@shared/transfers/types'
 import { markRaw, shallowReactive } from 'vue'
 import { api } from '../../services/api'
+import { t } from '../../i18n'
 import { toastError } from '../../ui/toast'
+import { notifyDone } from '../notifications/notify'
+import { TransferBatch } from '../notifications/task-ends'
 import { dropConflict } from './conflicts'
 import { isQueued } from './transfer-format'
 
@@ -17,10 +20,19 @@ function keep(job: TransferView): void {
   for (const old of finished.slice(0, -KEPT_FINISHED)) jobs.delete(old.id)
 }
 
+/** the transfers running together: a notification when the last one ends (in the background) */
+const batch = new TransferBatch()
+
 export function listenToTransfers(): void {
   api.on('transfer:update', job => {
     keep(job)
     if (!job.asking) dropConflict(job.id)
+    const end = batch.update(job, Date.now())
+    if (!end) return
+    const body = end.failed
+      ? t('notify.transfers_failed', { n: end.failed })
+      : t('notify.transfers_done', { n: end.done })
+    notifyDone(t('notify.transfers'), body, end.started)
   })
   api.invoke('transfers:list').then(
     list => list.filter(job => !jobs.has(job.id)).forEach(keep),

@@ -1589,5 +1589,22 @@
   "palette.none": "Nessun comando corrispondente",
   "palette.empty": "Ancora nessun comando: quelli eseguiti in questo terminale appaiono qui",
   "palette.hint": "Invio: digita · {mod}+Invio: esegui · Esc: chiudi",
-  "palette.clear": "Cancella la cronologia"
+  "palette.clear": "Cancella la cronologia",
+  "notify.setting": "Notifica quando termina un’attività lunga",
+  "notify.setting_help": "Una notifica di sistema quando un trasferimento, un’azione rapida, una sincronizzazione o un comando del terminale di 10 secondi o più termina mentre Cyberdog è in secondo piano.",
+  "notify.transfers": "Trasferimenti completati",
+  "notify.transfers_done_one": "{n} file trasferito",
+  "notify.transfers_done": "{n} file trasferiti",
+  "notify.transfers_failed_one": "{n} trasferimento non riuscito",
+  "notify.transfers_failed": "{n} trasferimenti non riusciti",
+  "notify.action_done": "Completata su {server}",
+  "notify.action_failed": "Non riuscita su {server}",
+  "notify.servers_one": "{n} server",
+  "notify.servers": "{n} server",
+  "notify.sync": "Sincronizzazione di {name}",
+  "notify.sync_done_one": "{n} file sincronizzato",
+  "notify.sync_done": "{n} file sincronizzati",
+  "notify.sync_failed": "Non riuscita: {error}",
+  "notify.command_done": "Comando terminato su {where}",
+  "notify.this_computer": "questo computer"
 }

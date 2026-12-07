@@ -1589,5 +1589,22 @@
   "palette.none": "No command matches",
   "palette.empty": "No command yet: the ones run in this terminal appear here",
   "palette.hint": "Enter: type · {mod}+Enter: run · Esc: close",
-  "palette.clear": "Clear the history"
+  "palette.clear": "Clear the history",
+  "notify.setting": "Notify when a long task ends",
+  "notify.setting_help": "A system notification when a transfer, a quick action, a synchronization or a terminal command of 10 seconds or more ends while Cyberdog is in the background.",
+  "notify.transfers": "Transfers finished",
+  "notify.transfers_done_one": "{n} file transferred",
+  "notify.transfers_done": "{n} files transferred",
+  "notify.transfers_failed_one": "{n} transfer failed",
+  "notify.transfers_failed": "{n} transfers failed",
+  "notify.action_done": "Finished on {server}",
+  "notify.action_failed": "Failed on {server}",
+  "notify.servers_one": "{n} server",
+  "notify.servers": "{n} servers",
+  "notify.sync": "Synchronization of {name}",
+  "notify.sync_done_one": "{n} file synchronized",
+  "notify.sync_done": "{n} files synchronized",
+  "notify.sync_failed": "Failed: {error}",
+  "notify.command_done": "Command finished on {where}",
+  "notify.this_computer": "this computer"
 }

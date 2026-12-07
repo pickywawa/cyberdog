@@ -1589,5 +1589,22 @@
   "palette.none": "没有匹配的命令",
   "palette.empty": "还没有命令：在此终端中运行的命令会显示在这里",
   "palette.hint": "Enter：输入 · {mod}+Enter：运行 · Esc：关闭",
-  "palette.clear": "清除历史记录"
+  "palette.clear": "清除历史记录",
+  "notify.setting": "长任务结束时通知",
+  "notify.setting_help": "当 Cyberdog 在后台时，若持续 10 秒或更久的传输、快捷操作、同步或终端命令结束，显示系统通知。",
+  "notify.transfers": "传输已完成",
+  "notify.transfers_done_one": "已传输 {n} 个文件",
+  "notify.transfers_done": "已传输 {n} 个文件",
+  "notify.transfers_failed_one": "{n} 个传输失败",
+  "notify.transfers_failed": "{n} 个传输失败",
+  "notify.action_done": "已在 {server} 上完成",
+  "notify.action_failed": "在 {server} 上失败",
+  "notify.servers_one": "{n} 台服务器",
+  "notify.servers": "{n} 台服务器",
+  "notify.sync": "{name} 的同步",
+  "notify.sync_done_one": "已同步 {n} 个文件",
+  "notify.sync_done": "已同步 {n} 个文件",
+  "notify.sync_failed": "失败：{error}",
+  "notify.command_done": "命令已在 {where} 上完成",
+  "notify.this_computer": "本机"
 }

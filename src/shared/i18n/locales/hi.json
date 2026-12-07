@@ -1589,5 +1589,22 @@
   "palette.none": "कोई मेल खाती कमांड नहीं",
   "palette.empty": "अभी कोई कमांड नहीं: इस टर्मिनल में चलाई गई कमांड यहाँ दिखेंगी",
   "palette.hint": "Enter: टाइप करें · {mod}+Enter: चलाएँ · Esc: बंद करें",
-  "palette.clear": "इतिहास साफ़ करें"
+  "palette.clear": "इतिहास साफ़ करें",
+  "notify.setting": "लंबा कार्य पूरा होने पर सूचित करें",
+  "notify.setting_help": "जब Cyberdog पृष्ठभूमि में हो और 10 सेकंड या अधिक का स्थानांतरण, त्वरित कार्रवाई, सिंक्रनाइज़ेशन या टर्मिनल कमांड पूरा हो, तब सिस्टम सूचना।",
+  "notify.transfers": "स्थानांतरण पूरे हुए",
+  "notify.transfers_done_one": "{n} फ़ाइल स्थानांतरित",
+  "notify.transfers_done": "{n} फ़ाइलें स्थानांतरित",
+  "notify.transfers_failed_one": "{n} स्थानांतरण विफल",
+  "notify.transfers_failed": "{n} स्थानांतरण विफल",
+  "notify.action_done": "{server} पर पूरा हुआ",
+  "notify.action_failed": "{server} पर विफल",
+  "notify.servers_one": "{n} सर्वर",
+  "notify.servers": "{n} सर्वर",
+  "notify.sync": "{name} का सिंक्रनाइज़ेशन",
+  "notify.sync_done_one": "{n} फ़ाइल सिंक हुई",
+  "notify.sync_done": "{n} फ़ाइलें सिंक हुईं",
+  "notify.sync_failed": "विफल: {error}",
+  "notify.command_done": "{where} पर कमांड पूरी हुई",
+  "notify.this_computer": "इस कंप्यूटर"
 }

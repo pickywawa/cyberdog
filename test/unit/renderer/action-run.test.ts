@@ -22,6 +22,7 @@ vi.mock('../../../src/renderer/src/services/api', () => ({
 vi.mock('../../../src/renderer/src/ui/dialogs/dialogs', () => ({ openDialog: async () => answer }))
 vi.mock('../../../src/renderer/src/ui/dialogs/ask', () => ({ confirmChoice: async () => true }))
 vi.mock('../../../src/renderer/src/ui/dialogs/form', () => ({ formDialog: async () => ({}) }))
+vi.mock('../../../src/renderer/src/features/notifications/notify', () => ({ notifyDone: () => {} }))
 vi.mock('../../../src/renderer/src/ui/toast', () => ({ toast: (text: string) => toasts.push(text) }))
 vi.mock('../../../src/renderer/src/features/explorer/connection', () => ({ connectionId: async () => 'conn-1' }))
 vi.mock('../../../src/renderer/src/features/explorer/file-operations', () => ({}))

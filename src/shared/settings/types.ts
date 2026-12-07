@@ -35,6 +35,8 @@ export interface Settings {
   termLog: boolean
   /** the folder of the terminal logs; empty: <userData>/terminal-logs */
   termLogDir: string
+  /** a system notification when a long task ends while the app is in the background */
+  notifyLongTasks: boolean
   serverLaunch: Record<string, LaunchPreferences>
   lastVersion?: string
   installedOn?: string
@@ -64,6 +66,7 @@ export const DEFAULT_SETTINGS: Settings = {
   termScrollback: 10000,
   termLog: false,
   termLogDir: '',
+  notifyLongTasks: true,
   serverLaunch: {},
 }
 

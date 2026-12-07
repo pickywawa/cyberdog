@@ -64,6 +64,7 @@ export function createContext(platform: Platform): AppContext {
       persistServers: () => config.persistServers(),
       isMas: platform.isMas,
       isWin: platform.isWin,
+      agentForward: serverId => settings.forwardsAgentTo(serverId),
     }),
   }
   return ctx

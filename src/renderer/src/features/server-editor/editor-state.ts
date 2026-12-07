@@ -97,6 +97,7 @@ export function initialState(
       startAction: launch.startAction ?? '',
       termAction: launch.termAction ?? '',
       termLog: !!launch.termLog,
+      agentForward: !!launch.agentForward,
     },
   }
 }

@@ -1572,5 +1572,7 @@
   "termlog.folder_help": "Boş: gösterilen klasör. Günlükler hassas çıktılar içerebilir: yalnızca kullanıcı hesabınız okuyabilir.",
   "termlog.server": "Terminallerini bir dosyaya kaydet",
   "termlog.server_help": "SSH terminallerinin gösterdiği her şey bu bilgisayardaki bir dosyaya yazılır (klasör Ayarlar › Genel bölümünde seçilir).",
-  "termlog.server_all": "Ayarlar › Genel bölümünde tüm sunucular için zaten açık."
+  "termlog.server_all": "Ayarlar › Genel bölümünde tüm sunucular için zaten açık.",
+  "launch.agent_forward": "SSH ajanını yönlendir",
+  "launch.agent_forward_help": "Bu bilgisayarın SSH ajanındaki anahtarlar, oraya kopyalanmadan bu sunucudan kullanılabilir (git, başka bir sunucuya ssh). Yalnızca güvenilen sunucular için: bağlı olduğunuz sürece yöneticileri anahtarlarınızı kullanabilir."
 }

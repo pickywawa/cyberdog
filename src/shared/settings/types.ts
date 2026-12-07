@@ -10,6 +10,8 @@ export interface LaunchPreferences {
   termAction: string
   /** its SSH terminals are written to a log file (the general setting may already do it for every server) */
   termLog?: boolean
+  /** the SSH agent of this computer is forwarded to the server (ssh -A); a choice of this computer, never shared */
+  agentForward?: boolean
 }
 
 export interface Settings {

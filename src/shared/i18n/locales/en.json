@@ -1572,5 +1572,7 @@
   "termlog.folder_help": "Empty: the folder shown. Logs can hold sensitive output: they are readable by your user account only.",
   "termlog.server": "Log its terminals to a file",
   "termlog.server_help": "Everything its SSH terminals display is written to a file on this computer (folder chosen in Settings › General).",
-  "termlog.server_all": "Already on for every server in Settings › General."
+  "termlog.server_all": "Already on for every server in Settings › General.",
+  "launch.agent_forward": "Forward the SSH agent",
+  "launch.agent_forward_help": "The keys of this computer's SSH agent can be used from this server (git, ssh to another server) without copying them there. Only for servers you trust: their administrators can use your keys while you are connected."
 }

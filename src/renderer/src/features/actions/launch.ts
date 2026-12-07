@@ -68,6 +68,7 @@ export async function saveLaunchPrefs(serverId: string | undefined, prefs: Parti
     startAction: prefs.startAction ?? '',
     termAction: prefs.termAction ?? '',
     termLog: !!prefs.termLog,
+    agentForward: !!prefs.agentForward,
   }
   await useSettings()
     .update({ serverLaunch: { [serverId]: value } })

@@ -12,6 +12,8 @@ export interface HopAuth {
   privateKey?: string | Buffer
   passphrase?: string
   agent?: string
+  /** forward the agent to this server (asked for the target only, never a bastion on the way) */
+  agentForward?: boolean
 }
 
 export interface DialDeps {
@@ -111,10 +113,11 @@ class HopDial {
   private config(): object {
     const { record } = this.hop
     const { password, privateKey, passphrase, agent } = this.auth
+    const agentForward = !!agent && !!this.auth.agentForward && this.hop.role === 'target'
     return {
       ...{ authHandler: this.authHandler, host: record.host.replace(/^\[|\]$/g, ''), port: +record.port },
       ...{ username: record.user, sock: this.hop.sock, password, privateKey, passphrase, agent },
-      ...{ agentForward: false, tryKeyboard: true, readyTimeout: 0, keepaliveInterval: 15000, keepaliveCountMax: 3 },
+      ...{ agentForward, tryKeyboard: true, readyTimeout: 0, keepaliveInterval: 15000, keepaliveCountMax: 3 },
       ...{ hostHash: 'sha256', hostVerifier: this.hostVerifier },
     }
   }

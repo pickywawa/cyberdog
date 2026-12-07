@@ -28,6 +28,7 @@ function launchOf(value: Partial<LaunchPreferences>): LaunchPreferences {
     startAction: isActionRef(value.startAction) ? value.startAction : '',
     termAction: isActionRef(value.termAction) ? value.termAction : '',
     termLog: value.termLog === true,
+    agentForward: value.agentForward === true,
   }
 }
 
@@ -47,7 +48,7 @@ function mergeServerLaunch(
   for (const [id, value] of Object.entries(patch).slice(0, MAX_SERVER_LAUNCH)) {
     if (!id || !isActionRef(id)) continue
     const one = value ? launchOf(value) : null
-    if (one && (one.autoTerminal || one.startAction || one.termAction || one.termLog)) all.set(id, one)
+    if (one && Object.values(one).some(Boolean)) all.set(id, one)
     else all.delete(id)
   }
   return Object.fromEntries(all)
@@ -77,6 +78,11 @@ export class SettingsStore {
   /** The folder of the terminal logs: the one chosen in the settings, or userData/terminal-logs. */
   get termLogRoot(): string {
     return (!this.isMas && this.value.termLogDir.trim()) || path.join(this.userData, 'terminal-logs')
+  }
+
+  /** Is the SSH agent of this computer forwarded to this server? */
+  forwardsAgentTo(serverId: string | undefined): boolean {
+    return !!serverId && this.value.serverLaunch[serverId]?.agentForward === true
   }
 
   /** Are the SSH terminals of this server written to a log file? */

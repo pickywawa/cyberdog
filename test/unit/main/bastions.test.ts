@@ -1,4 +1,5 @@
-// @ts-nocheck -- ported JavaScript scenario: its fake SSH clients are loosely typed
+// Routes through bastions: the route rules, then fake SSH clients for trust prompts, interactive MFA, refusals,
+// cancellation, permission leases and chains of several bastions.
 import { test } from 'vitest'
 import assert from 'node:assert/strict'
 import fs from 'node:fs'
@@ -7,10 +8,27 @@ import path from 'node:path'
 import { EventEmitter } from 'node:events'
 import { PassThrough } from 'node:stream'
 import { createRoutes } from '../../../src/main/features/workspace/bastions/routes'
-import { access, validate, chain } from '../../../src/main/features/workspace/bastions/route-model'
+import { access, validate, chain, type RouteServer } from '../../../src/main/features/workspace/bastions/route-model'
+import type { SecretStorage } from '../../../src/main/features/workspace/sealed-file'
+import type { HopClient } from '../../../src/main/features/workspace/bastions/route-session'
 
-const b = { id: 'b', name: 'Bastion', host: 'jump.test', port: 22, user: 'jump' },
-  target = {
+/** a fake SSH client as the tests see it */
+interface FakeClient {
+  ended: boolean
+  config: any
+  end(): void
+}
+/** an event sent to the window */
+type Sent = { name: string; [field: string]: any }
+/** opens a route outside a test: the fake client of the last hop */
+async function openRoute(routes: ReturnType<typeof createRoutes>, server: RouteServer) {
+  const client = await routes.open(server)
+  assert(!('ok' in client))
+  return client as HopClient & FakeClient
+}
+
+const b: RouteServer = { id: 'b', name: 'Bastion', host: 'jump.test', port: 22, user: 'jump' },
+  target: RouteServer = {
     id: 't',
     name: 'Target',
     host: 'private.test',
@@ -18,13 +36,10 @@ const b = { id: 'b', name: 'Bastion', host: 'jump.test', port: 22, user: 'jump' 
     user: 'deploy',
     networkAccess: { version: 1, mode: 'bastion', bastionId: 'b' },
   }
-const storage = {
+const storage: SecretStorage = {
   isEncryptionAvailable: () => true,
-  encryptString: s => Buffer.from(s).map(x => x ^ 51),
-  decryptString: b =>
-    Buffer.from(b)
-      .map(x => x ^ 51)
-      .toString(),
+  encryptString: s => Buffer.from(Buffer.from(s).map(x => x ^ 51)),
+  decryptString: data => Buffer.from(data.map(x => x ^ 51)).toString(),
 }
 function fixture({
   mfa = false,
@@ -36,21 +51,23 @@ function fixture({
   promptTimeout = 120000,
 } = {}) {
   const directory = fs.mkdtempSync(path.join(os.tmpdir(), 'cyberdog-route-unit-')),
-    events = [],
-    clients = []
-  let routes,
+    events: Sent[] = [],
+    clients: FakeClient[] = []
+  let routes: ReturnType<typeof createRoutes>,
     version = 'ab'.repeat(32)
-  class Client extends EventEmitter {
+  class Client extends EventEmitter implements FakeClient {
+    ended = false
+    config: any
     constructor() {
       super()
       clients.push(this)
     }
-    connect(config) {
+    connect(config: any) {
       this.config = config
       assert.equal(config.agentForward, false)
       assert.equal(config.readyTimeout, 0)
       setImmediate(() =>
-        config.hostVerifier(version, accept => {
+        config.hostVerifier(version, (accept: boolean) => {
           if (!accept) {
             this.emit('error', Error('untrusted'))
             return
@@ -65,7 +82,7 @@ function fixture({
                 { prompt: 'OTP', echo: false },
                 { prompt: 'Reason', echo: true },
               ],
-              answers => {
+              (answers: string[]) => {
                 assert.deepEqual(answers, ['123456', 'test'])
                 this.emit('ready')
               },
@@ -75,13 +92,19 @@ function fixture({
       )
       return this
     }
-    forwardOut(_host, _port, host, port, cb) {
+    forwardOut(
+      _host: string,
+      _port: number,
+      host: string,
+      port: number,
+      cb: (e: Error | undefined, c: PassThrough) => void,
+    ) {
       assert.equal(host, 'private.test')
       assert.equal(port, 22)
-      setImmediate(() => cb(denied ? Error('raw secret must not escape') : null, new PassThrough()))
+      setImmediate(() => cb(denied ? Error('raw secret must not escape') : undefined, new PassThrough()))
     }
-    sftp(cb) {
-      setImmediate(() => cb(sftpError ? Error('secret server error') : null, { end() {} }))
+    sftp(cb: (e: Error | undefined, sftp: { end(): void }) => void) {
+      setImmediate(() => cb(sftpError ? Error('secret server error') : undefined, { end() {} }))
     }
     end() {
       if (!this.ended) {
@@ -99,7 +122,7 @@ function fixture({
     authorize,
     resolve: async () => ({ target, bastion: b }),
     credentials: async () => ({ password: 'password-never-in-event' }),
-    send: (name, e) => {
+    send: (name: string, e: any) => {
       events.push({ name, ...e })
       if (name === 'bastions:challenge' && !hold)
         setImmediate(() =>
@@ -142,14 +165,14 @@ test('route validation denies malformed, self, cross-scope, loops and overlong c
     /missing/,
   )
   // a bastion may go through another bastion: the hops come in dialing order
-  const via = id => ({ version: 1, mode: 'bastion', bastionId: id }),
-    edge = { id: 'e', name: 'Edge', host: 'edge.test', port: 22, user: 'edge' },
+  const via = (id: string) => ({ version: 1, mode: 'bastion', bastionId: id }),
+    edge: RouteServer = { id: 'e', name: 'Edge', host: 'edge.test', port: 22, user: 'edge' },
     inner = { ...b, networkAccess: via('e') }
   assert.deepEqual(
     chain(target, [inner, edge]).map(h => h.id),
     ['e', 'b'],
   )
-  assert.equal(validate(target, [inner, edge]).id, 'b')
+  assert.equal(validate(target, [inner, edge])?.id, 'b')
   assert.throws(() => validate(target, [{ ...b, networkAccess: via('t') }, target]), /loop/)
   assert.throws(
     () =>
@@ -159,7 +182,7 @@ test('route validation denies malformed, self, cross-scope, loops and overlong c
       ]),
     /loop/,
   )
-  const many = Array.from({ length: 6 }, (_, i) => ({
+  const many = Array.from({ length: 6 }, (_, i): RouteServer => ({
     id: 'h' + i,
     host: 'h' + i + '.test',
     port: 22,
@@ -221,7 +244,7 @@ test('cancel a pending trust prompt; stale responses cannot resurrect a session'
   try {
     const pending = f.routes.open(target, { attemptId: 'cancel-me' })
     while (!f.events.some(e => e.name === 'bastions:challenge')) await new Promise(r => setImmediate(r))
-    const id = f.events.find(e => e.name === 'bastions:challenge').id
+    const id = f.events.find(e => e.name === 'bastions:challenge')?.id
     f.routes.cancel('cancel-me')
     await assert.rejects(pending, /cancelled/)
     assert.throws(() => f.routes.respond(id, { accept: true }), /expired_challenge/)
@@ -245,7 +268,7 @@ test('a denied authorization opens no sockets; permission lease closes a live ro
   }
   const g = fixture({ permissionTTL: 40 })
   try {
-    const c = await g.routes.open(target)
+    const c = await openRoute(g.routes, target)
     await new Promise(r => setTimeout(r, 70))
     assert(c.ended)
     assert.equal(g.routes.active(), 0)
@@ -254,7 +277,7 @@ test('a denied authorization opens no sockets; permission lease closes a live ro
   }
   const h = fixture()
   try {
-    const c = await h.routes.open(target)
+    const c = await openRoute(h.routes, target)
     h.routes.closeDependency('b')
     assert(c.ended)
     assert.equal(h.routes.active(), 0)
@@ -263,8 +286,8 @@ test('a denied authorization opens no sockets; permission lease closes a live ro
   }
 })
 test('cancel during asynchronous plan resolution never opens a socket', async () => {
-  let finish
-  const f = fixture({ authorize: () => new Promise(r => (finish = r)) })
+  let finish = () => {}
+  const f = fixture({ authorize: () => new Promise<void>(r => (finish = r)) })
   try {
     const pending = f.routes.open(target, { attemptId: 'pending' })
     f.routes.cancel('pending')
@@ -279,8 +302,8 @@ test('cancel during asynchronous plan resolution never opens a socket', async ()
 test('a tab closed before metadata resolves cannot start a late route', async () => {
   const f = fixture()
   try {
-    const ticket = f.routes.begin(target.id)
-    f.routes.cancelPending(target.id)
+    const ticket = f.routes.begin('t')
+    f.routes.cancelPending('t')
     await assert.rejects(f.routes.open(target, { ticket }), /cancelled/)
     assert.equal(f.clients.length, 0)
     f.routes.finish(ticket)
@@ -321,31 +344,34 @@ test('reset local trust requires an authorized exact endpoint confirmation', asy
 
 test('a route through two bastions: each SSH session from this device, each hop trusted in place', async () => {
   const directory = fs.mkdtempSync(path.join(os.tmpdir(), 'cyberdog-route-hops-')),
-    events = [],
-    clients = [],
-    channels = []
-  const edge = { id: 'e', name: 'Edge', host: 'edge.test', port: 22, user: 'edge' },
-    inner = { ...b, networkAccess: { version: 1, mode: 'bastion', bastionId: 'e' } }
-  class Client extends EventEmitter {
+    events: Sent[] = [],
+    clients: FakeClient[] = [],
+    channels: unknown[][] = []
+  const edge: RouteServer = { id: 'e', name: 'Edge', host: 'edge.test', port: 22, user: 'edge' },
+    inner: RouteServer = { ...b, networkAccess: { version: 1, mode: 'bastion', bastionId: 'e' } }
+  class Client extends EventEmitter implements FakeClient {
+    ended = false
+    config: any
     constructor() {
       super()
       clients.push(this)
     }
-    connect(config) {
+    connect(config: any) {
       this.config = config
       setImmediate(() =>
-        config.hostVerifier('ef'.repeat(32), ok => (ok ? this.emit('ready') : this.emit('error', Error('untrusted')))),
+        config.hostVerifier('ef'.repeat(32), (ok: boolean) =>
+          ok ? this.emit('ready') : this.emit('error', Error('untrusted')),
+        ),
       )
       return this
     }
-    forwardOut(_h, _p, host, port, cb) {
+    forwardOut(_h: string, _p: number, host: string, port: number, cb: (e: Error | undefined, c: PassThrough) => void) {
       channels.push([this.config.host, host, port])
-      const ch = new PassThrough()
-      ch.from = this.config.host
-      setImmediate(() => cb(null, ch))
+      const ch = Object.assign(new PassThrough(), { from: this.config.host })
+      setImmediate(() => cb(undefined, ch))
     }
-    sftp(cb) {
-      setImmediate(() => cb(null, { end() {} }))
+    sftp(cb: (e: Error | undefined, sftp: { end(): void }) => void) {
+      setImmediate(() => cb(undefined, { end() {} }))
     }
     end() {
       if (!this.ended) {
@@ -363,7 +389,7 @@ test('a route through two bastions: each SSH session from this device, each hop 
     authorize: async () => {},
     resolve: async () => ({ target, hops: [edge, inner] }),
     credentials: async () => ({ password: 'x' }),
-    send: (name, e) => {
+    send: (name: string, e: any) => {
       events.push({ name, ...e })
       if (name === 'bastions:challenge') setImmediate(() => routes.respond(e.id, { accept: true, responses: [] }))
     },
@@ -372,7 +398,7 @@ test('a route through two bastions: each SSH session from this device, each hop 
     networkTimeout: 1000,
   })
   try {
-    const client = await routes.open(target)
+    const client = await openRoute(routes, target)
     assert.deepEqual(
       clients.map(c => c.config.host),
       ['edge.test', 'jump.test', 'private.test'],
@@ -386,10 +412,10 @@ test('a route through two bastions: each SSH session from this device, each hop 
     ])
     assert.equal(events.filter(e => e.type === 'trust').length, 3)
     assert.deepEqual(
-      client.routeDescription.hops.map(h => h.id),
+      client.routeDescription?.hops.map(h => h.id),
       ['e', 'b'],
     )
-    assert.equal(client.routeDescription.name, 'Edge → Bastion')
+    assert.equal(client.routeDescription?.name, 'Edge → Bastion')
     assert(events.some(e => e.phase === 'connecting' && e.hop === 2 && e.hops === 2 && e.name === 'Bastion'))
     clients[0].end()
     assert(client.ended, 'losing the first hop closes the whole route')

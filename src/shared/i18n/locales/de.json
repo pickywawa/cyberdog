@@ -1571,8 +1571,8 @@
   "termlog.folder": "Ordner der Terminal-Protokolle",
   "termlog.folder_help": "Leer: der angezeigte Ordner. Protokolle können sensible Ausgaben enthalten: Nur Ihr Benutzerkonto kann sie lesen.",
   "termlog.server": "Seine Terminals in eine Datei protokollieren",
-  "termlog.server_help": "Alles, was seine SSH-Terminals anzeigen, wird in eine Datei auf diesem Computer geschrieben (Ordner unter Einstellungen › Allgemein).",
-  "termlog.server_all": "Bereits für alle Server aktiv unter Einstellungen › Allgemein.",
+  "termlog.server_help": "Alles, was seine SSH-Terminals anzeigen, wird in eine Datei auf diesem Computer geschrieben (Ordner unter Einstellungen › Terminal).",
+  "termlog.server_all": "Bereits für alle Server aktiv unter Einstellungen › Terminal.",
   "launch.agent_forward": "SSH-Agent weiterleiten",
   "launch.agent_forward_help": "Die Schlüssel des SSH-Agenten dieses Computers sind auf diesem Server nutzbar (git, ssh zu einem anderen Server), ohne sie dorthin zu kopieren. Nur für vertrauenswürdige Server: deren Administratoren können Ihre Schlüssel nutzen, solange Sie verbunden sind.",
   "diff.this_computer": "Dieser Computer",
@@ -1630,5 +1630,7 @@
   "pkg.show": "Pakete anzeigen",
   "pkg.hide": "Pakete ausblenden",
   "pkg.security": "Sicherheit",
-  "pkg.timeout": "Der Paketmanager hat nicht rechtzeitig geantwortet."
+  "pkg.timeout": "Der Paketmanager hat nicht rechtzeitig geantwortet.",
+  "settings.tab.terminal": "Terminal",
+  "settings.desc.terminal": "Die Zeilen, die Terminals zum Zurückscrollen behalten, und ihre Protokolle."
 }

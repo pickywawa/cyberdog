@@ -1,6 +1,6 @@
 <script setup lang="ts">
 // The search bar of a terminal pane (⌘F / Ctrl+Shift+F, or the 🔍 of the terminal head): finds in what the terminal
-// keeps (Settings › General), highlights every match as it is typed, Enter / Shift+Enter go to the next / previous one
+// keeps (Settings › Terminal), highlights every match as it is typed, Enter / Shift+Enter go to the next / previous one
 // and Escape gives the keyboard back to the shell.
 import type { ISearchOptions } from '@xterm/addon-search'
 import { computed, nextTick, onBeforeUnmount, onMounted, reactive, ref, watch } from 'vue'

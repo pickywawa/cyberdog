@@ -1,5 +1,5 @@
 // The log button of a server's terminal: opens the log of the terminal in the editor of the tab. When the server's
-// terminals are not logged yet (Settings › General, or the server's Behaviour page), it offers to log them first:
+// terminals are not logged yet (Settings › Terminal, or the server's Behaviour page), it offers to log them first:
 // for this server only, and starting with the terminals already open.
 import type { PublicServer } from '@shared/servers/types'
 import { t } from '../../i18n'

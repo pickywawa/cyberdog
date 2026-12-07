@@ -5,6 +5,7 @@ import { t } from '../../i18n'
 import AppIcon from '../../ui/AppIcon.vue'
 import EditorPage from './pages/EditorPage.vue'
 import ExplorerPage from './pages/ExplorerPage.vue'
+import TerminalPage from './pages/TerminalPage.vue'
 import GeneralPage from './pages/GeneralPage.vue'
 import ServersPage from './pages/ServersPage.vue'
 import { saveSettings } from './save-settings'
@@ -112,6 +113,7 @@ async function save(): Promise<void> {
               v-model="draft"
               :page="page.name"
             />
+            <TerminalPage v-else-if="page.name === 'terminal'" v-model="draft" />
             <EditorPage v-else-if="page.name === 'editor'" v-model="draft" />
             <component :is="page.component" v-else-if="page.editsDraft" v-model="draft" />
             <component :is="page.component" v-else />

@@ -68,6 +68,10 @@ module.exports = tseslint.config(
       '@typescript-eslint/no-non-null-assertion': 'off',
       'max-params': 'off',
       complexity: 'off',
+      'max-depth': 'off',
+      'no-nested-ternary': 'off',
+      // the storage scenarios drive fake servers (S3, Azure, WebDAV, drives, proxies) written as loose JavaScript
+      '@typescript-eslint/ban-ts-comment': ['error', { 'ts-nocheck': 'allow-with-description' }],
     },
   },
   prettier,

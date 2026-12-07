@@ -6,7 +6,7 @@ import type { FileAccess } from '../../core/connections'
 import { handle } from '../../core/ipc'
 import { call, exec } from '../../core/shell'
 import * as sftpNavigation from '../storage/sftp-navigation'
-import permissions from './permissions'
+import * as permissions from './permissions'
 import { fileType, isDirectory, S_IFDIR, S_IFLNK, stat, type DirEntry } from './sftp'
 
 async function entryOf(files: FileAccess, dir: string, item: DirEntry): Promise<FileEntry> {

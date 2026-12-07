@@ -4,16 +4,16 @@
 
 /** source modules (from the repository root) replaced by build/mas/stubs/<stub> */
 const STUBS = {
-  'src/main/features/updates/updater.js': 'updater.js',
+  'src/main/features/updates/updater.ts': 'updater.ts',
   'src/shared/changelog.json': 'changelog.json',
-  'src/main/features/storage/smb-storage.js': 'smb-storage.js',
-  'src/main/features/storage/cloud-drives.js': 'cloud-drives.js',
-  'src/main/features/storage/oauth.js': 'oauth.js',
+  'src/main/features/storage/smb-storage.ts': 'smb-storage.ts',
+  'src/main/features/storage/cloud-drives.ts': 'cloud-drives.ts',
+  'src/main/features/storage/oauth.ts': 'oauth.ts',
   'src/main/features/workspace/cloud-account.js': 'cloud-account.js',
   'src/main/features/workspace/config.json': 'cloud-config.json',
   'src/main/features/workspace/invite-links.js': 'invite-links.js',
   'src/main/features/workspace/secret-vaults.js': 'secret-vaults.js',
-  'src/main/features/terminal/local-terminal.js': 'local-terminal.js',
+  'src/main/features/terminal/local-terminal.ts': 'local-terminal.ts',
   'src/main/features/tunnels/tunnels-main.js': 'tunnels-main.js',
 }
 

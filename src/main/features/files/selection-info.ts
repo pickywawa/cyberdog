@@ -5,7 +5,7 @@ import type { AppContext } from '../../core/app-context'
 import type { FileAccess } from '../../core/connections'
 import { handle } from '../../core/ipc'
 import { call, exec, quote } from '../../core/shell'
-import permissions from './permissions'
+import * as permissions from './permissions'
 import { fileType, lstat, readdir, S_IFDIR, S_IFLNK, stat } from './sftp'
 
 /** The walk stops there and reports a partial total. */

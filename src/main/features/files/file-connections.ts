@@ -6,11 +6,11 @@ import type { OpenedConnection } from '@shared/files/types'
 import type { StoredServer } from '@shared/servers/types'
 import { isShell } from '../../../shared/servers/server-type'
 import type { AppContext } from '../../core/app-context'
-import type { FileAccess, LocalDisk, SshClient } from '../../core/connections'
+import type { FileAccess, SshClient } from '../../core/connections'
 import { decryptSecret, encryptSecret, keychainAvailable } from '../../core/secrets'
 import { call } from '../../core/shell'
-import localStorage from '../storage/local-storage'
-import objectStorage from '../storage/object-storage'
+import { local } from '../storage/local-storage'
+import { open, sftpOver, type StorageServer } from '../storage/object-storage'
 
 const LOCAL_SERVER = { id: 'local', type: 'local', name: 'Local', host: '', port: 0 } as StoredServer
 
@@ -55,9 +55,9 @@ export class FileConnections {
   /** The local file system: '/' is the root, or the list of drives on Windows. */
   openLocal(): OpenedConnection {
     const id = crypto.randomUUID()
-    const disk = localStorage.local() as LocalDisk
+    const disk = local()
     this.ctx.connections.add(id, {
-      sftp: objectStorage.sftpOver(disk) as FileAccess,
+      sftp: sftpOver(disk) as unknown as FileAccess,
       server: LOCAL_SERVER,
       local: disk,
     })
@@ -77,13 +77,13 @@ export class FileConnections {
 
   private async openStorage(server: StoredServer, serverId: string): Promise<OpenedConnection> {
     const started = Date.now()
-    const sftp = (await objectStorage.open(server, decryptSecret(server.pass), {
+    const sftp = (await open(server as StorageServer, decryptSecret(server.pass) ?? '', {
       token: decryptSecret(server.token),
       proxyPass: decryptSecret(server.proxyPass),
       onDeviceCode: (code: DeviceCode) => this.showDeviceCode(code),
       openUrl: (url: string) => shell.openExternal(url),
       onRefreshToken: (token: string) => this.saveRefreshToken(serverId, token),
-    })) as FileAccess
+    })) as unknown as FileAccess
     const id = crypto.randomUUID()
     this.ctx.connections.add(id, { sftp, server, connectMs: Date.now() - started })
     return { id, home: '/' }

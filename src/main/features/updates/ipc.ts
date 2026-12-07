@@ -1,18 +1,13 @@
-// Updates (updater.js) and the "What's new" tab (src/shared/changelog.json, built from the README release notes).
+// Updates (updater.ts) and the "What's new" tab (src/shared/changelog.json, built from the README release notes).
 import fs from 'node:fs'
 import path from 'node:path'
-import { dialog, ipcMain, net, shell } from 'electron'
+import { dialog, net, shell } from 'electron'
 import type { ChangelogEntry } from '@shared/settings/types'
 import changelogFile from '../../../shared/changelog.json'
 import type { AppContext } from '../../core/app-context'
 import { handle } from '../../core/ipc'
-import createUpdater from './updater'
-import whatsNew from './whats-new'
-
-export interface Updater {
-  setAutoDownload(value: boolean): void
-  check(): unknown
-}
+import { createUpdater, type Updater } from './updater'
+import * as whatsNew from './whats-new'
 
 export interface UpdatesFeature {
   updater: Updater
@@ -60,15 +55,14 @@ export function registerUpdates(ctx: AppContext): UpdatesFeature {
   })
   const updater = createUpdater({
     app,
-    ipcMain,
     net,
     shell,
     dialog,
-    send: window.sendUntyped,
+    send: (channel, state) => window.send(channel, state),
     t,
     getWindow: () => window.current,
     getSettings: () => settings.current,
-  }) as Updater
+  })
   return {
     updater,
     recordLaunch() {

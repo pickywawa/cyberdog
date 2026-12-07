@@ -4,7 +4,7 @@ import type { AppContext } from '../../core/app-context'
 import { handle } from '../../core/ipc'
 import { sudoOf } from '../../core/privilege'
 import { asRoot, exec, lastLines, quote, type CommandClient } from '../../core/shell'
-import health from './health'
+import * as health from './health'
 
 async function healthOf(client: CommandClient, connectMs: number | undefined): Promise<HealthReport> {
   const started = Date.now()

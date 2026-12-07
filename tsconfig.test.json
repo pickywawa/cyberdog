@@ -4,6 +4,7 @@
     "composite": false,
     "noUncheckedIndexedAccess": false,
     "noImplicitAny": false,
+    "noImplicitThis": false,
     "useUnknownInCatchVariables": false
   },
   "include": ["test/unit/shared/**/*.ts", "test/unit/main/**/*.ts"],

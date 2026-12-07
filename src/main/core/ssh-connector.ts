@@ -9,6 +9,8 @@ import type { Translate } from './i18n'
 import { decryptSecret } from './secrets'
 
 export const KEY_PASSPHRASE_REQUIRED = 'KEY_PASSPHRASE_REQUIRED'
+/** ssh2's error for a key it reads but does not know (it is not a wrong passphrase) */
+export const UNSUPPORTED_KEY_TYPE = /Unsupported (?:OpenSSH )?(?:private |public )?key type/i
 
 const READY_TIMEOUT = 15000
 const KEEPALIVE = 15000
@@ -135,6 +137,7 @@ export class SshConnector {
     const parsed = sshUtils.parseKey(privateKey, passphrase)
     if (!(parsed instanceof Error)) return undefined
     if (auth) return new Error(auth.keyError || 'invalid_key')
+    if (UNSUPPORTED_KEY_TYPE.test(parsed.message)) return new Error(this.deps.t('keys.unsupported_type'))
     if (!/encrypted|passphrase|decrypt|integrity check/i.test(parsed.message)) return parsed
     this.passphrases.delete(server.key || 'cloud:' + server.id)
     return new Error(KEY_PASSPHRASE_REQUIRED)

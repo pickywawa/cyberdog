@@ -613,6 +613,8 @@
   "keys.unlock": "解锁 SSH 私钥",
   "keys.passphrase_unlock": "私钥密码短语",
   "keys.unlock_failed": "无法使用此密码短语解锁私钥。",
+  "keys.type_pq": "ML-DSA-44 + Ed25519（后量子）",
+  "keys.unsupported_type": "Cyberdog 不支持此类型的 SSH 密钥。",
   "perm.current_owner": "当前所有者",
   "perm.owner": "所有者",
   "perm.group": "组",

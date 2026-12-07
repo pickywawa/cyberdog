@@ -77,10 +77,13 @@ interface SavedKey {
 
 const isText = (value: unknown, max: number): value is string => typeof value === 'string' && value.length <= max
 
+/** the types Cyberdog generates: mldsa44-ed25519 is OpenSSH 10's post-quantum composite (see patches/ssh2+*.patch) */
+const KEY_TYPES = ['ed25519', 'rsa', 'mldsa44-ed25519']
+
 function checkGeneration({ name, type = 'ed25519', passphrase = '', comment = '' }: KeyGeneration): void {
   const validName = isText(name, 100) && !!name.trim()
   const validComment = isText(comment, 200) && !/[\r\n\0]/.test(comment)
-  if (!validName || !['ed25519', 'rsa'].includes(type) || !isText(passphrase, 1024) || !validComment)
+  if (!validName || !KEY_TYPES.includes(type) || !isText(passphrase, 1024) || !validComment)
     throw new Error('Invalid SSH key options')
 }
 

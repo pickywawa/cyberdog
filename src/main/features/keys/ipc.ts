@@ -8,6 +8,7 @@ import type { AuthorizedKey, LocalKey, PrivateKeyInfo } from '@shared/ops/types'
 import type { AppContext } from '../../core/app-context'
 import { handle } from '../../core/ipc'
 import { call, exec } from '../../core/shell'
+import { UNSUPPORTED_KEY_TYPE } from '../../core/ssh-connector'
 import { stat } from '../files/sftp'
 import * as localSshKeys from './local-ssh-keys'
 import * as sshKeys from './ssh-keys'
@@ -100,7 +101,9 @@ function registerServerKeys(ctx: AppContext, store: KeyStore): void {
     const auth = await extension.connectionAuth(server)
     const privateKey = auth?.privateKey || (server.key && fs.readFileSync(server.key))
     if (!privateKey) throw new Error(t('keys.unlock_failed'))
-    if (sshUtils.parseKey(privateKey, passphrase) instanceof Error) throw new Error(t('keys.unlock_failed'))
+    const parsed = sshUtils.parseKey(privateKey, passphrase)
+    if (parsed instanceof Error)
+      throw new Error(t(UNSUPPORTED_KEY_TYPE.test(parsed.message) ? 'keys.unsupported_type' : 'keys.unlock_failed'))
     ctx.ssh.passphrases.set(server.key || 'cloud:' + server.id, passphrase)
   })
 }

@@ -613,6 +613,8 @@
   "keys.unlock": "SSH özel anahtarının kilidini aç",
   "keys.passphrase_unlock": "Özel anahtar parolası",
   "keys.unlock_failed": "Özel anahtarın kilidi bu parolayla açılamadı.",
+  "keys.type_pq": "ML-DSA-44 + Ed25519 (kuantum sonrası)",
+  "keys.unsupported_type": "Cyberdog bu SSH anahtarı türünü desteklemiyor.",
   "perm.current_owner": "Mevcut sahip",
   "perm.owner": "Sahip",
   "perm.group": "Grup",

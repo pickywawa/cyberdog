@@ -613,6 +613,8 @@
   "keys.unlock": "SSH 秘密鍵のロックを解除",
   "keys.passphrase_unlock": "秘密鍵のパスフレーズ",
   "keys.unlock_failed": "このパスフレーズでは秘密鍵のロックを解除できませんでした。",
+  "keys.type_pq": "ML-DSA-44 + Ed25519（耐量子）",
+  "keys.unsupported_type": "Cyberdog はこの種類の SSH 鍵に対応していません。",
   "perm.current_owner": "現在の所有者",
   "perm.owner": "所有者",
   "perm.group": "グループ",

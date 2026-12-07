@@ -19,7 +19,7 @@
     "test:integration": "vitest run --config vitest.integration.config.ts",
     "test:e2e": "electron-vite build && playwright test",
     "test:portable": "vitest run --exclude test/unit/main/health.test.ts --exclude test/unit/main/security.test.ts --exclude test/unit/shared/archive.test.ts --exclude test/unit/shared/processes.test.ts",
-    "postinstall": "node tools/pty-helper.js",
+    "postinstall": "patch-package && node tools/pty-helper.js",
     "icons": "electron build/make-icons.js",
     "changelog": "node tools/build-changelog.js",
     "version": "node tools/build-changelog.js",
@@ -154,6 +154,7 @@
     }
   },
   "dependencies": {
+    "@noble/post-quantum": "^0.7.1",
     "@xmldom/xmldom": "^0.8.15",
     "adm-zip": "^0.6.1",
     "basic-ftp": "^6.2.3",
@@ -161,7 +162,7 @@
     "electron-updater": "^6.6.2",
     "js-yaml": "^4.3.2",
     "node-pty": "^1.1.0",
-    "ssh2": "^1.17.0",
+    "ssh2": "1.17.0",
     "tweetnacl": "^0.14.5"
   },
   "devDependencies": {
@@ -185,6 +186,7 @@
     "globals": "^17.15.0",
     "jsdom": "^29.1.1",
     "monaco-editor": "0.57.0",
+    "patch-package": "^8.0.1",
     "pinia": "^4.1.0",
     "prettier": "^3.10.2",
     "typescript": "^6.0.3",

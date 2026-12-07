@@ -88,6 +88,7 @@ export async function generateKey(session: ServerSession): Promise<void> {
         options: [
           ['ed25519', 'Ed25519'],
           ['rsa', 'RSA 4096'],
+          ['mldsa44-ed25519', t('keys.type_pq')],
         ],
       },
       { name: 'comment', label: t('keys.comment'), value: `${user ?? ''}@${host ?? ''}` },

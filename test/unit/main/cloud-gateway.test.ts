@@ -1,4 +1,6 @@
-// @ts-nocheck -- ported JavaScript scenario: it drives the JavaScript backend handler with loose fakes
+// The cloud gateway (backend/functions/cloud-handler.js, the Supabase edge function) against a fake Supabase: the
+// session it requires, the identity it derives, the actions it refuses, invitation links, credential encryption,
+// the e-mail code and account deletion.
 import { test } from 'vitest'
 import assert from 'node:assert/strict'
 import fs from 'node:fs'
@@ -12,20 +14,35 @@ const load = () =>
         fs.readFileSync(path.join(__dirname, '../../../backend/functions/cloud-handler.js'), 'utf8'),
       ).toString('base64')
   )
-const env = k => ({ SUPABASE_URL: 'https://test.supabase.co', SUPABASE_SERVICE_ROLE_KEY: 'service-only' })[k]
+const env = (k: string) => ({ SUPABASE_URL: 'https://test.supabase.co', SUPABASE_SERVICE_ROLE_KEY: 'service-only' })[k]
 const sessionId = '44444444-4444-4444-8444-444444444444',
-  b64 = o => Buffer.from(JSON.stringify(o)).toString('base64url'),
+  b64 = (o: object) => Buffer.from(JSON.stringify(o)).toString('base64url'),
   token = b64({ alg: 'HS256' }) + '.' + b64({ session_id: sessionId }) + '.sig',
   authId = '11111111-1111-4111-8111-111111111111',
   email = 'member@example.test',
   identity = '22222222-2222-4222-8222-222222222222'
-function fixture(options = {}) {
-  const calls = []
-  const fetcher = async (url, opts = {}) => {
+interface Options {
+  confirmedAt?: string | null
+  unverified?: boolean
+  mfaDeny?: string
+  ownerBlocks?: boolean
+  adminFails?: boolean
+  deny?: boolean | string
+}
+interface Call {
+  url: string
+  body: any
+  headers: Record<string, string>
+}
+type Init = { body?: string; headers?: Record<string, string> }
+
+function fixture(options: Options = {}) {
+  const calls: Call[] = []
+  const fetcher = async (url: string, opts: Init = {}) => {
     const body = opts.body ? JSON.parse(opts.body) : undefined
-    calls.push({ url, body, headers: opts.headers })
+    calls.push({ url, body, headers: opts.headers ?? {} })
     if (url.endsWith('/auth/v1/user'))
-      return opts.headers.Authorization === 'Bearer ' + token
+      return opts.headers?.Authorization === 'Bearer ' + token
         ? Response.json({
             id: authId,
             email,
@@ -64,22 +81,23 @@ function fixture(options = {}) {
           )
     throw Error('unexpected URL ' + url)
   }
-  return { calls, fetcher, rpc: name => calls.filter(c => c.url.endsWith('/rpc/' + name)) }
+  return { calls, fetcher, rpc: (name: string) => calls.filter(c => c.url.endsWith('/rpc/' + name)) }
 }
-const request = (body, bearer = 'Bearer ' + token) =>
+const request = (body: unknown, bearer: string | null = 'Bearer ' + token) =>
   new Request('https://test.test', {
     method: 'POST',
     headers: bearer ? { authorization: bearer } : {},
     body: JSON.stringify(body),
   })
-const sha = text => crypto.createHash('sha256').update(text).digest('hex')
+const sha = (text: string) => crypto.createHash('sha256').update(text).digest('hex')
 test('requires a verified Supabase session; forged tokens, emails and user ids are useless', async () => {
   const { createCloudHandler } = await load()
-  for (const [bearer, body] of [
+  const forged: Array<[string | null, object]> = [
     [null, { action: 'list' }],
     ['Bearer not-a-jwt', { action: 'list' }],
     ['Bearer aaaa.bbbb.wrong', { action: 'list', userId: authId, email }],
-  ]) {
+  ]
+  for (const [bearer, body] of forged) {
     const f = fixture(),
       r = await createCloudHandler({ env, fetcher: f.fetcher })(request(body, bearer))
     assert.equal(r.status, 401)
@@ -133,7 +151,7 @@ test('database denials are returned as access_denied without internals', async (
 })
 test('invitation links: 256-bit secret, only its hash is stored, shown once', async () => {
   const { createCloudHandler } = await load(),
-    handle = f => createCloudHandler({ env, fetcher: f.fetcher }),
+    handle = (f: ReturnType<typeof fixture>) => createCloudHandler({ env, fetcher: f.fetcher }),
     team = '33333333-3333-4333-8333-333333333333'
   const f = fixture(),
     r = await handle(f)(request({ action: 'invite_link_create', payload: { teamId: team, uses: 3 } }))
@@ -170,7 +188,7 @@ test('invitation links: 256-bit secret, only its hash is stored, shown once', as
 })
 test('credential encryption binds ciphertext to a server and rejects tampering, wrong keys and unsafe payloads', async () => {
   const { encryptCredential, decryptCredential, validateCredential } = await load(),
-    keyEnv = k => (k === 'CYBERDOG_CREDENTIALS_KEY' ? 'ab'.repeat(32) : env(k)),
+    keyEnv = (k: string) => (k === 'CYBERDOG_CREDENTIALS_KEY' ? 'ab'.repeat(32) : env(k)),
     id = '00000000-0000-4000-8000-000000000001'
   const secretValue = { kind: 'password', password: 'database-secret' },
     cipher = await encryptCredential(secretValue, id, keyEnv)
@@ -183,7 +201,7 @@ test('credential encryption binds ciphertext to a server and rejects tampering, 
     /credential_sync_unavailable/,
   )
   await assert.rejects(
-    () => decryptCredential(cipher, id, k => (k === 'CYBERDOG_CREDENTIALS_KEY' ? 'cd'.repeat(32) : env(k))),
+    () => decryptCredential(cipher, id, (k: string) => (k === 'CYBERDOG_CREDENTIALS_KEY' ? 'cd'.repeat(32) : env(k))),
     /credential_sync_unavailable/,
   )
   await assert.rejects(() => encryptCredential(secretValue, id, env), /credential_sync_unavailable/)
@@ -197,16 +215,16 @@ test('credential encryption binds ciphertext to a server and rejects tampering, 
 })
 test('gateway stores only ciphertext, reveals only after authorization and rejects injected envelopes', async () => {
   const { createCloudHandler, encryptCredential } = await load(),
-    keyEnv = k => (k === 'CYBERDOG_CREDENTIALS_KEY' ? 'ab'.repeat(32) : env(k)),
+    keyEnv = (k: string) => (k === 'CYBERDOG_CREDENTIALS_KEY' ? 'ab'.repeat(32) : env(k)),
     id = '00000000-0000-4000-8000-000000000001',
     f = fixture()
-  let saved
+  let saved: any
   const handle = createCloudHandler({
     env: keyEnv,
     randomUUID: () => id,
-    fetcher: async (url, opts) => {
+    fetcher: async (url: string, opts: Init) => {
       if (url.endsWith('/rpc/cyberdog_member_action')) {
-        const b = JSON.parse(opts.body)
+        const b = JSON.parse(opts.body ?? '{}')
         if (b.action === 'server_save') {
           saved = b
           return Response.json({ serverId: id })
@@ -252,7 +270,7 @@ test('gateway stores only ciphertext, reveals only after authorization and rejec
 
 test('an unconfirmed mailbox or a session without the e-mail code gets no cloud access', async () => {
   const { createCloudHandler } = await load(),
-    handle = f => createCloudHandler({ env, fetcher: f.fetcher })
+    handle = (f: ReturnType<typeof fixture>) => createCloudHandler({ env, fetcher: f.fetcher })
   const unconfirmed = fixture({ confirmedAt: null }),
     a = await handle(unconfirmed)(request({ action: 'list' }))
   assert.equal(a.status, 401)
@@ -273,19 +291,19 @@ test('an unconfirmed mailbox or a session without the e-mail code gets no cloud 
 })
 test('e-mail code: sent to the token owner only, checked by Supabase, session bound server side', async () => {
   const { createCloudHandler } = await load(),
-    handle = f => createCloudHandler({ env, fetcher: f.fetcher })
+    handle = (f: ReturnType<typeof fixture>) => createCloudHandler({ env, fetcher: f.fetcher })
   const send = fixture({ unverified: true }),
     sent = await handle(send)(request({ action: 'mfa_send', payload: { email: 'victim@example.test' } }))
   assert.equal(sent.status, 200)
   const otp = send.calls.find(c => c.url.endsWith('/auth/v1/otp'))
-  assert.deepEqual(otp.body, { email, create_user: false })
+  assert.deepEqual(otp?.body, { email, create_user: false })
   assert.deepEqual(send.rpc('cyberdog_mfa_begin')[0].body, { sid: sessionId, uid: authId })
   const good = fixture({ unverified: true }),
     ok = await handle(good)(
       request({ action: 'mfa_verify', payload: { code: '123456', email: 'victim@example.test', sessionId: 'other' } }),
     )
   assert.equal(ok.status, 200)
-  assert.equal(good.calls.find(c => c.url.endsWith('/auth/v1/verify')).body.email, email)
+  assert.equal(good.calls.find(c => c.url.endsWith('/auth/v1/verify'))?.body.email, email)
   assert(good.calls.some(c => c.url.includes('/auth/v1/logout') && c.headers.Authorization === 'Bearer tmp.tmp.tmp'))
   assert.deepEqual(good.rpc('cyberdog_mfa_complete')[0].body, { sid: sessionId, uid: authId })
   assert.equal(good.rpc('cyberdog_mfa_attempt').length, 1)
@@ -312,7 +330,7 @@ test('e-mail code: sent to the token owner only, checked by Supabase, session bo
 })
 test('a fresh sign-up confirmation counts as the second factor; a missing session id is refused', async () => {
   const { createCloudHandler } = await load(),
-    handle = f => createCloudHandler({ env, fetcher: f.fetcher })
+    handle = (f: ReturnType<typeof fixture>) => createCloudHandler({ env, fetcher: f.fetcher })
   const f = fixture({ unverified: true, confirmedAt: new Date().toISOString() }),
     r = await handle(f)(request({ action: 'mfa_status' }))
   assert.deepEqual(await r.json(), { value: { verified: true } })
@@ -350,9 +368,9 @@ test('deletes the account: confirmed request, verified session, database first t
   assert.equal(r.status, 200)
   assert.deepEqual(f.rpc('cyberdog_delete_account')[0].body, { uid: identity })
   const admin = f.calls.find(c => c.url.includes('/auth/v1/admin/users/'))
-  assert.equal(admin.url, 'https://test.supabase.co/auth/v1/admin/users/' + authId)
-  assert.equal(admin.headers.Authorization, 'Bearer service-only')
-  assert(f.calls.indexOf(admin) > f.calls.indexOf(f.rpc('cyberdog_delete_account')[0]))
+  assert.equal(admin?.url, 'https://test.supabase.co/auth/v1/admin/users/' + authId)
+  assert.equal(admin?.headers.Authorization, 'Bearer service-only')
+  assert(f.calls.indexOf(admin!) > f.calls.indexOf(f.rpc('cyberdog_delete_account')[0]!))
   f = fixture({ ownerBlocks: true })
   r = await createCloudHandler({ env, fetcher: f.fetcher })(
     request({ action: 'delete_account', payload: { confirm: true } }),

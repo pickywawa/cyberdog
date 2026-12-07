@@ -59,6 +59,22 @@ test.describe('with an SSH server', () => {
     expect(fs.statSync(path.join(cyberdog.remote, 'backups')).isDirectory()).toBe(true)
   })
 
+  test('the connection test of the server form reaches the server', async () => {
+    cyberdog = await launchCyberdog({ ssh: true })
+    const ui = new CyberdogUi(cyberdog.page)
+    await ui.serverRow(SEED_SERVER.name).click({ button: 'right' })
+    await cyberdog.page.locator('#menu .mi', { hasText: ui.t('srv.edit') }).click()
+    const form = ui.dialog()
+    await form.locator('.se-test-btn').click()
+    // a server seen for the first time: its fingerprint is accepted first
+    await cyberdog.page
+      .getByRole('dialog', { name: ui.t('bastion.trust_title') })
+      .getByRole('button', { name: ui.t('bastion.trust_accept') })
+      .click()
+    const result = form.locator('.bastion-test-result')
+    await expect(result).toHaveClass(/good/, { timeout: 20000 })
+  })
+
   test('the terminal runs commands on the server', async () => {
     cyberdog = await launchCyberdog({ ssh: true })
     const ui = new CyberdogUi(cyberdog.page)

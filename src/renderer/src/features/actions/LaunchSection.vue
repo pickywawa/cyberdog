@@ -15,11 +15,16 @@ const props = defineProps<{ server: PublicServer | null }>()
 const prefs = defineModel<LaunchPreferences>({ required: true })
 const settings = useSettings()
 
-/** termLog is optional in the preferences saved before it existed */
-const logged = computed({
-  get: () => !!prefs.value.termLog,
-  set: value => (prefs.value.termLog = value),
-})
+/** termLog and agentForward are optional in the preferences saved before they existed */
+const flag = (key: 'termLog' | 'agentForward') =>
+  computed({
+    get: () => !!prefs.value[key],
+    set: value => (prefs.value[key] = value),
+  })
+const logged = flag('termLog')
+const forwarded = flag('agentForward')
+/** the sandboxed edition has no SSH agent */
+const agentShown = !__MAS__
 
 const startOptions = computed(() => launchOptions(props.server, 'startAction', prefs.value.startAction))
 const termOptions = computed(() => launchOptions(props.server, 'termAction', prefs.value.termAction))
@@ -36,6 +41,12 @@ const terminalHelp = computed(
     <h4>{{ t('launch.title') }}</h4>
     <SettingCheck v-model="prefs.autoTerminal" :title="t('launch.auto_terminal')" :help="terminalHelp" />
     <SettingCheck v-model="logged" :title="t('termlog.server')" :help="logHelp" />
+    <SettingCheck
+      v-if="agentShown"
+      v-model="forwarded"
+      :title="t('launch.agent_forward')"
+      :help="t('launch.agent_forward_help')"
+    />
     <SettingField :title="t('launch.start_action')" :help="t('launch.start_action_help')">
       <IconField icon="zap" select>
         <select v-model="prefs.startAction" class="lsel full">

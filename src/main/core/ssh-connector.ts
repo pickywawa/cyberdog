@@ -22,6 +22,8 @@ interface ConnectorDeps {
   persistServers: () => void
   isMas: boolean
   isWin: boolean
+  /** the user chose to forward the SSH agent to this server (Behaviour page of the server) */
+  agentForward: (serverId: string | undefined) => boolean
 }
 
 /** A client that is still authenticating with credentials from a vault: closed when the vault locks. */
@@ -64,7 +66,13 @@ export class SshConnector {
           : auth?.privateKey || (server.key ? fs.readFileSync(server.key) : undefined),
       passphrase: auth?.passphrase || (server.key ? this.passphrases.get(server.key) : undefined),
       agent: this.agent(auth),
+      agentForward: this.forwardsAgent(server, auth),
     }
+  }
+
+  /** ssh -A: only with the agent of this computer, and only when asked for this server */
+  forwardsAgent(server: StoredServer, auth: ConnectionAuth | null | undefined): boolean {
+    return !!this.agent(auth) && this.deps.agentForward(server.id)
   }
 
   async connect(server: StoredServer, options: ConnectOptions = {}): Promise<SshClient> {
@@ -119,6 +127,7 @@ export class SshConnector {
       privateKey,
       passphrase,
       agent: this.agent(auth),
+      agentForward: this.forwardsAgent(server, auth),
       tryKeyboard: true,
       keepaliveInterval: KEEPALIVE,
       readyTimeout: READY_TIMEOUT,

@@ -31,6 +31,7 @@ const REMOVED_KEYS = [
   /^(account|team|space|shared|history|vault|invite)[._]/,
   /^(tun|tunnel|lterm)\./,
   /^bar\.tunnels$/,
+  /^launch\.agent_forward/,
 ]
 
 const isRemovedKey = key => REMOVED_KEYS.some(pattern => pattern.test(key))

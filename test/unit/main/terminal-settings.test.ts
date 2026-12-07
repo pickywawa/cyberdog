@@ -48,4 +48,16 @@ describe('terminal settings', () => {
     settings.applyPatch({ termLogDir: path.join(os.tmpdir(), 'my-logs') })
     expect(settings.termLogRoot).toBe(path.join(userData, 'terminal-logs'))
   })
+
+  it('forwards the SSH agent only to the servers that ask for it', () => {
+    const settings = store()
+    settings.applyPatch({
+      serverLaunch: { web: { autoTerminal: false, startAction: '', termAction: '', agentForward: true } },
+    })
+    expect(settings.forwardsAgentTo('web')).toBe(true)
+    expect(settings.forwardsAgentTo('db')).toBe(false)
+    expect(settings.forwardsAgentTo(undefined)).toBe(false)
+    settings.applyPatch({ serverLaunch: { web: { autoTerminal: false, startAction: '', termAction: '' } } })
+    expect(settings.current.serverLaunch.web).toBeUndefined()
+  })
 })

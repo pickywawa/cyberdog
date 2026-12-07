@@ -561,6 +561,13 @@ The bilingual showcase is hosted at [pickywawa.github.io/cyberdog](https://picky
 
 Every version is on the [GitHub releases](https://github.com/pickywawa/cyberdog/releases) page. Cyberdog also shows these notes in its **What's new** tab, which opens after each update (click the version number beside the logo to open it again).
 
+### 2.1.0
+
+- **Post-quantum SSH** ([#7](https://github.com/pickywawa/cyberdog/issues/7)): Cyberdog now prefers the hybrid `mlkem768x25519-sha256` key exchange of OpenSSH 10, so it connects to servers that only accept post-quantum key exchanges and protects your sessions against "record now, decrypt later" attacks.
+- **Post-quantum SSH keys**: `ssh-mldsa44-ed25519` keys (ML-DSA-44 + Ed25519, made by `ssh-keygen -t mldsa44-ed25519` from OpenSSH 10.6) can sign you in, with or without a passphrase, and servers can use them as host keys. The key generator can also create them.
+- Fixed: a private key of a type Cyberdog does not support was reported as a wrong passphrase; it now says the key type is not supported.
+- The account button now reads "My account" once you are signed in.
+
 ### 2.0.0
 
 - **Cyberdog has been completely rewritten**: the interface is now built with Vue 3 and TypeScript, and the code is organized by feature and checked by a linter, unit tests and end-to-end tests that drive the real app. Your servers, settings, account and data are kept as they are, and the features are the same.

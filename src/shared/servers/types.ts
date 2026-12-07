@@ -142,6 +142,7 @@ export interface QuickAction {
 export interface AssetDraft {
   id?: string
   name?: string
-  teamId?: string
+  /** null moves a shared asset out of its team; left out, it stays where it is */
+  teamId?: string | null
   [key: string]: unknown
 }

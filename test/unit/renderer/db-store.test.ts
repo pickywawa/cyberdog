@@ -29,8 +29,9 @@ vi.mock('../../../src/renderer/src/ui/errors', () => ({ errorText: (error: Error
 const store = await import('../../../src/renderer/src/features/databases/db-store')
 const { overviewTiles } = await import('../../../src/renderer/src/features/databases/db-overview')
 
-const pg = { id: 'pg', engine: 'postgres', flavor: 'PostgreSQL', source: 'service', port: 5432 } as DbInstance
-const redis = { id: 'rd', engine: 'redis', flavor: 'Redis', source: 'docker', container: 'cache' } as DbInstance
+const base = { status: 'running', login: null } as const
+const pg: DbInstance = { ...base, id: 'pg', engine: 'postgres', flavor: 'PostgreSQL', source: 'local', port: 5432 }
+const redis: DbInstance = { ...base, id: 'rd', engine: 'redis', flavor: 'Redis', source: 'docker', container: 'cache' }
 const session = () => ({ connection: {} }) as never
 
 beforeEach(() => {

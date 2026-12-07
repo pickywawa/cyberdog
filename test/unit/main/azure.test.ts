@@ -13,7 +13,8 @@ import * as typed1 from '../../../src/main/features/storage/object-storage'
 // loose data on purpose: the modules are called untyped
 const { open, azure }: any = typed1
 
-it('Azure Blob storage', async () => {
+// Azurite takes several seconds to start on CI runners
+it('Azure Blob storage', { timeout: 60000 }, async () => {
   // Azure Blob backend against the official Azurite emulator: SharedKey, block upload, shared links (SAS) and Entra ID bearer tokens.
 
   const call = (s, m, ...a) => new Promise<any>((ok, ko) => s[m](...a, (e, v) => (e ? ko(e) : ok(v))))

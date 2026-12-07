@@ -1,26 +1,29 @@
-// @ts-nocheck -- ported JavaScript scenario: its fake vault servers are loosely typed
-import { test } from 'vitest'
+// The enterprise vaults (TeamPass, Keeper, ManageEngine, Devolutions Server, Remote Desktop Manager) against fake
+// APIs and command-line tools that check every request: listing, rotation, locks, authorization, and what never
+// leaks (tokens, passwords, sessions, response bodies).
+import { afterAll, beforeAll, describe, it, test } from 'vitest'
 import assert from 'node:assert/strict'
 import fs from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
 import { createVaults } from '../../../src/main/features/workspace/vaults/secret-vaults'
 import { keeperFields, baseURL } from '../../../src/main/features/workspace/vaults/enterprise-vaults'
+import type { SecretStorage } from '../../../src/main/features/workspace/sealed-file'
 
 const GUID = '11111111-1111-4111-8111-111111111111',
   ENTRY = '22222222-2222-4222-8222-222222222222'
-const safeStorage = {
+const safeStorage: SecretStorage = {
   isEncryptionAvailable: () => true,
-  encryptString: s => Buffer.from(s).map(x => x ^ 89),
-  decryptString: b =>
-    Buffer.from(b)
-      .map(x => x ^ 89)
-      .toString(),
+  encryptString: s => Buffer.from(Buffer.from(s).map(x => x ^ 89)),
+  decryptString: b => Buffer.from(b.map(x => x ^ 89)).toString(),
 }
-function fixture(provider) {
+
+type Call = { url?: string; options?: RequestInit; file?: string; args?: string[]; env?: NodeJS.ProcessEnv }
+
+function fixture(provider: string) {
   let password = 'fixture-secret',
     paid = true
-  const calls = [],
+  const calls: Call[] = [],
     directory = fs.mkdtempSync(path.join(os.tmpdir(), 'cyberdog-enterprise-unit-'))
   const config = {
     provider,
@@ -52,7 +55,7 @@ function fixture(provider) {
     inactif: 0,
     fields: [{ title: 'private_key', value: '' }],
   })
-  const fetch = async (url, options) => {
+  const fetch = async (url: string, options: Record<string, any>) => {
     calls.push({ url, options })
     assert.equal(options.redirect, 'error')
     assert.equal(options.credentials, 'omit')
@@ -96,7 +99,7 @@ function fixture(provider) {
     }
     throw Error('unexpected fixture route ' + p)
   }
-  const run = async (file, args, env) => {
+  const run = async (file: string, args: string[], env: NodeJS.ProcessEnv) => {
     calls.push({ file, args, env })
     assert(!args.includes('fixture-token'))
     assert(!args.includes(password))
@@ -122,7 +125,7 @@ function fixture(provider) {
     assert(args.includes('-NonInteractive'))
     assert(args.includes('-File'))
     assert(!args.includes('-Command'))
-    const data = JSON.parse(env.CYBERDOG_RDM_REQUEST)
+    const data = JSON.parse(env.CYBERDOG_RDM_REQUEST ?? '{}')
     assert.equal(data.dataSourceId, GUID)
     if (data.operation === 'list') return JSON.stringify([{ id: ENTRY, name: 'Production' }])
     return JSON.stringify({ id: ENTRY, host: 'server.test', user: 'deploy', password })
@@ -143,61 +146,84 @@ function fixture(provider) {
     itemId,
     directory,
     calls,
-    setPassword: value => (password = value),
+    setPassword: (value: string) => (password = value),
     revoke: () => (paid = false),
     cleanup: () => fs.rmSync(directory, { recursive: true, force: true }),
   }
 }
-for (const provider of ['teampass', 'keeper', 'manageengine', 'devolutions', 'rdm'])
-  test(provider + ': inventory, credential rotation, locks, authorization and secret boundaries', async () => {
-    const f = fixture(provider)
-    try {
-      const connector = await f.store.saveConnector(f.config),
-        items = await f.store.browse(connector.id)
-      assert.equal(items.length, 1)
-      assert.equal(items[0].id, f.itemId)
-      assert(!JSON.stringify(items).includes('secret'))
-      assert(!JSON.stringify(items).includes('do-not-expose'))
-      const preview = await f.store.preview(connector.id, f.itemId)
-      assert.equal(preview.host, 'server.test')
-      assert.equal(preview.user, 'deploy')
-      assert(!JSON.stringify(preview).includes('fixture-secret'))
-      const id = await f.store.pin({
-        vaultId: connector.id,
-        itemId: f.itemId,
-        name: 'Production',
-        host: preview.host,
-        user: preview.user,
-        port: preview.port,
-      })
-      assert.equal((await f.store.resolve(id)).vaultPassword, 'fixture-secret')
-      f.setPassword('rotated-secret')
-      assert.equal((await f.store.resolve(id)).vaultPassword, 'rotated-secret')
-      const persisted = safeStorage.decryptString(fs.readFileSync(path.join(f.directory, 'secret-vaults.bin')))
-      for (const secret of ['fixture-token', 'fixture-secret', 'rotated-secret', 'devo-session'])
-        assert(!persisted.includes(secret))
-      assert(!JSON.stringify(f.store.list()).includes('fixture-token'))
-      f.store.lock(connector.id)
-      await assert.rejects(() => f.store.resolve(id), /vault.locked/)
-      await f.store.unlock(connector.id, ['keeper', 'rdm'].includes(provider) ? '' : 'fixture-token')
-      assert((await f.store.resolve(id)).vaultPassword)
-      f.revoke()
-      await assert.rejects(() => f.store.resolve(id), /access_denied/)
-      if (provider === 'devolutions')
-        assert.equal(
-          f.calls.filter(c => c.url?.endsWith('/login')).length,
-          f.calls.filter(c => c.url?.endsWith('/logout')).length,
-          'log out every temporary API session',
-        )
-    } finally {
-      f.cleanup()
-    }
+describe.each(['teampass', 'keeper', 'manageengine', 'devolutions', 'rdm'])('%s vault', provider => {
+  const f = fixture(provider)
+  let connectorId = ''
+  let pinId = ''
+  afterAll(() => f.cleanup())
+  beforeAll(async () => {
+    connectorId = (await f.store.saveConnector(f.config)).id
   })
-test('scopes, malformed responses, denied approvals, TLS configuration and platform checks', async () => {
+
+  it('lists the entry without any secret', async () => {
+    const items = await f.store.browse(connectorId)
+    assert.equal(items.length, 1)
+    assert.equal(items[0]?.id, f.itemId)
+    assert(!JSON.stringify(items).includes('secret'))
+    assert(!JSON.stringify(items).includes('do-not-expose'))
+  })
+
+  it('previews the host and the user without the password', async () => {
+    const preview = await f.store.preview(connectorId, f.itemId)
+    assert.equal(preview.host, 'server.test')
+    assert.equal(preview.user, 'deploy')
+    assert(!JSON.stringify(preview).includes('fixture-secret'))
+    pinId = await f.store.pin({
+      vaultId: connectorId,
+      itemId: f.itemId,
+      name: 'Production',
+      host: preview.host,
+      user: preview.user,
+      port: preview.port,
+    })
+  })
+
+  it('resolves the current password, read again after a rotation', async () => {
+    assert.equal((await f.store.resolve(pinId)).vaultPassword, 'fixture-secret')
+    f.setPassword('rotated-secret')
+    assert.equal((await f.store.resolve(pinId)).vaultPassword, 'rotated-secret')
+  })
+
+  it('never saves the token, a password or a session', () => {
+    const persisted = safeStorage.decryptString(fs.readFileSync(path.join(f.directory, 'secret-vaults.bin')))
+    for (const secret of ['fixture-token', 'fixture-secret', 'rotated-secret', 'devo-session'])
+      assert(!persisted.includes(secret), secret)
+    assert(!JSON.stringify(f.store.list()).includes('fixture-token'))
+  })
+
+  it('refuses to resolve once locked, and again after unlocking', async () => {
+    f.store.lock(connectorId)
+    await assert.rejects(() => f.store.resolve(pinId), /vault.locked/)
+    await f.store.unlock(connectorId, ['keeper', 'rdm'].includes(provider) ? '' : 'fixture-token')
+    assert((await f.store.resolve(pinId)).vaultPassword)
+  })
+
+  it('stops resolving once the access is revoked', async () => {
+    f.revoke()
+    await assert.rejects(() => f.store.resolve(pinId), /access_denied/)
+  })
+
+  it.runIf(provider === 'devolutions')('logs out every temporary API session', () => {
+    const count = (end: string) => f.calls.filter(c => c.url?.endsWith(end)).length
+    assert.equal(count('/login'), count('/logout'))
+  })
+})
+
+test('refuses a vault address over plain http, with a login or with a query', () => {
   for (const url of ['http://fixture.test', 'https://user:secret@fixture.test', 'https://fixture.test?token=secret'])
     assert.throws(() => baseURL(url), /vault.url_error/)
+})
+
+describe('refusals', () => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'cyberdog-vault-denials-'))
-  try {
+  afterAll(() => fs.rmSync(dir, { recursive: true, force: true }))
+
+  it('TeamPass: a malformed list, an entry out of the folders and a path in an id', async () => {
     const store = createVaults({
       directory: dir,
       safeStorage,
@@ -214,6 +240,9 @@ test('scopes, malformed responses, denied approvals, TLS configuration and platf
     await assert.rejects(() => store.browse(connector.id), { message: 'vault.response' })
     await assert.rejects(() => store.preview(connector.id, '1'), { message: 'vault.denied' })
     await assert.rejects(() => store.preview(connector.id, '../1'), { message: 'vault.invalid' })
+  })
+
+  it('ManageEngine: an approval still required is a denial', async () => {
     const pmp = createVaults({
       directory: path.join(dir, 'pmp'),
       safeStorage,
@@ -228,24 +257,32 @@ test('scopes, malformed responses, denied approvals, TLS configuration and platf
       token: 'token',
     })
     await assert.rejects(() => pmp.browse(p.id), { message: 'vault.denied' })
+  })
+
+  it('Remote Desktop Manager only on Windows', async () => {
     const unsupported = createVaults({
       directory: path.join(dir, 'rdm'),
       safeStorage,
       authorize: async () => {},
+      fetch: async () => {
+        throw new Error('no request expected')
+      },
       platform: 'darwin',
     })
     await assert.rejects(
       () => unsupported.saveConnector({ provider: 'rdm', name: 'RDM', dataSourceId: GUID, remoteVaultId: GUID }),
       { message: 'vault.windows_only' },
     )
-    assert.equal(
-      keeperFields({ fields: [{ type: 'keyPair', value: [{ privateKey: 'private-key' }] }] }).private_key,
-      'private-key',
-    )
-  } finally {
-    fs.rmSync(dir, { recursive: true, force: true })
-  }
+  })
 })
+
+test('reads a Keeper key pair as the private key', () => {
+  assert.equal(
+    keeperFields({ fields: [{ type: 'keyPair', value: [{ privateKey: 'private-key' }] }] }).private_key,
+    'private-key',
+  )
+})
+
 test('Devolutions logout on access failure and no response-body leakage', async () => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'cyberdog-devo-fail-'))
   let logout = false
@@ -254,7 +291,7 @@ test('Devolutions logout on access failure and no response-body leakage', async 
       directory: dir,
       safeStorage,
       authorize: async () => {},
-      fetch: async (url, _options) => {
+      fetch: async (url: string) => {
         if (url.endsWith('/login')) return Response.json({ tokenId: 'temporary' })
         if (url.endsWith('/logout')) {
           logout = true

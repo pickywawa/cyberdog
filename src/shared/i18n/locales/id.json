@@ -1394,7 +1394,7 @@
   "bastion.password_note": "Kata sandi diperlukan untuk server ini dalam rute. Kata sandi hanya digunakan di memori untuk koneksi ini.",
   "bastion.via_short": "melalui",
   "account.connect": "Masuk",
-  "account.button": "Akun",
+  "account.button": "Akun saya",
   "account.password": "Kata sandi",
   "account.password_new": "Kata sandi (minimal 8 karakter)",
   "account.intro": "Masuk untuk membuat tim dan berbagi server. Cyberdog tetap dapat digunakan sepenuhnya tanpa akun.",

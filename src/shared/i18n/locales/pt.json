@@ -1394,7 +1394,7 @@
   "bastion.password_note": "Senha necessária para este servidor da rota. Ela será usada na memória apenas para esta conexão.",
   "bastion.via_short": "via",
   "account.connect": "Entrar",
-  "account.button": "Conta",
+  "account.button": "Minha conta",
   "account.password": "Senha",
   "account.password_new": "Senha (mínimo de 8 caracteres)",
   "account.intro": "Entre para criar equipes e compartilhar servidores. O Cyberdog continua totalmente utilizável sem conta.",

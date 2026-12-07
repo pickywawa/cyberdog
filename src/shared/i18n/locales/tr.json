@@ -1394,7 +1394,7 @@
   "bastion.password_note": "Rotadaki bu sunucu için parola gerekli. Yalnızca bu bağlantı için bellekte kullanılacak.",
   "bastion.via_short": "üzerinden",
   "account.connect": "Oturum aç",
-  "account.button": "Hesap",
+  "account.button": "Hesabım",
   "account.password": "Parola",
   "account.password_new": "Parola (en az 8 karakter)",
   "account.intro": "Ekip oluşturmak ve sunucu paylaşmak için oturum açın. Cyberdog hesap olmadan da tamamen kullanılabilir.",

@@ -1495,7 +1495,7 @@
   "bastion.password_note": "Mot de passe demandé pour ce serveur du trajet. Il sera utilisé uniquement en mémoire pour cette connexion.",
   "bastion.via_short": "via",
   "account.connect": "Connexion",
-  "account.button": "Compte",
+  "account.button": "Mon compte",
   "account.password": "Mot de passe",
   "account.password_new": "Mot de passe (8 caractères minimum)",
   "account.intro": "Connectez-vous pour créer des équipes et partager des serveurs. Cyberdog reste utilisable sans compte.",

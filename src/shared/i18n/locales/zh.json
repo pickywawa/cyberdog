@@ -1394,7 +1394,7 @@
   "bastion.password_note": "路由中的此服务器需要密码。密码仅在本次连接中保存在内存里使用。",
   "bastion.via_short": "经由",
   "account.connect": "登录",
-  "account.button": "账户",
+  "account.button": "我的账户",
   "account.password": "密码",
   "account.password_new": "密码（至少 8 个字符）",
   "account.intro": "登录后即可创建团队并共享服务器。不登录也可以完整使用 Cyberdog。",

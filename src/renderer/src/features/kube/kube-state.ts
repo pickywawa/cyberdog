@@ -124,7 +124,8 @@ export async function setContext(session: ServerSession, context: string): Promi
   const state = kubeOf(session)
   Object.assign(state, { context, namespace: '', namespaces: [] })
   if (state.info) state.info = { ...state.info, current: context }
-  await loadInfo(session, state).catch(() => {})
+  // the list is read again even when the context's details fail (its namespaces stay empty): the failure is shown
+  await loadInfo(session, state).catch(error => toast(errorText(error), true))
   reload(session, {})
 }
 

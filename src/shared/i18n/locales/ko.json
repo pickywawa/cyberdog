@@ -1394,7 +1394,7 @@
   "bastion.password_note": "경로의 이 서버에는 비밀번호가 필요합니다. 이 연결 동안에만 메모리에서 사용됩니다.",
   "bastion.via_short": "경유",
   "account.connect": "로그인",
-  "account.button": "계정",
+  "account.button": "내 계정",
   "account.password": "비밀번호",
   "account.password_new": "비밀번호(최소 8자)",
   "account.intro": "로그인하면 팀을 만들고 서버를 공유할 수 있습니다. Cyberdog은 계정 없이도 모든 기능을 사용할 수 있습니다.",

@@ -1495,7 +1495,7 @@
   "bastion.password_note": "Password required for this server in the route. It will be used in memory for this connection only.",
   "bastion.via_short": "via",
   "account.connect": "Sign in",
-  "account.button": "Account",
+  "account.button": "My account",
   "account.password": "Password",
   "account.password_new": "Password (8 characters minimum)",
   "account.intro": "Sign in to create teams and share servers. Cyberdog stays fully usable without an account.",

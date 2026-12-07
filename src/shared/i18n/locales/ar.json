@@ -1396,7 +1396,7 @@
   "bastion.password_note": "كلمة المرور مطلوبة لهذا الخادم في المسار. ستُستخدم في الذاكرة لهذا الاتصال فقط.",
   "bastion.via_short": "عبر",
   "account.connect": "تسجيل الدخول",
-  "account.button": "الحساب",
+  "account.button": "حسابي",
   "account.password": "كلمة المرور",
   "account.password_new": "كلمة المرور (8 أحرف على الأقل)",
   "account.intro": "سجّل الدخول لإنشاء فرق ومشاركة الخوادم. يبقى Cyberdog قابلًا للاستخدام بالكامل دون حساب.",

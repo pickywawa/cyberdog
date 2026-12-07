@@ -1394,7 +1394,7 @@
   "bastion.password_note": "Contraseña requerida para este servidor de la ruta. Se usará en memoria solo para esta conexión.",
   "bastion.via_short": "vía",
   "account.connect": "Iniciar sesión",
-  "account.button": "Cuenta",
+  "account.button": "Mi cuenta",
   "account.password": "Contraseña",
   "account.password_new": "Contraseña (mínimo 8 caracteres)",
   "account.intro": "Inicie sesión para crear equipos y compartir servidores. Cyberdog sigue siendo totalmente usable sin cuenta.",

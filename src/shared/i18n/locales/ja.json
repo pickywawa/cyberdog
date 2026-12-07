@@ -1394,7 +1394,7 @@
   "bastion.password_note": "ルート内のこのサーバーにはパスワードが必要です。この接続の間だけメモリ上で使用されます。",
   "bastion.via_short": "経由",
   "account.connect": "サインイン",
-  "account.button": "アカウント",
+  "account.button": "マイアカウント",
   "account.password": "パスワード",
   "account.password_new": "パスワード（8 文字以上）",
   "account.intro": "サインインするとチームを作成してサーバーを共有できます。Cyberdog はアカウントなしでもすべての機能を利用できます。",

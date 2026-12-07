@@ -1394,7 +1394,7 @@
   "bastion.password_note": "रूट में इस सर्वर के लिए पासवर्ड आवश्यक है। इसका उपयोग केवल इस कनेक्शन के लिए मेमोरी में होगा।",
   "bastion.via_short": "के ज़रिए",
   "account.connect": "साइन इन करें",
-  "account.button": "खाता",
+  "account.button": "मेरा खाता",
   "account.password": "पासवर्ड",
   "account.password_new": "पासवर्ड (कम से कम 8 वर्ण)",
   "account.intro": "टीमें बनाने और सर्वर साझा करने के लिए साइन इन करें। Cyberdog बिना खाते के भी पूरी तरह उपयोग योग्य है।",

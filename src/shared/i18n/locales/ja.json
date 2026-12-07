@@ -1583,5 +1583,11 @@
   "diff.unsaved": "未保存の変更",
   "diff.saved": "前回の保存",
   "diff.unsaved_changes": "未保存の変更",
-  "diff.last_save": "前回の保存での変更"
+  "diff.last_save": "前回の保存での変更",
+  "palette.title": "コマンド",
+  "palette.placeholder": "履歴とクイックアクションを検索…",
+  "palette.none": "一致するコマンドはありません",
+  "palette.empty": "まだコマンドはありません：このターミナルで実行したものがここに表示されます",
+  "palette.hint": "Enter：入力 · {mod}+Enter：実行 · Esc：閉じる",
+  "palette.clear": "履歴を消去"
 }

@@ -1583,5 +1583,11 @@
   "diff.unsaved": "未保存的更改",
   "diff.saved": "上次保存",
   "diff.unsaved_changes": "未保存的更改",
-  "diff.last_save": "上次保存的更改"
+  "diff.last_save": "上次保存的更改",
+  "palette.title": "命令",
+  "palette.placeholder": "搜索历史记录和快捷操作…",
+  "palette.none": "没有匹配的命令",
+  "palette.empty": "还没有命令：在此终端中运行的命令会显示在这里",
+  "palette.hint": "Enter：输入 · {mod}+Enter：运行 · Esc：关闭",
+  "palette.clear": "清除历史记录"
 }

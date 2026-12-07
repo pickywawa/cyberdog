@@ -32,8 +32,9 @@ export const BINDINGS: ReadonlyArray<readonly [string, readonly string[], Shortc
   ['first', ['Home'], 'files'],
   ['last', ['End'], 'files'],
   ['terminal', ['Ctrl+[Backquote]'], 'global'],
-  // ⌘F on macOS; Ctrl+F belongs to the shell elsewhere, so Ctrl+Shift+F there
+  // in a terminal: [the keys on macOS, elsewhere] (Ctrl+F and Ctrl+K belong to the shell outside macOS)
   ['termSearch', ['Mod+F', 'Ctrl+Shift+F'], 'terminal'],
+  ['termPalette', ['Mod+K', 'Ctrl+Shift+K'], 'terminal'],
   ['closeTab', ['Mod+W'], 'global'],
   ['nextTab', ['Ctrl+Tab', 'Mod+Shift+[BracketRight]'], 'global'],
   ['prevTab', ['Ctrl+Shift+Tab', 'Mod+Shift+[BracketLeft]'], 'global'],
@@ -43,9 +44,13 @@ export const BINDINGS: ReadonlyArray<readonly [string, readonly string[], Shortc
 ]
 
 /** in a terminal outside macOS, Ctrl belongs to the shell (Ctrl+W, Ctrl+R, Ctrl+A…): only these go through */
-const TERMINAL_OTHER = new Set(['terminal', 'nextTab', 'prevTab', 'termSearch'])
-/** the combo of the terminal search on this computer */
-export const termSearchCombo = (mac: boolean): string => (mac ? 'Mod+F' : 'Ctrl+Shift+F')
+const TERMINAL_OTHER = new Set(['terminal', 'nextTab', 'prevTab', 'termSearch', 'termPalette'])
+
+/** the combo of an action of the terminals on this computer: the first one on macOS, the second elsewhere */
+export function terminalCombo(action: string, mac: boolean): string {
+  const combos = BINDINGS.find(([name]) => name === action)?.[1] ?? []
+  return combos[mac ? 0 : 1] ?? ''
+}
 /** the actions on the file list: ignored when the focus is elsewhere (a panel, the sidebar, a button…) */
 const LIST_ONLY = new Set([
   ...['open', 'down', 'up', 'first', 'last', 'delete', 'rename'],
@@ -108,7 +113,8 @@ function combosHere(
   where: Required<ShortcutContext>,
 ): readonly string[] {
   if (scope !== 'terminal') return combos
-  return where.terminal ? [termSearchCombo(where.mac)] : []
+  const combo = combos[where.mac ? 0 : 1]
+  return where.terminal && combo ? [combo] : []
 }
 
 /** whether an action may run where the focus is */

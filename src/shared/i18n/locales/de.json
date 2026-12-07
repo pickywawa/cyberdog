@@ -1583,5 +1583,11 @@
   "diff.unsaved": "ungespeicherte Änderungen",
   "diff.saved": "letztes Speichern",
   "diff.unsaved_changes": "Ungespeicherte Änderungen",
-  "diff.last_save": "Änderungen des letzten Speicherns"
+  "diff.last_save": "Änderungen des letzten Speicherns",
+  "palette.title": "Befehle",
+  "palette.placeholder": "Verlauf und Schnellaktionen durchsuchen…",
+  "palette.none": "Kein passender Befehl",
+  "palette.empty": "Noch keine Befehle: die in diesem Terminal ausgeführten erscheinen hier",
+  "palette.hint": "Enter: eingeben · {mod}+Enter: ausführen · Esc: schließen",
+  "palette.clear": "Verlauf löschen"
 }

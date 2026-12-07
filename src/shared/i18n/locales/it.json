@@ -1583,5 +1583,11 @@
   "diff.unsaved": "modifiche non salvate",
   "diff.saved": "ultimo salvataggio",
   "diff.unsaved_changes": "Modifiche non salvate",
-  "diff.last_save": "Modifiche dell'ultimo salvataggio"
+  "diff.last_save": "Modifiche dell'ultimo salvataggio",
+  "palette.title": "Comandi",
+  "palette.placeholder": "Cerca nella cronologia e nelle azioni rapide…",
+  "palette.none": "Nessun comando corrispondente",
+  "palette.empty": "Ancora nessun comando: quelli eseguiti in questo terminale appaiono qui",
+  "palette.hint": "Invio: digita · {mod}+Invio: esegui · Esc: chiudi",
+  "palette.clear": "Cancella la cronologia"
 }

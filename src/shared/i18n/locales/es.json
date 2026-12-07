@@ -1583,5 +1583,11 @@
   "diff.unsaved": "cambios sin guardar",
   "diff.saved": "último guardado",
   "diff.unsaved_changes": "Cambios sin guardar",
-  "diff.last_save": "Cambios del último guardado"
+  "diff.last_save": "Cambios del último guardado",
+  "palette.title": "Comandos",
+  "palette.placeholder": "Buscar en el historial y las acciones rápidas…",
+  "palette.none": "Ningún comando coincide",
+  "palette.empty": "Aún no hay comandos: los ejecutados en este terminal aparecen aquí",
+  "palette.hint": "Intro: escribir · {mod}+Intro: ejecutar · Esc: cerrar",
+  "palette.clear": "Borrar el historial"
 }

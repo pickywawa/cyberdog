@@ -1585,5 +1585,11 @@
   "diff.unsaved": "تغييرات غير محفوظة",
   "diff.saved": "آخر حفظ",
   "diff.unsaved_changes": "التغييرات غير المحفوظة",
-  "diff.last_save": "تغييرات آخر حفظ"
+  "diff.last_save": "تغييرات آخر حفظ",
+  "palette.title": "الأوامر",
+  "palette.placeholder": "البحث في السجل والإجراءات السريعة…",
+  "palette.none": "لا يوجد أمر مطابق",
+  "palette.empty": "لا توجد أوامر بعد: تظهر هنا الأوامر المنفذة في هذه الطرفية",
+  "palette.hint": "Enter: كتابة · {mod}+Enter: تنفيذ · Esc: إغلاق",
+  "palette.clear": "مسح السجل"
 }

@@ -20,6 +20,7 @@ import {
   createDock,
   findInTerminal,
   focusedPane,
+  togglePalette,
   listenToTerminals,
   localTerminalAvailable,
   repaintTerminals,
@@ -62,6 +63,12 @@ export function registerTerminal(): void {
     const pane = focusedPane()
     if (!pane) return false
     findInTerminal(pane)
+  })
+  // ⌘K (Ctrl+Shift+K outside macOS) in a terminal: its command palette
+  onShortcut(['termPalette'], () => {
+    const pane = focusedPane()
+    if (!pane) return false
+    togglePalette(pane)
   })
   onShortcut(['terminal'], () => {
     const session = activeSession()

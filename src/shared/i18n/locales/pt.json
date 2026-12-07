@@ -1583,5 +1583,11 @@
   "diff.unsaved": "alterações não salvas",
   "diff.saved": "último salvamento",
   "diff.unsaved_changes": "Alterações não salvas",
-  "diff.last_save": "Alterações do último salvamento"
+  "diff.last_save": "Alterações do último salvamento",
+  "palette.title": "Comandos",
+  "palette.placeholder": "Pesquisar no histórico e nas ações rápidas…",
+  "palette.none": "Nenhum comando corresponde",
+  "palette.empty": "Nenhum comando ainda: os executados neste terminal aparecem aqui",
+  "palette.hint": "Enter: digitar · {mod}+Enter: executar · Esc: fechar",
+  "palette.clear": "Limpar o histórico"
 }

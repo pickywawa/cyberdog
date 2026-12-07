@@ -1583,5 +1583,11 @@
   "diff.unsaved": "modifications non enregistrées",
   "diff.saved": "dernier enregistrement",
   "diff.unsaved_changes": "Modifications non enregistrées",
-  "diff.last_save": "Changements du dernier enregistrement"
+  "diff.last_save": "Changements du dernier enregistrement",
+  "palette.title": "Commandes",
+  "palette.placeholder": "Chercher dans l'historique et les actions rapides…",
+  "palette.none": "Aucune commande ne correspond",
+  "palette.empty": "Aucune commande pour le moment : celles lancées dans ce terminal apparaissent ici",
+  "palette.hint": "Entrée : taper · {mod}+Entrée : lancer · Échap : fermer",
+  "palette.clear": "Effacer l'historique"
 }

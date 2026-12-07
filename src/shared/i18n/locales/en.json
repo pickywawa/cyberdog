@@ -1583,5 +1583,11 @@
   "diff.unsaved": "unsaved changes",
   "diff.saved": "last save",
   "diff.unsaved_changes": "Unsaved changes",
-  "diff.last_save": "Changes of the last save"
+  "diff.last_save": "Changes of the last save",
+  "palette.title": "Commands",
+  "palette.placeholder": "Search the history and the quick actions…",
+  "palette.none": "No command matches",
+  "palette.empty": "No command yet: the ones run in this terminal appear here",
+  "palette.hint": "Enter: type · {mod}+Enter: run · Esc: close",
+  "palette.clear": "Clear the history"
 }

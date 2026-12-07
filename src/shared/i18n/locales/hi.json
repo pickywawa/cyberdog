@@ -1583,5 +1583,11 @@
   "diff.unsaved": "असहेजे बदलाव",
   "diff.saved": "पिछला सहेजना",
   "diff.unsaved_changes": "असहेजे बदलाव",
-  "diff.last_save": "पिछली बार सहेजे गए बदलाव"
+  "diff.last_save": "पिछली बार सहेजे गए बदलाव",
+  "palette.title": "कमांड",
+  "palette.placeholder": "इतिहास और त्वरित कार्रवाइयों में खोजें…",
+  "palette.none": "कोई मेल खाती कमांड नहीं",
+  "palette.empty": "अभी कोई कमांड नहीं: इस टर्मिनल में चलाई गई कमांड यहाँ दिखेंगी",
+  "palette.hint": "Enter: टाइप करें · {mod}+Enter: चलाएँ · Esc: बंद करें",
+  "palette.clear": "इतिहास साफ़ करें"
 }

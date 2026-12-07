@@ -1,4 +1,4 @@
-// Synchronized folders (sync-manager.js): a local folder kept in sync with a folder on a server, compared with a
+// Synchronized folders (sync-manager.ts): a local folder kept in sync with a folder on a server, compared with a
 // preview, or watched and every change sent.
 import type { SyncComparison } from '@shared/transfers/types'
 import os from 'node:os'
@@ -32,7 +32,7 @@ function createManager(ctx: AppContext, queue: TransferQueue, fileConnections: F
     access: (pair: PairAccess) => {
       if (!platform.isMas || !pair.bookmark) return () => {}
       try {
-        return app.startAccessingSecurityScopedResource(pair.bookmark) || (() => {})
+        return (app.startAccessingSecurityScopedResource(pair.bookmark) as () => void) || (() => {})
       } catch {
         return () => {}
       }

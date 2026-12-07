@@ -285,7 +285,7 @@ it('synchronized folders', async () => {
       manager.close()
       again.remove(pair.id)
       assert.strictEqual(again.list().length, 0)
-      assert(!fs.existsSync(again.snapFile(pair.id)))
+      assert(!fs.existsSync(again.store.snapFile(pair.id)))
       assert(
         notes.filter(([, err]) => err).every(([text]) => /pending_deletes/.test(text)),
         JSON.stringify(notes),

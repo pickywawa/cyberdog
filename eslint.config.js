@@ -32,9 +32,6 @@ module.exports = tseslint.config(
       'tools/**',
       'test-results/**',
       'playwright-report/**',
-      // JavaScript not yet converted to TypeScript (converted feature by feature)
-      'src/**/*.js',
-      'test/**/*.js',
       'test/**/*.cjs',
       'eslint.config.js',
     ],
@@ -62,7 +59,7 @@ module.exports = tseslint.config(
   },
   {
     // the specs ported from the node test scripts check loose data (kubectl JSON, ps output…)
-    files: ['test/unit/shared/**/*.ts', 'test/unit/main/**/*.ts'],
+    files: ['test/unit/shared/**/*.ts', 'test/unit/main/**/*.ts', 'test/integration/**/*.ts'],
     rules: {
       '@typescript-eslint/no-explicit-any': 'off',
       '@typescript-eslint/no-non-null-assertion': 'off',
@@ -70,6 +67,8 @@ module.exports = tseslint.config(
       complexity: 'off',
       'max-depth': 'off',
       'no-nested-ternary': 'off',
+      // their state is declared the JavaScript way: one `let` for values the scenario changes and some it does not
+      'prefer-const': 'off',
       // the storage scenarios drive fake servers (S3, Azure, WebDAV, drives, proxies) written as loose JavaScript
       '@typescript-eslint/ban-ts-comment': ['error', { 'ts-nocheck': 'allow-with-description' }],
     },

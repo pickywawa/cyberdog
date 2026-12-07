@@ -31,8 +31,9 @@ import { registerTransfers } from './features/transfers/ipc'
 import { registerTunnels } from './features/tunnels/ipc'
 import { registerUpdates } from './features/updates/ipc'
 import * as smbStorage from './features/storage/smb-storage'
-import inviteLinks from './features/workspace/invite-links'
-import { accountChannel, createWorkspaceExtension } from './features/workspace/extension'
+import { accountChannel } from './features/workspace/account-channel'
+import { registerInviteLinks } from './features/workspace/invite-links'
+import { createWorkspaceExtension } from './features/workspace/extension'
 
 export function createContext(platform: Platform): AppContext {
   const userData = app.getPath('userData')
@@ -116,12 +117,12 @@ export function registerFeatures(ctx: AppContext): Features {
   registerSettingsFeatures(ctx, { configRootChanged: loadConfiguration, applied: applySettings })
   const tunnels = registerTunnels(ctx)
   serverFeatures.setTunnelRemover(serverId => tunnels.removeServer(serverId))
-  const invites = inviteLinks.register({
+  const invites = registerInviteLinks({
     app: ctx.app,
     accountIPC,
     send: ctx.window.sendUntyped,
-    getWindow: () => ctx.window.current,
-  }) as { fromArgs(argv: string[]): void }
+    getWindow: () => ctx.window.current ?? null,
+  })
   return {
     onReady() {
       // shares left mounted by a crash

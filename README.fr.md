@@ -507,8 +507,9 @@ git clone https://github.com/pickywawa/cyberdog.git
 cd cyberdog
 npm install
 
-npm start          # lancer l'app
-npm test           # tests unitaires
+npm run dev        # lancer l'app avec rechargement à chaud
+npm run check      # Prettier, ESLint, vérification des types et tests unitaires
+npm run test:e2e   # scénarios de bout en bout (Playwright) sur un serveur OpenSSH local
 npm run dist:mac   # .dmg macOS (arm64 + x64)       — à lancer sur un Mac
 npm run dist:win   # installeur + portable Windows  — à lancer sur Windows
 npm run dist:linux # AppImage + .deb Linux        — à lancer sur Linux
@@ -536,19 +537,20 @@ Le certificat de signature, la clé de notarisation et les secrets GitHub sont d
 
 ## 🧱 Technique
 
-Electron · [ssh2](https://github.com/mscdex/ssh2) (SFTP, shell, exec) · [xterm.js](https://xtermjs.org) · HTML/CSS/JS pur (ni framework, ni bundler).
+Electron · [electron-vite](https://electron-vite.org) · Vue 3 + Pinia · TypeScript (strict) · [ssh2](https://github.com/mscdex/ssh2) (SFTP, shell, exec) · [xterm.js](https://xtermjs.org) · Monaco · ESLint + Prettier · Vitest + Playwright.
 
 ```
-src/main.js        process principal : SSH/SFTP, stockage, IPC
-src/renderer.js    explorateur, onglets, terminal, recherche
-src/panels.js      tableau de bord santé, actions rapides
-src/ops.js         services, logs en direct, Docker
-src/archive.js     détection des archives, commandes de désarchivage et de compression
-src/health.js      script de santé distant + parseurs
-src/editor-panel.js  éditeur intégré (Monaco)
-src/transfers.js   file de transferts, conflits et reprise
-src/shortcuts.js   raccourcis clavier
-src/i18n.js        traductions (14 langues, fichiers dans src/locales/)
+src/main/            process principal
+  index.ts           cycle de vie ; app.ts assemble les services et enregistre chaque fonctionnalité
+  core/              réglages, configuration, connexions, SSH, fenêtre, IPC typé
+  features/<nom>/    un dossier par fonctionnalité (fichiers, transferts, synchro, tunnels, kube, bases…)
+src/preload/         le pont window.api
+src/renderer/src/    l'interface (Vue 3)
+  features/<nom>/    un dossier par fonctionnalité, enregistré par son index.ts (onglets, vues, réglages)
+  ui/  layout/       composants et dialogues partagés, mise en page de la fenêtre
+src/shared/          logique pure commune aux deux côtés (contrat IPC, parseurs, traductions)
+test/unit/           Vitest (main, renderer, shared) · test/integration/ labs OpenSSH et TLS réels
+test/e2e/            scénarios Playwright qui pilotent l'app compilée
 ```
 
 ## 🌐 Site web

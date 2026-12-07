@@ -7,6 +7,6 @@
     "noImplicitThis": false,
     "useUnknownInCatchVariables": false
   },
-  "include": ["test/unit/shared/**/*.ts", "test/unit/main/**/*.ts"],
+  "include": ["test/unit/shared/**/*.ts", "test/unit/main/**/*.ts", "test/integration/**/*.ts"],
   "exclude": []
 }

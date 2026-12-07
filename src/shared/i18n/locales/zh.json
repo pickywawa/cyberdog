@@ -1574,5 +1574,14 @@
   "termlog.server_help": "其 SSH 终端显示的所有内容都会写入本机的文件（文件夹在 设置 › 常规 中选择）。",
   "termlog.server_all": "已在 设置 › 常规 中为所有服务器开启。",
   "launch.agent_forward": "转发 SSH 代理",
-  "launch.agent_forward_help": "无需复制密钥，即可在此服务器上使用本机 SSH 代理中的密钥（git、ssh 到另一台服务器）。仅用于可信服务器：连接期间其管理员可以使用你的密钥。"
+  "launch.agent_forward_help": "无需复制密钥，即可在此服务器上使用本机 SSH 代理中的密钥（git、ssh 到另一台服务器）。仅用于可信服务器：连接期间其管理员可以使用你的密钥。",
+  "diff.this_computer": "本机",
+  "diff.compare": "比较",
+  "diff.compare_two": "比较这两个文件",
+  "diff.compare_with": "与 {name} 比较",
+  "diff.compare_same": "与以下服务器上的同一文件比较",
+  "diff.unsaved": "未保存的更改",
+  "diff.saved": "上次保存",
+  "diff.unsaved_changes": "未保存的更改",
+  "diff.last_save": "上次保存的更改"
 }

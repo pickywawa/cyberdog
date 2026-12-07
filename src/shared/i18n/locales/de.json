@@ -1574,5 +1574,14 @@
   "termlog.server_help": "Alles, was seine SSH-Terminals anzeigen, wird in eine Datei auf diesem Computer geschrieben (Ordner unter Einstellungen › Allgemein).",
   "termlog.server_all": "Bereits für alle Server aktiv unter Einstellungen › Allgemein.",
   "launch.agent_forward": "SSH-Agent weiterleiten",
-  "launch.agent_forward_help": "Die Schlüssel des SSH-Agenten dieses Computers sind auf diesem Server nutzbar (git, ssh zu einem anderen Server), ohne sie dorthin zu kopieren. Nur für vertrauenswürdige Server: deren Administratoren können Ihre Schlüssel nutzen, solange Sie verbunden sind."
+  "launch.agent_forward_help": "Die Schlüssel des SSH-Agenten dieses Computers sind auf diesem Server nutzbar (git, ssh zu einem anderen Server), ohne sie dorthin zu kopieren. Nur für vertrauenswürdige Server: deren Administratoren können Ihre Schlüssel nutzen, solange Sie verbunden sind.",
+  "diff.this_computer": "Dieser Computer",
+  "diff.compare": "Vergleichen",
+  "diff.compare_two": "Die beiden Dateien vergleichen",
+  "diff.compare_with": "Mit {name} vergleichen",
+  "diff.compare_same": "Mit derselben Datei vergleichen auf",
+  "diff.unsaved": "ungespeicherte Änderungen",
+  "diff.saved": "letztes Speichern",
+  "diff.unsaved_changes": "Ungespeicherte Änderungen",
+  "diff.last_save": "Änderungen des letzten Speicherns"
 }

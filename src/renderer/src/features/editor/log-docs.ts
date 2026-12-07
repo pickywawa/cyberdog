@@ -32,6 +32,7 @@ export async function openLog(session: ServerSession, file: string): Promise<voi
       ...{ eol: 'LF', language: model.getLanguageId(), encoding: 'utf8', mixedEol: false, mixedOk: false },
       ...{ mtime: 0, saved: version, version, diskText: '', previousText: null, config: null },
       log: { file, size: read.size },
+      diff: null,
     })
     await api.invoke('termlog:watch', file)
     showFile(session, state.files.at(-1) as EditorDoc)

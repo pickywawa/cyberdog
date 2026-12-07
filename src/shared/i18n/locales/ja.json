@@ -1574,5 +1574,14 @@
   "termlog.server_help": "SSH ターミナルに表示される内容はすべてこのコンピューターのファイルに書き込まれます（フォルダーは 設定 › 一般 で選択）。",
   "termlog.server_all": "設定 › 一般 ですべてのサーバーに対して有効になっています。",
   "launch.agent_forward": "SSH エージェントを転送",
-  "launch.agent_forward_help": "このコンピューターの SSH エージェントの鍵を、コピーせずにこのサーバーから使えます（git、別のサーバーへの ssh）。信頼できるサーバーのみ：接続中はその管理者があなたの鍵を使えます。"
+  "launch.agent_forward_help": "このコンピューターの SSH エージェントの鍵を、コピーせずにこのサーバーから使えます（git、別のサーバーへの ssh）。信頼できるサーバーのみ：接続中はその管理者があなたの鍵を使えます。",
+  "diff.this_computer": "このコンピューター",
+  "diff.compare": "比較",
+  "diff.compare_two": "2 つのファイルを比較",
+  "diff.compare_with": "{name} と比較",
+  "diff.compare_same": "次のサーバーの同じファイルと比較",
+  "diff.unsaved": "未保存の変更",
+  "diff.saved": "前回の保存",
+  "diff.unsaved_changes": "未保存の変更",
+  "diff.last_save": "前回の保存での変更"
 }

@@ -561,6 +561,14 @@ The bilingual showcase is hosted at [pickywawa.github.io/cyberdog](https://picky
 
 Every version is on the [GitHub releases](https://github.com/pickywawa/cyberdog/releases) page. Cyberdog also shows these notes in its **What's new** tab, which opens after each update (click the version number beside the logo to open it again).
 
+### 2.0.0
+
+- **Cyberdog has been completely rewritten**: the interface is now built with Vue 3 and TypeScript, and the code is organized by feature and checked by a linter, unit tests and end-to-end tests that drive the real app. Your servers, settings, account and data are kept as they are, and the features are the same.
+- Because so much code changed, **regressions are possible**. If something no longer works as it did, please report it on [GitHub](https://github.com/pickywawa/cyberdog/issues).
+- SSH keys picked from this computer are now shown from your home folder (`~/.ssh/…`) instead of their full path.
+- Fixed: inside a container, the server health view showed `/etc/hosts` as a disk.
+- Fixed: "1 certificate alerts" now reads "1 certificate alert".
+
 ### 1.21.2
 
 - **What's new**: after each update, Cyberdog opens a tab with the release notes of every version, the installed one highlighted with the day it was installed. Click the version number beside the logo to open it again (not in the Mac App Store edition).

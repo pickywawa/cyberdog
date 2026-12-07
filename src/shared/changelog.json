@@ -1,5 +1,16 @@
 [
   {
+    "version": "2.0.0",
+    "date": "2026-12-07",
+    "notes": [
+      "**Cyberdog has been completely rewritten**: the interface is now built with Vue 3 and TypeScript, and the code is organized by feature and checked by a linter, unit tests and end-to-end tests that drive the real app. Your servers, settings, account and data are kept as they are, and the features are the same.",
+      "Because so much code changed, **regressions are possible**. If something no longer works as it did, please report it on [GitHub](https://github.com/pickywawa/cyberdog/issues).",
+      "SSH keys picked from this computer are now shown from your home folder (`~/.ssh/…`) instead of their full path.",
+      "Fixed: inside a container, the server health view showed `/etc/hosts` as a disk.",
+      "Fixed: \"1 certificate alerts\" now reads \"1 certificate alert\"."
+    ]
+  },
+  {
     "version": "1.21.2",
     "date": "2026-12-06",
     "notes": [

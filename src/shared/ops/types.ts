@@ -442,3 +442,25 @@ export interface ActionRun {
 }
 
 export type ActionVars = Record<string, string>
+
+export type PackageManager = 'apt' | 'dnf' | 'yum' | 'apk'
+
+export interface PackageUpdate {
+  name: string
+  /** the version to install */
+  version: string
+  security: boolean
+}
+
+/** the updates of the system packages of a server */
+export interface PackageUpdates {
+  /** null: no package manager known (apt, dnf, yum, apk) */
+  manager: PackageManager | null
+  count: number
+  /** the security updates; null when the manager does not say (apk) */
+  security: number | null
+  updates: PackageUpdate[]
+  /** a reboot is needed (a new kernel, or libraries in use replaced) */
+  reboot: boolean
+  ts: number
+}

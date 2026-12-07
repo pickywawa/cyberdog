@@ -87,3 +87,50 @@
   background: var(--lv);
   opacity: 0.85;
 }
+.pkg-card .kv h4 {
+  margin: 0;
+}
+.pkg-summary {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.pkg-summary .chip {
+  margin-left: auto;
+}
+.pkg-toggle {
+  align-self: flex-start;
+}
+.pkg-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  max-height: 240px;
+  overflow: auto;
+  font-size: 12px;
+}
+.pkg-list li {
+  display: flex;
+  gap: 8px;
+  align-items: baseline;
+  padding: 2px 0;
+}
+.pkg-list li span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.pkg-list em {
+  margin-left: auto;
+  font-style: normal;
+  font-size: 10.5px;
+  color: #f0a030;
+}
+.pkg-card .spin {
+  animation: pkg-spin 1s linear infinite;
+}
+@keyframes pkg-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}

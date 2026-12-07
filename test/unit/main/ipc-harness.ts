@@ -49,7 +49,7 @@ const SUDO = `#!/bin/sh
 while :; do case "$1" in -S|-n) shift ;; -p|-u) shift 2 ;; *) break ;; esac; done
 exec "$@"
 `
-const PROGRAMS = ['systemctl', 'journalctl', 'tail', 'docker', 'kubectl', 'crontab', 'gzip', 'psql', 'mysql']
+const PROGRAMS = ['systemctl', 'journalctl', 'tail', 'docker', 'kubectl', 'crontab', 'gzip', 'psql', 'mysql', 'dnf']
 
 export interface Call {
   program: string

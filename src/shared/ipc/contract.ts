@@ -33,6 +33,8 @@ import type {
   DockerImage,
   DockerInspection,
   HealthReport,
+  PackageManager,
+  PackageUpdates,
   KeyGeneration,
   KubeInfo,
   KubeList,
@@ -219,6 +221,8 @@ export interface InvokeContract {
   // server operations
   'health:check': (connId: string) => HealthReport
   'svc:list': (connId: string) => ServiceUnit[]
+  'pkg:check': (connId: string) => PackageUpdates
+  'pkg:upgrade': (connId: string, manager: PackageManager) => void
   'svc:action': (connId: string, unit: string, action: ServiceAction) => void
   'process:list': (connId: string) => ObservedSnapshot
   'process:details': (connId: string, process: ProcessIdentity) => string

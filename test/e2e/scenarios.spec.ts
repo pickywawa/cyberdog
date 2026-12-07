@@ -134,6 +134,24 @@ test.describe('with an SSH server', () => {
     expect(Object.values(settings.serverLaunch)).toEqual([expect.objectContaining({ termLog: true })])
   })
 
+  test('the command palette runs again a command of the history', async () => {
+    cyberdog = await launchCyberdog({ ssh: true })
+    const ui = new CyberdogUi(cyberdog.page)
+    await ui.openServer(SEED_SERVER.name)
+    await ui.openTerminal()
+    await ui.typeInTerminal('echo palette-$((6*7))')
+    const rows = cyberdog.page.locator('.xterm-rows').first()
+    const shown = async () => ((await rows.innerText()).match(/^palette-42$/gm) ?? []).length
+    await expect.poll(shown).toBe(1)
+    await cyberdog.page.getByTestId('term-palette').click()
+    const palette = cyberdog.page.locator('.term-palette')
+    await palette.locator('input').fill('palette')
+    await expect(palette.locator('.term-palette-item').first()).toContainText('echo palette-$((6*7))')
+    await cyberdog.page.keyboard.press(process.platform === 'darwin' ? 'Meta+Enter' : 'Control+Enter')
+    await expect(palette).toBeHidden()
+    await expect.poll(shown).toBe(2)
+  })
+
   test('two files of the server are compared side by side', async () => {
     cyberdog = await launchCyberdog({ ssh: true })
     fs.writeFileSync(path.join(cyberdog.remote, 'a.conf'), 'port=80\nhost=web\n')

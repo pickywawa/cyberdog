@@ -1583,5 +1583,11 @@
   "diff.unsaved": "perubahan belum disimpan",
   "diff.saved": "simpanan terakhir",
   "diff.unsaved_changes": "Perubahan belum disimpan",
-  "diff.last_save": "Perubahan simpanan terakhir"
+  "diff.last_save": "Perubahan simpanan terakhir",
+  "palette.title": "Perintah",
+  "palette.placeholder": "Cari di riwayat dan aksi cepat…",
+  "palette.none": "Tidak ada perintah yang cocok",
+  "palette.empty": "Belum ada perintah: yang dijalankan di terminal ini muncul di sini",
+  "palette.hint": "Enter: ketik · {mod}+Enter: jalankan · Esc: tutup",
+  "palette.clear": "Hapus riwayat"
 }

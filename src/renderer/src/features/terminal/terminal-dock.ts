@@ -14,6 +14,7 @@ import { toast } from '../../ui/toast'
 import { withCredentials } from '../servers/credentials'
 import { useSettings } from '../settings/settings-store'
 import { terminalColors } from '../settings/theme'
+import { addToHistory, commandOf, InputLine } from './command-history'
 
 export type TerminalKind = 'ssh' | 'local'
 
@@ -32,6 +33,10 @@ export interface TerminalPane {
   /** its search bar is open; `findAsked` grows each time it is asked again (to focus it) */
   searching: boolean
   findAsked: number
+  /** its command palette (history and snippets) is open */
+  palette: boolean
+  /** the line being typed, for the history */
+  input: InputLine
 }
 
 export interface TerminalDock {
@@ -147,11 +152,34 @@ function reconnect(dock: TerminalDock, pane: TerminalPane): void {
   void startPane(dock, pane)
 }
 
+/** where the history of a pane is kept: its server, or 'local' */
+export const historyKey = (dock: TerminalDock, pane: TerminalPane): string =>
+  pane.kind === 'local' || !dock.server ? 'local' : dock.server.id
+
+/** the line of the cursor on the screen, with the rows it wraps from */
+function screenLine(term: Terminal): string {
+  const buffer = term.buffer.active
+  let row = buffer.baseY + buffer.cursorY
+  let text = buffer.getLine(row)?.translateToString(true) ?? ''
+  while (row > 0 && buffer.getLine(row)?.isWrapped) text = (buffer.getLine(--row)?.translateToString(true) ?? '') + text
+  return text
+}
+
+/** follows what is typed: a command run is added to the history (not in full-screen programs) */
+function track(dock: TerminalDock, pane: TerminalPane, data: string): void {
+  if (pane.term.buffer.active.type === 'alternate') return pane.input.reset()
+  const screen = data.includes('\r') ? screenLine(pane.term) : ''
+  const ended = pane.input.feed(data)
+  const command = ended && commandOf(ended, screen)
+  if (command) addToHistory(historyKey(dock, pane), command)
+}
+
 function typeIn(dock: TerminalDock, pane: TerminalPane, data: string): void {
   if (pane.closed) {
     if (data === '\r') reconnect(dock, pane)
     return
   }
+  track(dock, pane, data)
   const targets = dock.broadcast ? dock.panes.filter(other => !other.closed) : [pane]
   for (const target of targets) api.send('term:write', target.id, data)
 }
@@ -169,7 +197,8 @@ export function openTerminal(
   if (chosen === 'local' && !localTerminalAvailable.value) return void toast(t('lterm.unavailable'), true)
   const id = crypto.randomUUID()
   const pane = reactive({
-    ...{ key: id, id, kind: chosen, closed: false, shell: '', searching: false, findAsked: 0 },
+    ...{ key: id, id, kind: chosen, closed: false, shell: '', searching: false, findAsked: 0, palette: false },
+    input: markRaw(new InputLine()),
     ...newTerminal(),
   }) as TerminalPane
   pane.term.onData(data => typeIn(dock, pane, data))
@@ -253,6 +282,20 @@ export function focusedPane(): TerminalPane | undefined {
 export function findInTerminal(pane: TerminalPane): void {
   pane.searching = true
   pane.findAsked++
+}
+
+export function togglePalette(pane: TerminalPane, open = !pane.palette): void {
+  pane.palette = open
+  if (!open) pane.term.focus()
+}
+
+/** types a text in the pane (as a paste: a multi-line snippet waits for Enter), and runs it when asked */
+export function insertInTerminal(pane: TerminalPane, text: string, run: boolean): void {
+  togglePalette(pane, false)
+  if (pane.closed) return
+  pane.term.paste(text)
+  // as typed: the command goes to the history too
+  if (run) pane.term.input('\r')
 }
 
 export function closeTerminalSearch(pane: TerminalPane): void {

@@ -1583,5 +1583,11 @@
   "diff.unsaved": "kaydedilmemiş değişiklikler",
   "diff.saved": "son kayıt",
   "diff.unsaved_changes": "Kaydedilmemiş değişiklikler",
-  "diff.last_save": "Son kaydın değişiklikleri"
+  "diff.last_save": "Son kaydın değişiklikleri",
+  "palette.title": "Komutlar",
+  "palette.placeholder": "Geçmişte ve hızlı eylemlerde ara…",
+  "palette.none": "Eşleşen komut yok",
+  "palette.empty": "Henüz komut yok: bu terminalde çalıştırılanlar burada görünür",
+  "palette.hint": "Enter: yaz · {mod}+Enter: çalıştır · Esc: kapat",
+  "palette.clear": "Geçmişi temizle"
 }

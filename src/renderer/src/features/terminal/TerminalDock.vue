@@ -11,6 +11,7 @@ import {
   closeTerminalPane,
   findInTerminal,
   focusTerminal,
+  togglePalette,
   localTerminalAvailable,
   openTerminal,
   toggleBroadcast,
@@ -19,6 +20,7 @@ import {
 } from './terminal-dock'
 import { showTerminalLog } from './terminal-log'
 import TerminalScreen from './TerminalScreen.vue'
+import TerminalPalette from './TerminalPalette.vue'
 import TerminalSearch from './TerminalSearch.vue'
 
 const props = defineProps<{ dock: TerminalDock; full?: boolean }>()
@@ -71,6 +73,12 @@ function resizeWidth(event: MouseEvent, index: number): void {
   })
 }
 
+/** the palette of the focused pane */
+function palette(): void {
+  const pane = props.dock.focused ?? props.dock.panes[0]
+  if (pane) togglePalette(pane, true)
+}
+
 /** the search of the focused pane */
 function search(): void {
   const pane = props.dock.focused ?? props.dock.panes[0]
@@ -103,6 +111,16 @@ function closePane(pane: TerminalPane): void {
       <span class="term-tools">
         <button class="ib" :title="t('term.search')" :aria-label="t('term.search')" @click="search">
           <AppIcon name="search" />
+        </button>
+        <button
+          class="ib"
+          :title="t('palette.title')"
+          :aria-label="t('palette.title')"
+          data-testid="term-palette"
+          @mousedown.prevent
+          @click="palette"
+        >
+          <AppIcon name="clock" />
         </button>
         <button
           v-if="dock.server"
@@ -159,6 +177,7 @@ function closePane(pane: TerminalPane): void {
             <button class="ib" :title="t('term.close_pane')" @click="closePane(pane)"><AppIcon name="x" /></button>
           </div>
           <TerminalSearch v-if="pane.searching" :pane="pane" :class="{ 'under-head': many }" />
+          <TerminalPalette v-if="pane.palette" :dock="dock" :pane="pane" :class="{ 'under-head': many }" />
           <TerminalScreen :dock="dock" :pane="pane" />
         </div>
       </template>

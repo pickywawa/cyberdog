@@ -1,11 +1,16 @@
 // The terminals of a server tab, under its explorers: opened with the tab when asked (or chosen for the server),
 // closed with it, and remembered with the session.
+import { toRaw } from 'vue'
 import type { ServerSession } from '../server-tab/server-session'
 import { sessionChanged } from '../server-tab/server-tab-parts'
 import { isShell } from '../servers/server-labels'
 import { closeAllTerminals, createDock, openTerminal, runCommand, type TerminalDock } from './terminal-dock'
 
 const docks = new WeakMap<ServerSession, TerminalDock>()
+/** the server tab of a dock (its log opens in the tab's editor) */
+const sessionsOfDocks = new WeakMap<TerminalDock, ServerSession>()
+
+export const sessionOfDock = (dock: TerminalDock): ServerSession | undefined => sessionsOfDocks.get(toRaw(dock))
 
 export function dockOf(session: ServerSession): TerminalDock {
   let dock = docks.get(session)
@@ -13,6 +18,7 @@ export function dockOf(session: ServerSession): TerminalDock {
     const server = isShell(session.server) ? session.server : null
     dock = createDock(server, () => session.active.path || undefined)
     docks.set(session, dock)
+    sessionsOfDocks.set(toRaw(dock), session)
   }
   return dock
 }

@@ -134,3 +134,80 @@
 .pane.localterm[hidden] {
   display: none;
 }
+/* the search bar of a pane, over the top right corner of its screen */
+.term-search {
+  position: absolute;
+  top: 6px;
+  right: 14px;
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  padding: 3px 4px 3px 6px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--side);
+  box-shadow: var(--shadow);
+  font-size: 11.5px;
+}
+.term-search.under-head {
+  top: 28px;
+}
+.term-search input {
+  width: 180px;
+  font: inherit;
+  padding: 3px 6px;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  background: var(--bg);
+  color: var(--text);
+  outline: none;
+}
+.term-search input:focus {
+  border-color: var(--accent);
+}
+.term-search input.invalid {
+  border-color: var(--danger);
+}
+.term-search-count {
+  min-width: 56px;
+  padding: 0 4px;
+  color: var(--dim);
+  text-align: center;
+  white-space: nowrap;
+}
+.term-search-count.none {
+  color: var(--danger);
+}
+.term-search-opt {
+  min-width: 22px;
+  height: 22px;
+  padding: 0 3px;
+  border: 1px solid transparent;
+  border-radius: 4px;
+  background: transparent;
+  color: var(--dim);
+  font:
+    600 11px Menlo,
+    Consolas,
+    monospace;
+  cursor: pointer;
+}
+.term-search-opt:hover {
+  background: var(--hover);
+}
+.term-search-opt.on {
+  color: var(--accent);
+  border-color: color-mix(in srgb, var(--accent) 60%, transparent);
+  background: color-mix(in srgb, var(--accent) 14%, transparent);
+}
+.term-search .ib {
+  width: 22px;
+  height: 22px;
+}
+.term-tools-sep {
+  width: 1px;
+  height: 14px;
+  margin: 0 3px;
+  background: var(--line);
+}

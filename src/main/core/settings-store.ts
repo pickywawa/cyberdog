@@ -1,7 +1,14 @@
 // Preferences of this computer, kept in userData/settings.json (never in the shared configuration folder).
 import fs from 'node:fs'
 import path from 'node:path'
-import { DEFAULT_SETTINGS, type LaunchPreferences, type Settings, type SettingsPatch } from '@shared/settings/types'
+import {
+  DEFAULT_SETTINGS,
+  MAX_SCROLLBACK,
+  MIN_SCROLLBACK,
+  type LaunchPreferences,
+  type Settings,
+  type SettingsPatch,
+} from '@shared/settings/types'
 import { isLanguage } from './i18n'
 
 const MIN_FONT = 9
@@ -20,8 +27,16 @@ function launchOf(value: Partial<LaunchPreferences>): LaunchPreferences {
     autoTerminal: value.autoTerminal === true,
     startAction: isActionRef(value.startAction) ? value.startAction : '',
     termAction: isActionRef(value.termAction) ? value.termAction : '',
+    termLog: value.termLog === true,
   }
 }
+
+/** A folder typed in the settings: an absolute path without control characters, or '' for the default one. */
+const isFolderPath = (value: unknown): value is string =>
+  typeof value === 'string' &&
+  value.length <= 1024 &&
+  ![...value].some(c => c.charCodeAt(0) < 0x20) &&
+  (!value.trim() || path.isAbsolute(value.trim()))
 
 /** Per server: { [serverId]: preferences }, null removes; empty preferences are not kept. */
 function mergeServerLaunch(
@@ -32,7 +47,7 @@ function mergeServerLaunch(
   for (const [id, value] of Object.entries(patch).slice(0, MAX_SERVER_LAUNCH)) {
     if (!id || !isActionRef(id)) continue
     const one = value ? launchOf(value) : null
-    if (one && (one.autoTerminal || one.startAction || one.termAction)) all.set(id, one)
+    if (one && (one.autoTerminal || one.startAction || one.termAction || one.termLog)) all.set(id, one)
     else all.delete(id)
   }
   return Object.fromEntries(all)
@@ -59,6 +74,16 @@ export class SettingsStore {
     return this.value.configPath.trim() || this.userData
   }
 
+  /** The folder of the terminal logs: the one chosen in the settings, or userData/terminal-logs. */
+  get termLogRoot(): string {
+    return (!this.isMas && this.value.termLogDir.trim()) || path.join(this.userData, 'terminal-logs')
+  }
+
+  /** Are the SSH terminals of this server written to a log file? */
+  logsTerminalsOf(serverId: string): boolean {
+    return this.value.termLog || this.value.serverLaunch[serverId]?.termLog === true
+  }
+
   /** The custom configuration folder is on a volume that is not there (an external disk, a network share). */
   checkConfigRoot(unavailableMessage: string): void {
     if (this.value.configPath && !fs.existsSync(this.value.configPath)) throw new Error(unavailableMessage)
@@ -71,7 +96,7 @@ export class SettingsStore {
     } catch {
       // first launch, or an unreadable file: the defaults
     }
-    if (this.isMas) Object.assign(this.value, { configPath: '', autoDownload: false })
+    if (this.isMas) Object.assign(this.value, { configPath: '', autoDownload: false, termLogDir: '' })
     if (!this.value.defaultEditor) this.value.defaultEditor = 'internal'
     this.migrateEditor()
     return this.value
@@ -110,6 +135,9 @@ export class SettingsStore {
     this.applyBooleans(patch)
     if (inRange(patch.editorFontSize, MIN_FONT, MAX_FONT)) s.editorFontSize = patch.editorFontSize
     if (inRange(patch.maxTransfers, 1, 10)) s.maxTransfers = patch.maxTransfers
+    if (inRange(patch.termScrollback, MIN_SCROLLBACK, MAX_SCROLLBACK)) s.termScrollback = patch.termScrollback
+    // the Mac App Store edition writes its logs in its container
+    if (isFolderPath(patch.termLogDir) && !this.isMas) s.termLogDir = patch.termLogDir.trim()
     this.applyLaunch(patch)
   }
 
@@ -123,7 +151,14 @@ export class SettingsStore {
   }
 
   private applyBooleans(patch: SettingsPatch): void {
-    const keys = ['editorWrap', 'editorMinimap', 'restoreConnections', 'showLocalPane', 'autoTerminal'] as const
+    const keys = [
+      'editorWrap',
+      'editorMinimap',
+      'restoreConnections',
+      'showLocalPane',
+      'autoTerminal',
+      'termLog',
+    ] as const
     for (const key of keys) if (typeof patch[key] === 'boolean') this.value[key] = patch[key]
     if (typeof patch.autoDownload === 'boolean' && !this.isMas) this.value.autoDownload = patch.autoDownload
   }

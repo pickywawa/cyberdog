@@ -23,7 +23,10 @@ function chooseLanguage(event: Event): void {
     </span>
     <span class="ed-spacer"></span>
     <span :title="t('editor.encoding')">{{ ENCODING_LABELS[doc.encoding] ?? doc.encoding }}</span>
-    <button type="button" class="ed-eol" :title="t('editor.eol_toggle')" @click="toggleEol(doc)">{{ doc.eol }}</button>
+    <span v-if="doc.log" class="ed-live" :title="doc.log.file">● {{ t('termlog.live') }}</span>
+    <button v-else type="button" class="ed-eol" :title="t('editor.eol_toggle')" @click="toggleEol(doc)">
+      {{ doc.eol }}
+    </button>
     <select
       class="ed-lang"
       :title="t('editor.language')"

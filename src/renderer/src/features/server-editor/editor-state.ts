@@ -96,6 +96,7 @@ export function initialState(
       autoTerminal: !!launch.autoTerminal,
       startAction: launch.startAction ?? '',
       termAction: launch.termAction ?? '',
+      termLog: !!launch.termLog,
     },
   }
 }

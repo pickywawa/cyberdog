@@ -15,8 +15,17 @@ const props = defineProps<{ server: PublicServer | null }>()
 const prefs = defineModel<LaunchPreferences>({ required: true })
 const settings = useSettings()
 
+/** termLog is optional in the preferences saved before it existed */
+const logged = computed({
+  get: () => !!prefs.value.termLog,
+  set: value => (prefs.value.termLog = value),
+})
+
 const startOptions = computed(() => launchOptions(props.server, 'startAction', prefs.value.startAction))
 const termOptions = computed(() => launchOptions(props.server, 'termAction', prefs.value.termAction))
+const logHelp = computed(
+  () => t('termlog.server_help') + (settings.settings.termLog ? ' ' + t('termlog.server_all') : ''),
+)
 const terminalHelp = computed(
   () => t('launch.auto_terminal_help') + (settings.settings.autoTerminal ? ' ' + t('launch.auto_terminal_all') : ''),
 )
@@ -26,6 +35,7 @@ const terminalHelp = computed(
   <div class="launch-section">
     <h4>{{ t('launch.title') }}</h4>
     <SettingCheck v-model="prefs.autoTerminal" :title="t('launch.auto_terminal')" :help="terminalHelp" />
+    <SettingCheck v-model="logged" :title="t('termlog.server')" :help="logHelp" />
     <SettingField :title="t('launch.start_action')" :help="t('launch.start_action_help')">
       <IconField icon="zap" select>
         <select v-model="prefs.startAction" class="lsel full">

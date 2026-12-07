@@ -18,9 +18,12 @@ import ServerTerminal from './ServerTerminal.vue'
 import {
   closeAllTerminals,
   createDock,
+  findInTerminal,
+  focusedPane,
   listenToTerminals,
   localTerminalAvailable,
   repaintTerminals,
+  resizeScrollback,
 } from './terminal-dock'
 
 export { openServerTerminal, runInServerTerminal } from './server-terminals'
@@ -54,6 +57,12 @@ export function registerTerminal(): void {
     toggle: session => (session.terminalOpen ? closeServerTerminals(session) : openServerTerminal(session)),
     on: session => session.terminalOpen,
   })
+  // ⌘F (Ctrl+Shift+F outside macOS) in a terminal: its search bar
+  onShortcut(['termSearch'], () => {
+    const pane = focusedPane()
+    if (!pane) return false
+    findInTerminal(pane)
+  })
   onShortcut(['terminal'], () => {
     const session = activeSession()
     if (!session || !isShell(session.server)) return false
@@ -71,4 +80,5 @@ export function registerTerminal(): void {
     () => useSettings().settings.theme,
     () => requestAnimationFrame(repaintTerminals),
   )
+  watch(() => useSettings().settings.termScrollback, resizeScrollback)
 }

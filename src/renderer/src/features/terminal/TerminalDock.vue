@@ -1,6 +1,6 @@
 <script setup lang="ts">
-// The terminal area: a head (title, add an SSH or local pane, broadcast, close) and the panes side by side, with
-// separators to share the width. Under the explorers it can be resized; in a local terminal tab it fills the tab.
+// The terminal area: a head (title, search, log, add an SSH or local pane, broadcast, close) and the panes side by
+// side, with separators to share the width. Under the explorers it can be resized; in a local terminal tab it fills the tab.
 import { computed, ref } from 'vue'
 import { t } from '../../i18n'
 import AppIcon from '../../ui/AppIcon.vue'
@@ -9,6 +9,7 @@ import { serverTarget } from '../servers/server-labels'
 import {
   closeAllTerminals,
   closeTerminalPane,
+  findInTerminal,
   focusTerminal,
   localTerminalAvailable,
   openTerminal,
@@ -16,7 +17,9 @@ import {
   type TerminalDock,
   type TerminalPane,
 } from './terminal-dock'
+import { showTerminalLog } from './terminal-log'
 import TerminalScreen from './TerminalScreen.vue'
+import TerminalSearch from './TerminalSearch.vue'
 
 const props = defineProps<{ dock: TerminalDock; full?: boolean }>()
 const emit = defineEmits<{ close: [] }>()
@@ -68,6 +71,12 @@ function resizeWidth(event: MouseEvent, index: number): void {
   })
 }
 
+/** the search of the focused pane */
+function search(): void {
+  const pane = props.dock.focused ?? props.dock.panes[0]
+  if (pane) findInTerminal(pane)
+}
+
 function close(): void {
   if (props.full) emit('close')
   else closeAllTerminals(props.dock)
@@ -92,6 +101,20 @@ function closePane(pane: TerminalPane): void {
     <div class="term-head">
       <span class="term-title">{{ title }}</span>
       <span class="term-tools">
+        <button class="ib" :title="t('term.search')" :aria-label="t('term.search')" @click="search">
+          <AppIcon name="search" />
+        </button>
+        <button
+          v-if="dock.server"
+          class="ib"
+          :title="t('termlog.open')"
+          :aria-label="t('termlog.open')"
+          data-testid="term-log"
+          @click="showTerminalLog(dock)"
+        >
+          <AppIcon name="notebook" />
+        </button>
+        <span class="term-tools-sep"></span>
         <button
           v-if="dock.server"
           class="ib"
@@ -135,6 +158,7 @@ function closePane(pane: TerminalPane): void {
             <span class="term-pane-label">{{ paneLabel(pane) }}</span>
             <button class="ib" :title="t('term.close_pane')" @click="closePane(pane)"><AppIcon name="x" /></button>
           </div>
+          <TerminalSearch v-if="pane.searching" :pane="pane" :class="{ 'under-head': many }" />
           <TerminalScreen :dock="dock" :pane="pane" />
         </div>
       </template>

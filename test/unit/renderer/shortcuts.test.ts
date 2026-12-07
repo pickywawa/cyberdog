@@ -79,3 +79,22 @@ it('matches the keyboard shortcuts', async () => {
   assert.strictEqual(act(k('ц', { metaKey: true }, 'KeyW'), { mac: true }), 'closeTab')
   console.log('ok')
 })
+
+it('searches the terminal with ⌘F on macOS and Ctrl+Shift+F elsewhere, leaving Ctrl+F to the shell', () => {
+  const k = (key: string, mods: Partial<KeyPress> = {}): KeyPress => ({
+    key,
+    code: 'KeyF',
+    metaKey: false,
+    ctrlKey: false,
+    altKey: false,
+    shiftKey: false,
+    ...mods,
+  })
+  const act = (e: KeyPress, ctx?: ShortcutContext) => match(e, ctx)?.action ?? null
+  assert.strictEqual(act(k('f', { metaKey: true }), { mac: true, terminal: true }), 'termSearch')
+  assert.strictEqual(act(k('F', { ctrlKey: true, shiftKey: true }), { mac: false, terminal: true }), 'termSearch')
+  assert.strictEqual(act(k('f', { ctrlKey: true }), { mac: false, terminal: true }), null)
+  assert.strictEqual(act(k('F', { ctrlKey: true, shiftKey: true }), { mac: true, terminal: true }), null)
+  // outside a terminal, ⌘F stays the search of the explorer
+  assert.strictEqual(act(k('f', { metaKey: true }), { mac: true }), 'search')
+})

@@ -1,8 +1,8 @@
 // The keyboard shortcuts (issue #1): which key does what, and where. "Mod" is ⌘ on macOS, Ctrl elsewhere. Pure: the
 // keyboard handler (keyboard.ts) runs the actions, the help lists them.
 
-/** 'files': the file explorer, outside a text field; 'global': anywhere but a dialog */
-export type ShortcutScope = 'files' | 'global'
+/** 'files': the file explorer, outside a text field; 'terminal': a terminal; 'global': anywhere but a dialog */
+export type ShortcutScope = 'files' | 'terminal' | 'global'
 
 /**
  * [action, combos, scope]. A combo: keys joined by "+"; the last one is the e.key (case-insensitive) or, between
@@ -32,6 +32,8 @@ export const BINDINGS: ReadonlyArray<readonly [string, readonly string[], Shortc
   ['first', ['Home'], 'files'],
   ['last', ['End'], 'files'],
   ['terminal', ['Ctrl+[Backquote]'], 'global'],
+  // ⌘F on macOS; Ctrl+F belongs to the shell elsewhere, so Ctrl+Shift+F there
+  ['termSearch', ['Mod+F', 'Ctrl+Shift+F'], 'terminal'],
   ['closeTab', ['Mod+W'], 'global'],
   ['nextTab', ['Ctrl+Tab', 'Mod+Shift+[BracketRight]'], 'global'],
   ['prevTab', ['Ctrl+Shift+Tab', 'Mod+Shift+[BracketLeft]'], 'global'],
@@ -41,7 +43,9 @@ export const BINDINGS: ReadonlyArray<readonly [string, readonly string[], Shortc
 ]
 
 /** in a terminal outside macOS, Ctrl belongs to the shell (Ctrl+W, Ctrl+R, Ctrl+A…): only these go through */
-const TERMINAL_OTHER = new Set(['terminal', 'nextTab', 'prevTab'])
+const TERMINAL_OTHER = new Set(['terminal', 'nextTab', 'prevTab', 'termSearch'])
+/** the combo of the terminal search on this computer */
+export const termSearchCombo = (mac: boolean): string => (mac ? 'Mod+F' : 'Ctrl+Shift+F')
 /** the actions on the file list: ignored when the focus is elsewhere (a panel, the sidebar, a button…) */
 const LIST_ONLY = new Set([
   ...['open', 'down', 'up', 'first', 'last', 'delete', 'rename'],
@@ -97,6 +101,16 @@ export interface ShortcutMatch {
   extend?: boolean
 }
 
+/** the combos of an action that apply here: the terminal search only in a terminal, with the keys of this computer */
+function combosHere(
+  combos: readonly string[],
+  scope: ShortcutScope,
+  where: Required<ShortcutContext>,
+): readonly string[] {
+  if (scope !== 'terminal') return combos
+  return where.terminal ? [termSearchCombo(where.mac)] : []
+}
+
 /** whether an action may run where the focus is */
 function allowed(action: string, scope: ShortcutScope, context: Required<ShortcutContext>): boolean {
   const { mac, editing, terminal, elsewhere } = context
@@ -111,7 +125,7 @@ function allowed(action: string, scope: ShortcutScope, context: Required<Shortcu
 export function match(event: KeyPress, context: ShortcutContext = {}): ShortcutMatch | null {
   const where = { mac: false, editing: false, terminal: false, elsewhere: false, ...context }
   for (const [action, combos, scope] of BINDINGS) {
-    const combo = combos.find(candidate => matches(event, candidate, where.mac))
+    const combo = combosHere(combos, scope, where).find(candidate => matches(event, candidate, where.mac))
     if (!combo || !allowed(action, scope, where)) continue
     const hit: ShortcutMatch = { action }
     if (action === 'tab') hit.n = Number(combo.slice(-1))

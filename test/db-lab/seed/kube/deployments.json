@@ -1,0 +1,291 @@
+{
+ "apiVersion": "v1",
+ "kind": "List",
+ "items": [
+  {
+   "kind": "Deployment",
+   "metadata": {
+    "name": "storefront",
+    "namespace": "shop",
+    "creationTimestamp": "__AGO_2880__"
+   },
+   "spec": {
+    "template": {
+     "spec": {
+      "containers": [
+       {
+        "name": "storefront",
+        "image": "ghcr.io/acme/storefront:2.14.1"
+       }
+      ]
+     }
+    },
+    "replicas": 2
+   },
+   "status": {
+    "replicas": 2,
+    "readyReplicas": 2,
+    "updatedReplicas": 2
+   }
+  },
+  {
+   "kind": "Deployment",
+   "metadata": {
+    "name": "checkout",
+    "namespace": "shop",
+    "creationTimestamp": "__AGO_95__"
+   },
+   "spec": {
+    "template": {
+     "spec": {
+      "containers": [
+       {
+        "name": "checkout",
+        "image": "ghcr.io/acme/checkout:1.8.0"
+       }
+      ]
+     }
+    },
+    "replicas": 1
+   },
+   "status": {
+    "replicas": 1,
+    "readyReplicas": 0,
+    "updatedReplicas": 1
+   }
+  },
+  {
+   "kind": "Deployment",
+   "metadata": {
+    "name": "redis-cache",
+    "namespace": "shop",
+    "creationTimestamp": "__AGO_20160__"
+   },
+   "spec": {
+    "template": {
+     "spec": {
+      "containers": [
+       {
+        "name": "redis-cache",
+        "image": "redis:7-alpine"
+       }
+      ]
+     }
+    },
+    "replicas": 1
+   },
+   "status": {
+    "replicas": 1,
+    "readyReplicas": 1,
+    "updatedReplicas": 1
+   }
+  },
+  {
+   "kind": "StatefulSet",
+   "metadata": {
+    "name": "payments-api",
+    "namespace": "shop",
+    "creationTimestamp": "__AGO_10080__"
+   },
+   "spec": {
+    "template": {
+     "spec": {
+      "containers": [
+       {
+        "name": "payments-api",
+        "image": "ghcr.io/acme/payments:3.2.4"
+       }
+      ]
+     }
+    },
+    "replicas": 1
+   },
+   "status": {
+    "replicas": 1,
+    "readyReplicas": 1,
+    "updatedReplicas": 1
+   }
+  },
+  {
+   "kind": "StatefulSet",
+   "metadata": {
+    "name": "orders-db",
+    "namespace": "shop",
+    "creationTimestamp": "__AGO_20160__"
+   },
+   "spec": {
+    "template": {
+     "spec": {
+      "containers": [
+       {
+        "name": "orders-db",
+        "image": "postgres:16-alpine"
+       }
+      ]
+     }
+    },
+    "replicas": 1
+   },
+   "status": {
+    "replicas": 1,
+    "readyReplicas": 1,
+    "updatedReplicas": 1
+   }
+  },
+  {
+   "kind": "Deployment",
+   "metadata": {
+    "name": "grafana",
+    "namespace": "monitoring",
+    "creationTimestamp": "__AGO_43200__"
+   },
+   "spec": {
+    "template": {
+     "spec": {
+      "containers": [
+       {
+        "name": "grafana",
+        "image": "grafana/grafana:11.3.0"
+       }
+      ]
+     }
+    },
+    "replicas": 1
+   },
+   "status": {
+    "replicas": 1,
+    "readyReplicas": 1,
+    "updatedReplicas": 1
+   }
+  },
+  {
+   "kind": "StatefulSet",
+   "metadata": {
+    "name": "prometheus",
+    "namespace": "monitoring",
+    "creationTimestamp": "__AGO_43200__"
+   },
+   "spec": {
+    "template": {
+     "spec": {
+      "containers": [
+       {
+        "name": "prometheus",
+        "image": "prom/prometheus:v2.55.0"
+       }
+      ]
+     }
+    },
+    "replicas": 1
+   },
+   "status": {
+    "replicas": 1,
+    "readyReplicas": 1,
+    "updatedReplicas": 1
+   }
+  },
+  {
+   "kind": "DaemonSet",
+   "metadata": {
+    "name": "node-exporter",
+    "namespace": "monitoring",
+    "creationTimestamp": "__AGO_43200__"
+   },
+   "spec": {
+    "template": {
+     "spec": {
+      "containers": [
+       {
+        "name": "node-exporter",
+        "image": "prom/node-exporter:v1.8.2"
+       }
+      ]
+     }
+    }
+   },
+   "status": {
+    "desiredNumberScheduled": 2,
+    "numberReady": 2,
+    "updatedNumberScheduled": 2
+   }
+  },
+  {
+   "kind": "Deployment",
+   "metadata": {
+    "name": "coredns",
+    "namespace": "kube-system",
+    "creationTimestamp": "__AGO_86400__"
+   },
+   "spec": {
+    "template": {
+     "spec": {
+      "containers": [
+       {
+        "name": "coredns",
+        "image": "rancher/mirrored-coredns-coredns:1.11.3"
+       }
+      ]
+     }
+    },
+    "replicas": 1
+   },
+   "status": {
+    "replicas": 1,
+    "readyReplicas": 1,
+    "updatedReplicas": 1
+   }
+  },
+  {
+   "kind": "Deployment",
+   "metadata": {
+    "name": "traefik",
+    "namespace": "kube-system",
+    "creationTimestamp": "__AGO_86400__"
+   },
+   "spec": {
+    "template": {
+     "spec": {
+      "containers": [
+       {
+        "name": "traefik",
+        "image": "rancher/mirrored-library-traefik:3.1.6"
+       }
+      ]
+     }
+    },
+    "replicas": 1
+   },
+   "status": {
+    "replicas": 1,
+    "readyReplicas": 1,
+    "updatedReplicas": 1
+   }
+  },
+  {
+   "kind": "Deployment",
+   "metadata": {
+    "name": "metrics-server",
+    "namespace": "kube-system",
+    "creationTimestamp": "__AGO_86400__"
+   },
+   "spec": {
+    "template": {
+     "spec": {
+      "containers": [
+       {
+        "name": "metrics-server",
+        "image": "rancher/mirrored-metrics-server:v0.7.2"
+       }
+      ]
+     }
+    },
+    "replicas": 1
+   },
+   "status": {
+    "replicas": 1,
+    "readyReplicas": 1,
+    "updatedReplicas": 1
+   }
+  }
+ ]
+}

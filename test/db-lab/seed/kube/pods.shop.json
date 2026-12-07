@@ -1,0 +1,246 @@
+{
+ "apiVersion": "v1",
+ "kind": "List",
+ "items": [
+  {
+   "kind": "Pod",
+   "metadata": {
+    "name": "storefront-7d9f8c6b5-2xkqp",
+    "namespace": "shop",
+    "creationTimestamp": "__AGO_2880__",
+    "ownerReferences": [
+     {
+      "kind": "ReplicaSet",
+      "name": "storefront-7d9f8c6b5"
+     }
+    ]
+   },
+   "spec": {
+    "nodeName": "lab-node-1",
+    "containers": [
+     {
+      "name": "storefront",
+      "image": "ghcr.io/acme/storefront:2.14.1"
+     }
+    ]
+   },
+   "status": {
+    "phase": "Running",
+    "podIP": "10.42.0.21",
+    "containerStatuses": [
+     {
+      "name": "storefront",
+      "ready": true,
+      "restartCount": 0,
+      "state": {
+       "running": {
+        "startedAt": "__AGO_2880__"
+       }
+      }
+     }
+    ]
+   }
+  },
+  {
+   "kind": "Pod",
+   "metadata": {
+    "name": "storefront-7d9f8c6b5-9mzlw",
+    "namespace": "shop",
+    "creationTimestamp": "__AGO_2880__",
+    "ownerReferences": [
+     {
+      "kind": "ReplicaSet",
+      "name": "storefront-7d9f8c6b5"
+     }
+    ]
+   },
+   "spec": {
+    "nodeName": "lab-node-2",
+    "containers": [
+     {
+      "name": "storefront",
+      "image": "ghcr.io/acme/storefront:2.14.1"
+     }
+    ]
+   },
+   "status": {
+    "phase": "Running",
+    "podIP": "10.42.1.17",
+    "containerStatuses": [
+     {
+      "name": "storefront",
+      "ready": true,
+      "restartCount": 0,
+      "state": {
+       "running": {
+        "startedAt": "__AGO_2880__"
+       }
+      }
+     }
+    ]
+   }
+  },
+  {
+   "kind": "Pod",
+   "metadata": {
+    "name": "checkout-5c8b7d9f4-hq7rt",
+    "namespace": "shop",
+    "creationTimestamp": "__AGO_95__",
+    "ownerReferences": [
+     {
+      "kind": "ReplicaSet",
+      "name": "checkout-5c8b7d9f4"
+     }
+    ]
+   },
+   "spec": {
+    "nodeName": "lab-node-1",
+    "containers": [
+     {
+      "name": "checkout",
+      "image": "ghcr.io/acme/checkout:1.8.0"
+     }
+    ]
+   },
+   "status": {
+    "phase": "Running",
+    "podIP": "10.42.0.33",
+    "containerStatuses": [
+     {
+      "name": "checkout",
+      "ready": false,
+      "restartCount": 14,
+      "state": {
+       "waiting": {
+        "reason": "CrashLoopBackOff"
+       }
+      },
+      "lastState": {
+       "terminated": {
+        "reason": "Error",
+        "exitCode": 1
+       }
+      }
+     }
+    ]
+   }
+  },
+  {
+   "kind": "Pod",
+   "metadata": {
+    "name": "payments-api-0",
+    "namespace": "shop",
+    "creationTimestamp": "__AGO_10080__",
+    "ownerReferences": [
+     {
+      "kind": "StatefulSet",
+      "name": "payments-api"
+     }
+    ]
+   },
+   "spec": {
+    "nodeName": "lab-node-2",
+    "containers": [
+     {
+      "name": "payments",
+      "image": "ghcr.io/acme/payments:3.2.4"
+     }
+    ]
+   },
+   "status": {
+    "phase": "Running",
+    "podIP": "10.42.1.9",
+    "containerStatuses": [
+     {
+      "name": "payments",
+      "ready": true,
+      "restartCount": 1,
+      "state": {
+       "running": {
+        "startedAt": "__AGO_10080__"
+       }
+      }
+     }
+    ]
+   }
+  },
+  {
+   "kind": "Pod",
+   "metadata": {
+    "name": "orders-db-0",
+    "namespace": "shop",
+    "creationTimestamp": "__AGO_20160__",
+    "ownerReferences": [
+     {
+      "kind": "StatefulSet",
+      "name": "orders-db"
+     }
+    ]
+   },
+   "spec": {
+    "nodeName": "lab-node-1",
+    "containers": [
+     {
+      "name": "orders",
+      "image": "postgres:16-alpine"
+     }
+    ]
+   },
+   "status": {
+    "phase": "Running",
+    "podIP": "10.42.0.8",
+    "containerStatuses": [
+     {
+      "name": "orders",
+      "ready": true,
+      "restartCount": 0,
+      "state": {
+       "running": {
+        "startedAt": "__AGO_20160__"
+       }
+      }
+     }
+    ]
+   }
+  },
+  {
+   "kind": "Pod",
+   "metadata": {
+    "name": "redis-cache-6f5d4c8b7-ttx2n",
+    "namespace": "shop",
+    "creationTimestamp": "__AGO_20160__",
+    "ownerReferences": [
+     {
+      "kind": "ReplicaSet",
+      "name": "redis-cache-6f5d4c8b7"
+     }
+    ]
+   },
+   "spec": {
+    "nodeName": "lab-node-2",
+    "containers": [
+     {
+      "name": "redis-cache",
+      "image": "redis:7-alpine"
+     }
+    ]
+   },
+   "status": {
+    "phase": "Running",
+    "podIP": "10.42.1.5",
+    "containerStatuses": [
+     {
+      "name": "redis-cache",
+      "ready": true,
+      "restartCount": 0,
+      "state": {
+       "running": {
+        "startedAt": "__AGO_20160__"
+       }
+      }
+     }
+    ]
+   }
+  }
+ ]
+}

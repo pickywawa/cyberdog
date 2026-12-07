@@ -198,6 +198,7 @@
   "cert.not_valid": "{name}: not yet valid",
   "cert.expires": "{name}: expires in {days} days",
   "cert.alert_count": "{server}: {n} certificate alerts.",
+  "cert.alert_count_one": "{server}: {n} certificate alert.",
   "cert.valid_from": "Valid from",
   "cert.valid_to": "Expires on",
   "cert.issuer": "Issuer",

@@ -50,6 +50,10 @@ check `app.getPath('userData')` before the app is ready.
 - `npm run check` runs Prettier, ESLint, the type checks and the unit tests; `npm run test:e2e` builds the app and
   runs the Playwright scenarios of `test/e2e/` against a local OpenSSH server; `npm run test:integration` runs the
   labs of `test/integration/` (real `sshd` daemons, a local TLS sandbox for the vault protocols).
+- `test/e2e/tour.spec.ts` visits every panel on the Linux lab (`test/db-lab/lab.sh up`: a production-like web server
+  with Docker, databases, certificates and a fake `kubectl`); it is skipped when the lab is down. With
+  `CYBERDOG_SHOTS=<folder>` it saves the screenshots of the site's tour: convert them with
+  `cwebp -q 86 -m 6 <name>.png -o site/assets/tour/<name>.webp` (the steps are listed in `site/app.js`).
 - Everything is TypeScript: unit tests are Vitest files in `test/unit/{main,renderer,shared}`. Tests ported from the
   former JavaScript scripts start with `// @ts-nocheck -- ported JavaScript scenario: …` and have loosened lint rules.
 - A Mac App Store stub (`build/mas/stubs`) is loaded in place of the module it replaces: it exports the same names,

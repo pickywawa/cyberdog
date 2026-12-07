@@ -1,0 +1,40 @@
+#!/bin/sh
+# The lab's journalctl (-o json): the recent journal of a small web server, then a new line every few seconds, as
+# `journalctl -f` does. `-u <unit>` keeps the lines of that unit.
+unit=''
+while [ $# -gt 0 ]; do
+  [ "$1" = -u ] && { unit=$2; shift; }
+  shift
+done
+start=$(($(date +%s) - 900))
+n=0
+line() {
+  # $1 seconds after the start, $2 priority, $3 unit, $4 message
+  case "$unit" in '' | "$3" | "$3.service") ;; *) return ;; esac
+  printf '{"__REALTIME_TIMESTAMP":"%s000000","PRIORITY":"%s","SYSLOG_IDENTIFIER":"%s","_SYSTEMD_UNIT":"%s.service","MESSAGE":"%s"}\n' \
+    "$(($start + $1))" "$2" "$3" "$3" "$4"
+}
+line 10 6 systemd 'Started nginx.service - A high performance web server and a reverse proxy server.'
+line 42 6 sshd 'Accepted publickey for admin from 192.168.50.1 port 51522 ssh2: ED25519 SHA256:q2xW…'
+line 43 6 sshd 'pam_unix(sshd:session): session opened for user admin(uid=1000) by (uid=0)'
+line 120 6 storefront-worker 'processed 128 jobs (orders: 41, mails: 87) in 2.4s'
+line 181 4 nginx '[warn] 812#812: *4411 an upstream response is buffered to a temporary file'
+line 240 6 CRON '(root) CMD (/usr/local/bin/backup-db --keep 14)'
+line 300 3 backup-offsite 'rsync: connection unexpectedly closed (0 bytes received so far) [sender]'
+line 301 3 systemd 'backup-offsite.service: Main process exited, code=exited, status=1/FAILURE'
+line 302 4 systemd 'backup-offsite.service: Failed with result '"'"'exit-code'"'"'.'
+line 360 6 storefront-worker 'processed 97 jobs (orders: 33, mails: 64) in 1.9s'
+line 420 5 fail2ban 'NOTICE  [sshd] Ban 203.0.113.42'
+line 480 6 certbot 'Certificate not yet due for renewal; no action taken.'
+line 540 6 redis-server 'Background saving terminated with success'
+line 600 4 kernel 'TCP: request_sock_TCP: Possible SYN flooding on port 443. Sending cookies.'
+line 660 6 storefront-worker 'processed 141 jobs (orders: 52, mails: 89) in 2.7s'
+line 720 6 postgresql 'checkpoint complete: wrote 412 buffers (2.5%); write=41.2 s, sync=0.004 s'
+line 800 6 nginx 'reloaded configuration (worker processes: 4)'
+start=$(($(date +%s)))
+while :; do
+  sleep 4
+  n=$((n + 1))
+  start=$(date +%s)
+  line 0 6 storefront-worker "processed $((80 + n % 60)) jobs (orders: $((20 + n % 30)), mails: $((60 + n % 30))) in 2.$((n % 9))s"
+done

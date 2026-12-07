@@ -1,0 +1,116 @@
+{
+ "apiVersion": "v1",
+ "kind": "List",
+ "items": [
+  {
+   "kind": "Ingress",
+   "metadata": {
+    "name": "shop",
+    "namespace": "shop",
+    "creationTimestamp": "__AGO_2880__"
+   },
+   "spec": {
+    "ingressClassName": "traefik",
+    "tls": [
+     {
+      "hosts": [
+       "shop.acme.test"
+      ],
+      "secretName": "shop-tls"
+     }
+    ],
+    "rules": [
+     {
+      "host": "shop.acme.test",
+      "http": {
+       "paths": [
+        {
+         "path": "/",
+         "pathType": "Prefix",
+         "backend": {
+          "service": {
+           "name": "storefront",
+           "port": {
+            "number": 80
+           }
+          }
+         }
+        },
+        {
+         "path": "/checkout",
+         "pathType": "Prefix",
+         "backend": {
+          "service": {
+           "name": "checkout",
+           "port": {
+            "number": 80
+           }
+          }
+         }
+        }
+       ]
+      }
+     }
+    ]
+   },
+   "status": {
+    "loadBalancer": {
+     "ingress": [
+      {
+       "ip": "192.168.50.11"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "kind": "Ingress",
+   "metadata": {
+    "name": "payments",
+    "namespace": "shop",
+    "creationTimestamp": "__AGO_10080__"
+   },
+   "spec": {
+    "ingressClassName": "traefik",
+    "tls": [
+     {
+      "hosts": [
+       "pay.acme.test"
+      ],
+      "secretName": "payments-tls"
+     }
+    ],
+    "rules": [
+     {
+      "host": "pay.acme.test",
+      "http": {
+       "paths": [
+        {
+         "path": "/",
+         "pathType": "Prefix",
+         "backend": {
+          "service": {
+           "name": "payments-api",
+           "port": {
+            "number": 443
+           }
+          }
+         }
+        }
+       ]
+      }
+     }
+    ]
+   },
+   "status": {
+    "loadBalancer": {
+     "ingress": [
+      {
+       "ip": "192.168.50.11"
+      }
+     ]
+    }
+   }
+  }
+ ]
+}

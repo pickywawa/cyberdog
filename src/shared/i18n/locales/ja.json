@@ -572,6 +572,7 @@
   "cert.not_valid": "{name}：まだ有効ではありません",
   "cert.expires": "{name}：{days} 日後に期限切れ",
   "cert.alert_count": "{server}：証明書アラート {n} 件。",
+  "cert.alert_count_one": "{server}：証明書アラート {n} 件。",
   "cert.valid_from": "有効開始日",
   "cert.valid_to": "有効期限",
   "cert.issuer": "発行者",

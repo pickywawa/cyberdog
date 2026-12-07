@@ -1,0 +1,97 @@
+{
+ "apiVersion": "v1",
+ "kind": "List",
+ "items": [
+  {
+   "kind": "Node",
+   "metadata": {
+    "name": "lab-node-1",
+    "creationTimestamp": "__AGO_86400__",
+    "labels": {
+     "node-role.kubernetes.io/control-plane": "true",
+     "node-role.kubernetes.io/master": "true"
+    }
+   },
+   "spec": {},
+   "status": {
+    "conditions": [
+     {
+      "type": "Ready",
+      "status": "True"
+     },
+     {
+      "type": "MemoryPressure",
+      "status": "False"
+     },
+     {
+      "type": "DiskPressure",
+      "status": "False"
+     }
+    ],
+    "nodeInfo": {
+     "kubeletVersion": "v1.31.2+k3s1",
+     "osImage": "Debian GNU/Linux 12 (bookworm)",
+     "architecture": "amd64"
+    },
+    "capacity": {
+     "cpu": "4",
+     "memory": "8137328Ki"
+    },
+    "addresses": [
+     {
+      "type": "InternalIP",
+      "address": "192.168.50.11"
+     },
+     {
+      "type": "Hostname",
+      "address": "lab-node-1"
+     }
+    ]
+   }
+  },
+  {
+   "kind": "Node",
+   "metadata": {
+    "name": "lab-node-2",
+    "creationTimestamp": "__AGO_86390__",
+    "labels": {}
+   },
+   "spec": {},
+   "status": {
+    "conditions": [
+     {
+      "type": "Ready",
+      "status": "True"
+     },
+     {
+      "type": "MemoryPressure",
+      "status": "False"
+     },
+     {
+      "type": "DiskPressure",
+      "status": "False"
+     }
+    ],
+    "nodeInfo": {
+     "kubeletVersion": "v1.31.2+k3s1",
+     "osImage": "Debian GNU/Linux 12 (bookworm)",
+     "architecture": "amd64"
+    },
+    "capacity": {
+     "cpu": "4",
+     "memory": "8137328Ki"
+    },
+    "addresses": [
+     {
+      "type": "InternalIP",
+      "address": "192.168.50.12"
+     },
+     {
+      "type": "Hostname",
+      "address": "lab-node-2"
+     }
+    ]
+   }
+  }
+ ]
+}

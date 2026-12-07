@@ -572,6 +572,7 @@
   "cert.not_valid": "{name}: غير صالحة بعد",
   "cert.expires": "{name}: تنتهي خلال {days} يوم",
   "cert.alert_count": "{server}: تنبيهات الشهادات: {n}.",
+  "cert.alert_count_one": "{server}: تنبيهات الشهادات: {n}.",
   "cert.valid_from": "صالحة من",
   "cert.valid_to": "تنتهي في",
   "cert.issuer": "الجهة المصدِرة",

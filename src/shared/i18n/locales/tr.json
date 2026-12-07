@@ -572,6 +572,7 @@
   "cert.not_valid": "{name}: henüz geçerli değil",
   "cert.expires": "{name}: {days} gün içinde süresi doluyor",
   "cert.alert_count": "{server}: {n} sertifika uyarısı.",
+  "cert.alert_count_one": "{server}: {n} sertifika uyarısı.",
   "cert.valid_from": "Geçerlilik başlangıcı",
   "cert.valid_to": "Bitiş tarihi",
   "cert.issuer": "Veren",

@@ -572,6 +572,7 @@
   "cert.not_valid": "{name}：尚未生效",
   "cert.expires": "{name}：{days} 天后过期",
   "cert.alert_count": "{server}：{n} 条证书提醒。",
+  "cert.alert_count_one": "{server}：{n} 条证书提醒。",
   "cert.valid_from": "生效日期",
   "cert.valid_to": "到期日期",
   "cert.issuer": "颁发者",

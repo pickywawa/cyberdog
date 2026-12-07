@@ -1,0 +1,47 @@
+{
+ "apiVersion": "v1",
+ "kind": "List",
+ "items": [
+  {
+   "kind": "Service",
+   "metadata": {
+    "name": "grafana",
+    "namespace": "monitoring",
+    "creationTimestamp": "__AGO_43200__"
+   },
+   "spec": {
+    "type": "NodePort",
+    "clusterIP": "10.43.90.14",
+    "ports": [
+     {
+      "port": 3000,
+      "targetPort": 3000,
+      "protocol": "TCP",
+      "nodePort": 30300
+     }
+    ]
+   },
+   "status": {}
+  },
+  {
+   "kind": "Service",
+   "metadata": {
+    "name": "prometheus",
+    "namespace": "monitoring",
+    "creationTimestamp": "__AGO_43200__"
+   },
+   "spec": {
+    "type": "ClusterIP",
+    "clusterIP": "10.43.90.20",
+    "ports": [
+     {
+      "port": 9090,
+      "targetPort": 9090,
+      "protocol": "TCP"
+     }
+    ]
+   },
+   "status": {}
+  }
+ ]
+}

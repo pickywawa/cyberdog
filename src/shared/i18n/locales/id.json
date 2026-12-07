@@ -572,6 +572,7 @@
   "cert.not_valid": "{name}: belum berlaku",
   "cert.expires": "{name}: kedaluwarsa dalam {days} hari",
   "cert.alert_count": "{server}: {n} peringatan sertifikat.",
+  "cert.alert_count_one": "{server}: {n} peringatan sertifikat.",
   "cert.valid_from": "Berlaku sejak",
   "cert.valid_to": "Kedaluwarsa pada",
   "cert.issuer": "Penerbit",

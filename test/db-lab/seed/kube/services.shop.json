@@ -1,0 +1,106 @@
+{
+ "apiVersion": "v1",
+ "kind": "List",
+ "items": [
+  {
+   "kind": "Service",
+   "metadata": {
+    "name": "storefront",
+    "namespace": "shop",
+    "creationTimestamp": "__AGO_2880__"
+   },
+   "spec": {
+    "type": "ClusterIP",
+    "clusterIP": "10.43.12.80",
+    "ports": [
+     {
+      "port": 80,
+      "targetPort": 8080,
+      "protocol": "TCP"
+     }
+    ]
+   },
+   "status": {}
+  },
+  {
+   "kind": "Service",
+   "metadata": {
+    "name": "checkout",
+    "namespace": "shop",
+    "creationTimestamp": "__AGO_95__"
+   },
+   "spec": {
+    "type": "ClusterIP",
+    "clusterIP": "10.43.40.11",
+    "ports": [
+     {
+      "port": 80,
+      "targetPort": 8080,
+      "protocol": "TCP"
+     }
+    ]
+   },
+   "status": {}
+  },
+  {
+   "kind": "Service",
+   "metadata": {
+    "name": "payments-api",
+    "namespace": "shop",
+    "creationTimestamp": "__AGO_10080__"
+   },
+   "spec": {
+    "type": "ClusterIP",
+    "clusterIP": "10.43.77.3",
+    "ports": [
+     {
+      "port": 443,
+      "targetPort": 8443,
+      "protocol": "TCP"
+     }
+    ]
+   },
+   "status": {}
+  },
+  {
+   "kind": "Service",
+   "metadata": {
+    "name": "orders-db",
+    "namespace": "shop",
+    "creationTimestamp": "__AGO_20160__"
+   },
+   "spec": {
+    "type": "ClusterIP",
+    "clusterIP": "10.43.5.20",
+    "ports": [
+     {
+      "port": 5432,
+      "targetPort": 5432,
+      "protocol": "TCP"
+     }
+    ]
+   },
+   "status": {}
+  },
+  {
+   "kind": "Service",
+   "metadata": {
+    "name": "redis-cache",
+    "namespace": "shop",
+    "creationTimestamp": "__AGO_20160__"
+   },
+   "spec": {
+    "type": "ClusterIP",
+    "clusterIP": "10.43.5.31",
+    "ports": [
+     {
+      "port": 6379,
+      "targetPort": 6379,
+      "protocol": "TCP"
+     }
+    ]
+   },
+   "status": {}
+  }
+ ]
+}

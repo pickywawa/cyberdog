@@ -49,6 +49,14 @@ it('server health', async () => {
     assert.deepStrictEqual(d.disks, [
       { fs: '/dev/sda1', size: 1024000, used: 921600, avail: 102400, pct: 90, mount: '/mnt/my data' },
     ])
+    // in a Docker container: the root overlay is the disk, the files mounted from the host are not
+    const c = parseHealth(
+      'DISK=overlay|1000|50|950|5%|/\nDISK=overlay|10|1|9|10%|/var/lib/x\nDISK=/dev/vda1|1000|50|950|5%|/etc/hosts\n',
+    )
+    assert.deepStrictEqual(
+      c.disks.map(x => x.mount),
+      ['/'],
+    )
 
     const s = parseServices(
       'ssh.service loaded active running OpenBSD Secure Shell server\nfoo.service not-found inactive dead foo.service\nnginx.service loaded failed failed A high performance web server\n',

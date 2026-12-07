@@ -51,16 +51,31 @@ function filesOf(dir: string): string[] {
   }
 }
 
-/** the private keys of the usual folders (and the extra ones), each file once, by path */
+/** a path of the home folder as people write it: ~/.ssh/id_ed25519 */
+export function homeLabel(file: string, home: string): string {
+  const inside = path.relative(home, file)
+  return inside && !inside.startsWith('..') && !path.isAbsolute(inside) ? path.join('~', inside) : file
+}
+
+const realHome = (home: string): string => {
+  try {
+    return fs.realpathSync(home)
+  } catch {
+    return home
+  }
+}
+
+/** the private keys of the usual folders (and the extra ones), each file once, by path, with the label to show */
 export function listPrivateKeys(home: string = os.homedir(), extra: string[] = []): PrivateKey['info'][] {
   const seen = new Set<string>()
   const items: PrivateKey['info'][] = []
+  const realHomePath = realHome(home)
   for (const file of [...KEY_FOLDERS.map(dir => path.join(home, dir)), ...extra].flatMap(filesOf)) {
     try {
       const real = fs.realpathSync(file)
       if (seen.has(real)) continue
       seen.add(real)
-      items.push(readPrivateKey(real).info)
+      items.push({ ...readPrivateKey(real).info, label: homeLabel(real, realHomePath) })
     } catch {
       // not a key
     }

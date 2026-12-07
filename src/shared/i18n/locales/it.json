@@ -198,6 +198,7 @@
   "cert.not_valid": "{name}: non ancora valido",
   "cert.expires": "{name}: scade tra {days} giorni",
   "cert.alert_count": "{server}: {n} avvisi certificati.",
+  "cert.alert_count_one": "{server}: {n} avviso certificato.",
   "cert.valid_from": "Valido dal",
   "cert.valid_to": "Scade il",
   "cert.issuer": "Emittente",

@@ -49,10 +49,18 @@ function readMemory(health: Health, value: string): void {
   if (total) health.mem = { total, used: total - avail, swapTotal, swapUsed: swapTotal - swapFree }
 }
 
-/** only real volumes (/dev/…, NFS host:/path), not tmpfs, devtmpfs or overlay */
+/** the files Docker mounts into a container: they name the host's disk, not a volume */
+const CONTAINER_FILES = new Set(['/etc/hosts', '/etc/hostname', '/etc/resolv.conf'])
+
+/** only real volumes (/dev/…, NFS host:/path) and a container's root, not tmpfs, devtmpfs or other overlays */
+function isVolume(fs: string, mount: string): boolean {
+  if (CONTAINER_FILES.has(mount)) return false
+  return /^\/|:/.test(fs) || (fs === 'overlay' && mount === '/')
+}
+
 function readDisk(health: Health, value: string): void {
   const [fs = '', size = '', used = '', avail = '', pct = '', mount = ''] = value.split('|')
-  if (!/^\/|:/.test(fs) || Number(size) <= 0) return
+  if (!isVolume(fs, mount) || Number(size) <= 0) return
   health.disks.push({
     ...{ fs, size: Number(size) * 1024, used: Number(used) * 1024, avail: Number(avail) * 1024 },
     ...{ pct: parseInt(pct, 10) || 0, mount },

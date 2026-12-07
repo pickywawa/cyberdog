@@ -9,7 +9,7 @@ case "$1" in
     cp .key.pub seed/authorized_keys
     docker network inspect cyberdog-db-lab >/dev/null 2>&1 || docker network create cyberdog-db-lab >/dev/null
     docker build -q -t cyberdog-db-lab . >/dev/null
-    docker ps -a --format '{{.Names}}' | grep -qx cyberdog-db-lab || docker run -d --name cyberdog-db-lab --network cyberdog-db-lab -p 127.0.0.1::22 -v /var/run/docker.sock:/var/run/docker.sock cyberdog-db-lab >/dev/null
+    docker ps -a --format '{{.Names}}' | grep -qx cyberdog-db-lab || docker run -d --name cyberdog-db-lab --hostname prod-web-01 --network cyberdog-db-lab -p 127.0.0.1::22 -v /var/run/docker.sock:/var/run/docker.sock cyberdog-db-lab >/dev/null
     docker start cyberdog-db-lab >/dev/null
     # sibling containers, seen by the server's docker CLI
     docker ps -a --format '{{.Names}}' | grep -qx lab-analytics-pg || docker run -d --name lab-analytics-pg --network cyberdog-db-lab -e POSTGRES_USER=analytics -e POSTGRES_PASSWORD=analytics-pw -e POSTGRES_DB=analytics -v "$PWD/seed/analytics.sql:/docker-entrypoint-initdb.d/1.sql:ro" postgres:16-alpine >/dev/null

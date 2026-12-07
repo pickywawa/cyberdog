@@ -1,0 +1,123 @@
+{
+ "apiVersion": "v1",
+ "kind": "List",
+ "items": [
+  {
+   "kind": "Pod",
+   "metadata": {
+    "name": "coredns-7b98449c4-5rdjk",
+    "namespace": "kube-system",
+    "creationTimestamp": "__AGO_86400__",
+    "ownerReferences": [
+     {
+      "kind": "ReplicaSet",
+      "name": "coredns-7b98449c4"
+     }
+    ]
+   },
+   "spec": {
+    "nodeName": "lab-node-1",
+    "containers": [
+     {
+      "name": "coredns",
+      "image": "rancher/mirrored-coredns-coredns:1.11.3"
+     }
+    ]
+   },
+   "status": {
+    "phase": "Running",
+    "podIP": "10.42.0.2",
+    "containerStatuses": [
+     {
+      "name": "coredns",
+      "ready": true,
+      "restartCount": 0,
+      "state": {
+       "running": {
+        "startedAt": "__AGO_86400__"
+       }
+      }
+     }
+    ]
+   }
+  },
+  {
+   "kind": "Pod",
+   "metadata": {
+    "name": "traefik-d7c9c5778-zr8bn",
+    "namespace": "kube-system",
+    "creationTimestamp": "__AGO_86400__",
+    "ownerReferences": [
+     {
+      "kind": "ReplicaSet",
+      "name": "traefik-d7c9c5778"
+     }
+    ]
+   },
+   "spec": {
+    "nodeName": "lab-node-1",
+    "containers": [
+     {
+      "name": "traefik",
+      "image": "rancher/mirrored-library-traefik:3.1.6"
+     }
+    ]
+   },
+   "status": {
+    "phase": "Running",
+    "podIP": "10.42.0.4",
+    "containerStatuses": [
+     {
+      "name": "traefik",
+      "ready": true,
+      "restartCount": 0,
+      "state": {
+       "running": {
+        "startedAt": "__AGO_86400__"
+       }
+      }
+     }
+    ]
+   }
+  },
+  {
+   "kind": "Pod",
+   "metadata": {
+    "name": "metrics-server-5985cbc9d7-qm2v8",
+    "namespace": "kube-system",
+    "creationTimestamp": "__AGO_86400__",
+    "ownerReferences": [
+     {
+      "kind": "ReplicaSet",
+      "name": "metrics-server-5985cbc9d7"
+     }
+    ]
+   },
+   "spec": {
+    "nodeName": "lab-node-2",
+    "containers": [
+     {
+      "name": "metrics-server",
+      "image": "rancher/mirrored-metrics-server:v0.7.2"
+     }
+    ]
+   },
+   "status": {
+    "phase": "Running",
+    "podIP": "10.42.1.3",
+    "containerStatuses": [
+     {
+      "name": "metrics-server",
+      "ready": true,
+      "restartCount": 0,
+      "state": {
+       "running": {
+        "startedAt": "__AGO_86400__"
+       }
+      }
+     }
+    ]
+   }
+  }
+ ]
+}

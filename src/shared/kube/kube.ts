@@ -1,6 +1,7 @@
 // Kubernetes over SSH with the server's kubectl (or k3s / microk8s kubectl). Pure: the main process builds every
 // kubectl argument list from here; the summaries of the resources are in kube-resources.ts.
 import type { KubeKind, KubeQuery } from '../ops/types'
+import { shellQuote as q } from '../shell'
 
 /** DNS-1123 object and namespace names */
 export const NAME = /^[a-z0-9]([-a-z0-9.]{0,251}[a-z0-9])?$/
@@ -162,8 +163,6 @@ export type KubeError = 'missing' | 'permission' | 'unreachable' | 'forbidden' |
 /** the kubectl errors worth a clearer message */
 export const errorKind = (out: string): KubeError | null => ERRORS.find(([, pattern]) => pattern.test(out))?.[0] ?? null
 
-export const q = (value: string): string => `'${String(value).replace(/'/g, `'\\''`)}'`
-
 export interface KubeShell {
   bin?: string
   sudo?: boolean
@@ -184,3 +183,5 @@ export function execCommand({ bin = 'kubectl', sudo = false, context, namespace,
   if (!BINARIES.includes(bin)) throw new Error('invalid binary')
   return `${sudo ? 'sudo ' : ''}${bin} ${args.map(q).join(' ')}`
 }
+
+export { q }

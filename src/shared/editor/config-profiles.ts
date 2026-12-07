@@ -1,8 +1,8 @@
 // Configuration files the editor knows how to check and apply on the server: nginx, Apache, sshd, HAProxy, Caddy,
 // systemd units, Docker Compose and sudoers. Pure: the main process builds the commands from here (never from the
 // interface), the interface shows the buttons and turns the checker's output into markers on the edited file.
+import { shellQuote as q } from '../shell'
 
-export const q = (value: string): string => `'${String(value).replace(/'/g, `'\\''`)}'`
 const base = (path: string): string => path.slice(path.lastIndexOf('/') + 1)
 const dir = (path: string): string => path.slice(0, path.lastIndexOf('/')) || '/'
 const UNIT_EXT = /\.(service|timer|socket|path|mount|automount|target)$/
@@ -225,3 +225,5 @@ export function problems(out: string, path: string): ConfigProblem[] {
   })
   return found
 }
+
+export { q }

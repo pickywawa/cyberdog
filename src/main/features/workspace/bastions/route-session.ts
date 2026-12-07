@@ -3,6 +3,7 @@
 import crypto from 'node:crypto'
 import type { Duplex } from 'node:stream'
 import type { RouteServer } from './route-model'
+import { fail } from '@shared/errors'
 
 export type Role = 'bastion' | 'target'
 
@@ -75,10 +76,6 @@ interface Challenge {
   timer: NodeJS.Timeout
   resolve(answer: Answer): void
   reject(e: Error): void
-}
-
-const fail = (code: string): never => {
-  throw new Error(code)
 }
 
 /** at most ten answers of at most 4096 characters */

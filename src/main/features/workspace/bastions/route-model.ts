@@ -1,5 +1,6 @@
 // SSH routes through bastions, as data: a server's network access, the chain of bastions it goes through, and the
 // identity its host keys are trusted for. The caller supplies only authorized server records.
+import { fail } from '@shared/errors'
 
 /** how a server is reached */
 export type NetworkAccess = { version: 1; mode: 'direct' } | { version: 1; mode: 'bastion'; bastionId: string }
@@ -20,9 +21,6 @@ export interface RouteServer {
 /** A bastion may itself go through a bastion: up to MAX_HOPS servers between this device and the target. */
 export const MAX_HOPS = 4
 
-const fail = (code: string): never => {
-  throw new Error(code)
-}
 const DIRECT: NetworkAccess = { version: 1, mode: 'direct' }
 const onlyKeys = (value: object, keys: string[]): boolean => Object.keys(value).every(k => keys.includes(k))
 

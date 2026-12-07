@@ -1,4 +1,5 @@
 // Running commands on an SSH server: quoting, promisified callbacks, output capture, sudo.
+import { shellQuote } from '@shared/shell'
 
 /** Calls a Node-style callback method as a promise: call(sftp, 'readdir', path). */
 export function call<T = unknown>(target: object, method: string, ...args: unknown[]): Promise<T> {
@@ -10,7 +11,7 @@ export function call<T = unknown>(target: object, method: string, ...args: unkno
 }
 
 /** A single-quoted shell word. */
-export const quote = (value: string): string => `'${value.replace(/'/g, `'\\''`)}'`
+export const quote = shellQuote
 
 /**
  * `cd` for an interactive shell: OpenSSH for Windows reports SFTP paths as /C:/..., which cmd.exe and PowerShell

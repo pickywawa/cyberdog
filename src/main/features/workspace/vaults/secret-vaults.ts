@@ -22,6 +22,7 @@ import {
   type Values,
   type VaultSecret,
 } from './vault-values'
+import { messageOf } from '@shared/errors'
 
 export { cliExecutable } from './vault-cli'
 export { endpoint, fieldsOf, normalize, segments } from './vault-values'
@@ -58,7 +59,6 @@ SCOPE.push('awsProfile', 'cliProfile', 'dataSourceId')
 const scopeOf = (c: Connector | null | undefined): string =>
   JSON.stringify(SCOPE.map(key => (c as Record<string, unknown> | null | undefined)?.[key] || ''))
 
-const messageOf = (e: unknown): string => (e instanceof Error ? e.message : String(e))
 /** the fields the window may see; a token never is one */
 const VISIBLE = ['id', 'name', 'provider', 'url', 'mount', 'prefix', 'mapping', ...REFERENCE_FIELDS]
 const safeConnector = (c: Connector, locked: boolean): PublicConnector => {

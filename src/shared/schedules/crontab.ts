@@ -2,6 +2,7 @@
 // the user's own crontab, and the script that runs a task now the way cron would.
 import type { CronDraft, CronEntry, ScheduleEdit } from '../ops/types'
 import { parseSchedule } from './cron'
+import { shellQuote as q } from '../shell'
 
 /** the prefix of a line disabled by Cyberdog */
 export const OFF = '#cyberdog-off# '
@@ -148,8 +149,6 @@ export function cronCommand(line: string): { command: string; stdin: string | un
   return { command, stdin: rest + '\n' }
 }
 
-export const q = (value: string): string => `'${String(value).replace(/'/g, `'\\''`)}'`
-
 /** the script that runs a task now the way cron would: from $HOME, with the crontab's variables and SHELL */
 export function runScript(entry: Pick<CronEntry, 'command'> & { env?: Record<string, string> }): string {
   const { command } = cronCommand(entry.command)
@@ -161,3 +160,5 @@ export function runScript(entry: Pick<CronEntry, 'command'> & { env?: Record<str
     `exec ${q(shell)} -c ${q(command)}`,
   ].join('\n')
 }
+
+export { q }

@@ -8,6 +8,7 @@ import { dial, hopInfo, type DialDeps, type HopAuth } from './hop-dial'
 import { chain, identity, trustKey, type RouteServer } from './route-model'
 import { Challenges, type HopClient, type RouteSession, type Send } from './route-session'
 import { TrustStore } from './trust-store'
+import { fail, messageOf } from '@shared/errors'
 
 /** resolve() gives { target, hops } (local routes) or { target, bastion } (one hop, shared routes) */
 export interface RoutePlan {
@@ -51,10 +52,6 @@ interface Plan {
   hops: RouteServer[]
 }
 
-const fail = (code: string): never => {
-  throw new Error(code)
-}
-const messageOf = (e: unknown): string => (e instanceof Error ? e.message : String(e))
 const unbracket = (host: string): string => host.replace(/^\[|\]$/g, '')
 const sameRoute = (a: Plan, b: Plan): boolean =>
   identity(a.target) === identity(b.target) &&

@@ -6,6 +6,7 @@ import path from 'node:path'
 import { utils, type ParsedKey } from 'ssh2'
 import type { AuthorizedKey, KeyGeneration, LocalKey } from '@shared/ops/types'
 import { readList, writeList } from '../../core/persistent-list'
+import { shellQuote as quote } from '@shared/shell'
 
 type KeyPairReturn = ReturnType<typeof utils.generateKeyPairSync>
 
@@ -176,8 +177,6 @@ export class KeyStore {
 }
 
 export const createKeyStore = (directory: string, registry: string): KeyStore => new KeyStore(directory, registry)
-
-const quote = (value: string): string => `'${value.replace(/'/g, `'\\''`)}'`
 
 /** the script adding a public key to the server's authorized_keys (once; never through a symlink) */
 export function installScript(publicKey: string): string {

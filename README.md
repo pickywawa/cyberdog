@@ -561,6 +561,19 @@ The bilingual showcase is hosted at [pickywawa.github.io/cyberdog](https://picky
 
 Every version is on the [GitHub releases](https://github.com/pickywawa/cyberdog/releases) page. Cyberdog also shows these notes in its **What's new** tab, which opens after each update (click the version number beside the logo to open it again).
 
+### 2.2.0
+
+- **Search in the terminal**: ⌘F (Ctrl+Shift+F on Windows and Linux) searches what a terminal displayed, every match highlighted as you type. The number of lines each terminal keeps is set in Settings › Terminal.
+- **Terminal logs**: everything an SSH terminal displays can be written as plain text to a file on this computer, for every server or for the servers you choose. The log button of the terminal opens the log in the editor, which follows the terminal as it writes.
+- **Command palette**: ⌘K (Ctrl+Shift+K on Windows and Linux) in a terminal lists the quick actions of the server and the commands already run on it, to type or run again. Passwords and commands typed with a space first are never kept.
+- **Compare files**: compare two files of a server, a file with the one selected in the other pane or with the same file on another open server, or a file with its unsaved changes or its last save, side by side in the editor.
+- **System updates** in the health panel: how many package updates are waiting and how many fix security issues (apt, dnf, yum and apk), whether a reboot is needed, and a button that installs them.
+- **Notifications**: when a transfer, a quick action, a synchronization or a terminal command of 10 seconds or more ends while Cyberdog is in the background, a system notification says so. It can be turned off in Settings › General.
+- **SSH agent forwarding**: a server can use the keys of this computer's SSH agent (git, ssh to another server) without copying them, from its Behaviour page. Not in the Mac App Store edition.
+- The terminal settings have their own tab in the settings.
+- Fixed: Ctrl+S and Ctrl+W now act on the focused editor.
+- Fixed: a failed reading of the Kubernetes context or of the vaults is now shown instead of being ignored.
+
 ### 2.1.0
 
 - **Post-quantum SSH** ([#7](https://github.com/pickywawa/cyberdog/issues/7)): Cyberdog now prefers the hybrid `mlkem768x25519-sha256` key exchange of OpenSSH 10, so it connects to servers that only accept post-quantum key exchanges and protects your sessions against "record now, decrypt later" attacks.

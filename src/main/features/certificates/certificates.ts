@@ -2,6 +2,7 @@
 // close each is to expiry, and the Certbot renewal of one.
 import { X509Certificate } from 'node:crypto'
 import type { Certificate, CertificateScan } from '@shared/ops/types'
+import { shellQuote as quote } from '@shared/shell'
 
 export const ROOTS = [
   '/etc/letsencrypt/live',
@@ -11,8 +12,6 @@ export const ROOTS = [
   '/usr/local/etc/nginx',
 ]
 const LIMIT = '@@LIMIT'
-
-const quote = (value: string): string => `'${value.replace(/'/g, `'\\''`)}'`
 
 function checkDirectory(custom: unknown): asserts custom is string {
   const valid = typeof custom === 'string' && custom.length <= 4096

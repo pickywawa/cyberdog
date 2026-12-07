@@ -5,6 +5,7 @@ import crypto from 'node:crypto'
 import net, { type AddressInfo, type Server, type Socket } from 'node:net'
 import type { Duplex } from 'node:stream'
 import { socks5 } from './socks5'
+import { fail, messageOf } from '@shared/errors'
 
 export { socks5 } from './socks5'
 
@@ -13,10 +14,6 @@ const HOST = /^[A-Za-z0-9._:\-[\]%]{1,255}$/
 const LOOPBACK = ['127.0.0.1', 'localhost', '::1']
 const LISTEN_ERRORS: Record<string, string> = { EADDRINUSE: 'tunnel.port_in_use', EACCES: 'tunnel.port_denied' }
 
-const fail = (code: string): never => {
-  throw new Error(code)
-}
-const messageOf = (e: unknown): string => (e instanceof Error ? e.message : String(e))
 /** closing a stream that may already be gone */
 const quietly = (close: () => unknown): void => {
   try {

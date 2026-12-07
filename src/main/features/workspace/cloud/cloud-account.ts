@@ -8,11 +8,11 @@ import { authCall, gatewayCall, type AuthData, type CloudConfig, type CloudHttp,
 import { LocalCredentials, type Endpoint, type LocalSecrets } from './local-credentials'
 import { cachedPreview, credentialsOf, EMPTY_CATALOG } from './cloud-input'
 import type { AccountState, Catalog, CloudServer, Pending, Session } from './cloud-types'
+import { messageOf } from '@shared/errors'
 
 export { parseInvite } from './cloud-errors'
 export type * from './cloud-types'
 
-const messageOf = (e: unknown): string => (e instanceof Error ? e.message : String(e))
 const ignore = (): void => {}
 
 export interface CloudDeps {

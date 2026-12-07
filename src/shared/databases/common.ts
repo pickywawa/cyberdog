@@ -3,7 +3,7 @@
 // database's Docker container. Secrets never go in a command line: the passwords are written on the client's stdin.
 import type { DbEngine } from '../ops/types'
 
-export const q = (value: unknown): string => "'" + String(value).replace(/'/g, "'\\''") + "'"
+export { shellQuote as q } from '../shell'
 /** how psql prints NULL (an empty string stays empty) */
 export const NULL = '␀'
 /** written after each statement: where its output ends */

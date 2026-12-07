@@ -1,6 +1,5 @@
 // The errors of the Cyberdog cloud (sign-in, teams, invitations), as the user reads them.
-
-const messageOf = (error: unknown): string => (error instanceof Error ? error.message : String(error))
+import { messageOf } from '@shared/errors'
 
 const SIGN_IN_ERRORS = new Set([
   'invalid_credentials',

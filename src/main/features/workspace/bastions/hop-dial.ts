@@ -4,6 +4,7 @@ import type { Duplex } from 'node:stream'
 import { trustKey, type RouteServer } from './route-model'
 import type { Answer, HopClient, Prompt, Role, RouteSession } from './route-session'
 import type { TrustStore } from './trust-store'
+import { fail, messageOf } from '@shared/errors'
 
 /** the secrets of a server, cleared once its session is open */
 export interface HopAuth {
@@ -34,11 +35,6 @@ export interface Hop {
 }
 
 type AuthCallback = (method: false | string | { type: 'password'; username: string; password: string }) => void
-
-const fail = (code: string): never => {
-  throw new Error(code)
-}
-const messageOf = (e: unknown): string => (e instanceof Error ? e.message : String(e))
 
 /** where a server sits in the route, for the progress shown */
 export function hopInfo(s: RouteSession, record: RouteServer): Record<string, unknown> {

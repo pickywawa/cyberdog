@@ -19,6 +19,7 @@ import {
   type Turn,
   type WatchFn,
 } from './sync-watch'
+import { messageOf } from '@shared/errors'
 
 export type { Watcher, WatchFn } from './sync-watch'
 
@@ -56,7 +57,6 @@ interface Comparison extends Compared {
   at: number
 }
 
-const messageOf = (e: unknown): string => (e instanceof Error ? e.message : String(e))
 const normalRemote = (remote: unknown): string => '/' + String(remote || '/').replace(/^\/+|\/+$/g, '')
 const folderAdd = (rel: string): SyncChange => ({ rel, kind: 'add', dir: true, local: { dir: true }, checked: true })
 /** a pair that changes folders forgets its last synchronization */

@@ -1,5 +1,6 @@
 // HTTPS calls to vault services: no redirect, no cookie, a timeout, and at most 2 MB of JSON read.
 import { fail, type Values } from './vault-values'
+import { messageOf } from '@shared/errors'
 
 const LIMIT = 2 * 1024 * 1024
 const TIMEOUT = 30000
@@ -12,8 +13,6 @@ export interface VaultResponse {
   text(): Promise<string>
 }
 export type VaultFetch = (url: string, init: RequestInit) => Promise<VaultResponse>
-
-const messageOf = (e: unknown): string => (e instanceof Error ? e.message : String(e))
 
 /** the body as text, refused past the limit */
 async function readBounded(r: VaultResponse): Promise<string> {

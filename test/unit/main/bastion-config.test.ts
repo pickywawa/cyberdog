@@ -1,80 +1,81 @@
-// @ts-nocheck -- ported JavaScript scenario: its bundles are loose objects
-import { test } from 'vitest'
-import assert from 'node:assert/strict'
+// The configuration hooks of the bastions: an exported server brings the bastions it goes through, never their
+// secrets, and an imported one points to the new identifiers of its bastions.
+import { describe, expect, it } from 'vitest'
 import { createConfigHooks } from '../../../src/main/features/workspace/bastions/config'
 
-test('route bundle hooks include dependencies, refuse missing dependencies and remap references', () => {
-  const b = { id: 'jump', name: 'Jump', host: 'jump.test', port: 22, user: 'j', pass: 'DO_NOT_EXPORT' },
-    t = {
-      id: 'target',
-      name: 'Target',
-      host: 'private.test',
-      port: 22,
-      user: 't',
-      networkAccess: { version: 1, mode: 'bastion', bastionId: 'jump' },
-    },
-    hooks = createConfigHooks(() => [b, t]),
-    input = { groups: [], servers: [t], actions: [], paths: [] }
-  const data = hooks.prepareExport(input)
-  assert.equal(data.servers.length, 2)
-  const opts = hooks.bundleOptions(data)
-  assert.equal(opts.version, 2)
-  assert(!JSON.stringify(opts.transformItem('servers', { id: b.id }, b)).includes('DO_NOT_EXPORT'))
-  const out = {
+const via = (bastionId: string) => ({ version: 1, mode: 'bastion', bastionId })
+const server = (id: string, extra: object = {}) => ({ id, name: id, host: id + '.test', port: 22, user: 'u', ...extra })
+const jump = server('jump', { pass: 'DO_NOT_EXPORT' })
+const target = server('target', { networkAccess: via('jump') })
+const input = (servers: object[]) => ({ groups: [], servers, actions: [], paths: [] })
+
+type Hooks = ReturnType<typeof createConfigHooks>
+type Out = { servers: Array<{ id: string; networkAccess?: { bastionId: string } }> }
+const finalize = (hooks: Hooks, out: Out, before: object[], ids: Array<[string, string]>) =>
+  hooks.finalizeImport(out as never, { servers: before } as never, new Map(ids), { servers: [] } as never)
+
+describe('bastion configuration hooks', () => {
+  it('exports the bastion with the server, in a version 2 bundle without its password', () => {
+    const hooks = createConfigHooks(() => [jump, target] as never)
+    const data = hooks.prepareExport(input([target]) as never)
+    expect(data.servers).toHaveLength(2)
+    const options = hooks.bundleOptions(data)
+    expect(options.version).toBe(2)
+    expect(JSON.stringify(options.transformItem('servers', { id: jump.id }, jump as never))).not.toContain(
+      'DO_NOT_EXPORT',
+    )
+  })
+
+  it('refuses to export a server whose bastion is missing', () => {
+    const hooks = createConfigHooks(() => [jump, target] as never)
+    const orphan = { ...target, networkAccess: via('absent') }
+    expect(() => hooks.prepareExport(input([orphan]) as never)).toThrow(/export_dependency/)
+  })
+
+  it('points an imported server to the new identifier of its bastion', () => {
+    const hooks = createConfigHooks(() => [jump, target] as never)
+    const out: Out = {
       servers: [
-        { ...t, id: 'new-target', networkAccess: undefined },
-        { ...b, id: 'new-jump' },
+        { ...target, id: 'new-target', networkAccess: undefined },
+        { ...jump, id: 'new-jump' },
       ],
-    },
-    ids = new Map([
-      ['target', 'new-target'],
-      ['jump', 'new-jump'],
-    ])
-  hooks.finalizeImport(out, { servers: [t, b] }, ids, { servers: [] })
-  assert.equal(out.servers[0].networkAccess.bastionId, 'new-jump')
-  assert.throws(
-    () =>
-      hooks.prepareExport({
-        ...input,
-        servers: [{ ...t, networkAccess: { version: 1, mode: 'bastion', bastionId: 'absent' } }],
-      }),
-    /export_dependency/,
-  )
-})
-test('exporting a server routed through two bastions includes the whole chain', () => {
-  const edge = { id: 'edge', name: 'Edge', host: 'edge.test', port: 22, user: 'e' },
-    jump = {
-      id: 'jump',
-      name: 'Jump',
-      host: 'jump.test',
-      port: 22,
-      user: 'j',
-      networkAccess: { version: 1, mode: 'bastion', bastionId: 'edge' },
-    },
-    t = {
-      id: 'target',
-      name: 'Target',
-      host: 'private.test',
-      port: 22,
-      user: 't',
-      networkAccess: { version: 1, mode: 'bastion', bastionId: 'jump' },
     }
-  const hooks = createConfigHooks(() => [edge, jump, t]),
-    data = hooks.prepareExport({ groups: [], servers: [t], actions: [], paths: [] })
-  assert.deepEqual(data.servers.map(s => s.id).sort(), ['edge', 'jump', 'target'])
-  const out = {
+    finalize(
+      hooks,
+      out,
+      [target, jump],
+      [
+        ['target', 'new-target'],
+        ['jump', 'new-jump'],
+      ],
+    )
+    expect(out.servers[0]?.networkAccess?.bastionId).toBe('new-jump')
+  })
+
+  it('exports and remaps a chain of two bastions', () => {
+    const edge = server('edge')
+    const middle = server('jump', { networkAccess: via('edge') })
+    const hooks = createConfigHooks(() => [edge, middle, target] as never)
+    const data = hooks.prepareExport(input([target]) as never)
+    expect(data.servers.map(s => s.id).sort()).toEqual(['edge', 'jump', 'target'])
+    const out: Out = {
       servers: [
-        { ...t, id: 't2', networkAccess: undefined },
-        { ...jump, id: 'j2', networkAccess: undefined },
+        { ...target, id: 't2', networkAccess: undefined },
+        { ...middle, id: 'j2', networkAccess: undefined },
         { ...edge, id: 'e2' },
       ],
-    },
-    ids = new Map([
-      ['target', 't2'],
-      ['jump', 'j2'],
-      ['edge', 'e2'],
-    ])
-  hooks.finalizeImport(out, { servers: [t, jump, edge] }, ids, { servers: [] })
-  assert.equal(out.servers[0].networkAccess.bastionId, 'j2')
-  assert.equal(out.servers[1].networkAccess.bastionId, 'e2')
+    }
+    finalize(
+      hooks,
+      out,
+      [target, middle, edge],
+      [
+        ['target', 't2'],
+        ['jump', 'j2'],
+        ['edge', 'e2'],
+      ],
+    )
+    expect(out.servers[0]?.networkAccess?.bastionId).toBe('j2')
+    expect(out.servers[1]?.networkAccess?.bastionId).toBe('e2')
+  })
 })

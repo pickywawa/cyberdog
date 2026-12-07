@@ -66,7 +66,8 @@ const toggleLock = (connector: VaultConnector): Promise<void> =>
 let stopListening = (): void => {}
 onMounted(() => {
   void run(refresh)
-  stopListening = api.on('vaults:changed', () => void refresh().catch(() => {}))
+  // a change made elsewhere (another window, a sync): a failed reading is shown like the user's own actions
+  stopListening = api.on('vaults:changed', () => void refresh().catch(error => (message.value = errorText(error))))
 })
 onBeforeUnmount(() => stopListening())
 </script>

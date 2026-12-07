@@ -55,6 +55,21 @@ describe('svc:action (systemd services)', () => {
   })
 })
 
+describe('pkg:upgrade (system updates)', () => {
+  it.each(['pacman', 'apt; echo PWNED', ''])('refuses the package manager %j without running anything', async name => {
+    await expect(invoke('pkg:upgrade', 'c1', name)).rejects.toThrow('invalid')
+    nothingRan()
+  })
+
+  it('runs the upgrade of the manager as root', async () => {
+    await invoke('pkg:upgrade', 'c1', 'dnf')
+    expect(server.calls()).toEqual([
+      { program: 'sudo', args: ['-n', 'sh', '-c', 'dnf -y upgrade'] },
+      { program: 'dnf', args: ['-y', 'upgrade'] },
+    ])
+  })
+})
+
 describe('sched:timer (systemd timers)', () => {
   it.each([...HOSTILE, 'backup.service.timer; echo PWNED'])('refuses the unit %j', async unit => {
     await expect(invoke('sched:timer', 'c1', unit, 'enable')).rejects.toThrow('invalid')

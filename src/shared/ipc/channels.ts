@@ -102,6 +102,8 @@ export const INVOKE_CHANNELS = [
   'termlog:unwatch',
   'health:check',
   'svc:list',
+  'pkg:check',
+  'pkg:upgrade',
   'svc:action',
   'process:list',
   'process:details',

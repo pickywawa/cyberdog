@@ -168,4 +168,16 @@ test.describe('with an SSH server', () => {
     await expect(editor.locator('.monaco-diff-editor')).toBeVisible()
     await expect(editor.locator('.monaco-diff-editor .editor.modified .view-lines')).toContainText('port=8080')
   })
+
+  test('the health panel says whether the system has updates', async () => {
+    cyberdog = await launchCyberdog({ ssh: true })
+    const ui = new CyberdogUi(cyberdog.page)
+    await ui.openServer(SEED_SERVER.name)
+    await cyberdog.page.getByTestId('view-button-dashboard').click()
+    const card = cyberdog.page.getByTestId('pkg-card')
+    await expect(card).toBeVisible()
+    // the local test server has apt, dnf, apk or none of them
+    const known = card.getByTestId('pkg-summary')
+    await expect(known.or(card.getByText(ui.t('pkg.unsupported')))).toBeVisible({ timeout: 60000 })
+  })
 })

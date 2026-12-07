@@ -1,7 +1,7 @@
 <script setup lang="ts">
 // The health panel: online or not, the alerts, the figures of the last check and the history of the checks.
 // It checks every 10 seconds while its tab is the one shown.
-import { computed } from 'vue'
+import { computed, watch } from 'vue'
 import { language, t } from '../../i18n'
 import AppIcon from '../../ui/AppIcon.vue'
 import type { ServerSession } from '../server-tab/server-session'
@@ -10,6 +10,8 @@ import PanelLayout from '../server-views/PanelLayout.vue'
 import { alertsOf, checkHealth, dashboardOf, type HealthCheck } from './dashboard-state'
 import { msText } from './health'
 import HealthMetrics from './HealthMetrics.vue'
+import PackageCard from './PackageCard.vue'
+import { checkPackages } from './packages-state'
 
 const props = defineProps<{ session: ServerSession; active: boolean }>()
 
@@ -18,6 +20,13 @@ usePoll(
   () => props.active,
   10000,
   () => checkHealth(props.session),
+)
+
+// the updates: once when the panel is shown (dnf may take a while), not with every health check
+watch(
+  () => props.active,
+  active => active && void checkPackages(props.session),
+  { immediate: true },
 )
 
 const STATUS_LEVEL = { online: 'ok', offline: 'crit', checking: 'idle' } as const
@@ -61,6 +70,7 @@ const barTitle = (check: HealthCheck): string =>
         <div v-if="!alerts.length" class="ok-line">{{ t('dash.no_alerts') }}</div>
       </div>
       <HealthMetrics v-if="state.data" :health="state.data" />
+      <PackageCard :session="session" />
       <div class="d-card">
         <h4>{{ t('dash.history') }}</h4>
         <div class="hist">

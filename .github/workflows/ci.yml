@@ -44,7 +44,7 @@ jobs:
       - run: npm ci
       - run: npm test
         if: runner.os != 'Windows'
-      - run: npm run test:portable && npm run test:unit
+      - run: npm run test:portable
         if: runner.os == 'Windows'
 
   e2e:

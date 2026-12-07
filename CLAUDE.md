@@ -48,4 +48,9 @@ check `app.getPath('userData')` before the app is ready.
 - `src/preload/` the `window.api` bridge, `src/shared/` pure logic used by both sides.
 - `npm run dev` starts the app with electron-vite; `npm run build` bundles it into `out/`.
 - `npm run check` runs Prettier, ESLint, the type checks and the unit tests; `npm run test:e2e` builds the app and
-  runs the Playwright scenarios of `test/e2e/` against a local OpenSSH server.
+  runs the Playwright scenarios of `test/e2e/` against a local OpenSSH server; `npm run test:integration` runs the
+  labs of `test/integration/` (real `sshd` daemons, a local TLS sandbox for the vault protocols).
+- Everything is TypeScript: unit tests are Vitest files in `test/unit/{main,renderer,shared}`. Tests ported from the
+  former JavaScript scripts start with `// @ts-nocheck -- ported JavaScript scenario: …` and have loosened lint rules.
+- A Mac App Store stub (`build/mas/stubs`) is loaded in place of the module it replaces: it exports the same names,
+  and its relative imports resolve from the replaced module's folder.

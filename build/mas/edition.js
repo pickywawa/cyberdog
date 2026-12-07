@@ -9,12 +9,12 @@ const STUBS = {
   'src/main/features/storage/smb-storage.ts': 'smb-storage.ts',
   'src/main/features/storage/cloud-drives.ts': 'cloud-drives.ts',
   'src/main/features/storage/oauth.ts': 'oauth.ts',
-  'src/main/features/workspace/cloud-account.js': 'cloud-account.js',
+  'src/main/features/workspace/cloud/cloud-account.ts': 'cloud-account.ts',
   'src/main/features/workspace/config.json': 'cloud-config.json',
-  'src/main/features/workspace/invite-links.js': 'invite-links.js',
-  'src/main/features/workspace/secret-vaults.js': 'secret-vaults.js',
+  'src/main/features/workspace/invite-links.ts': 'invite-links.ts',
+  'src/main/features/workspace/vaults/secret-vaults.ts': 'secret-vaults.ts',
   'src/main/features/terminal/local-terminal.ts': 'local-terminal.ts',
-  'src/main/features/tunnels/tunnels-main.js': 'tunnels-main.js',
+  'src/main/features/tunnels/tunnel-service.ts': 'tunnel-service.ts',
 }
 
 /** folders of assets of those features (the logos of the vaults) */

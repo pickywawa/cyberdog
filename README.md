@@ -507,8 +507,9 @@ git clone https://github.com/pickywawa/cyberdog.git
 cd cyberdog
 npm install
 
-npm start          # run the app
-npm test           # unit tests
+npm run dev        # run the app with hot reload
+npm run check      # Prettier, ESLint, type checks and unit tests
+npm run test:e2e   # end-to-end scenarios (Playwright) against a local OpenSSH server
 npm run dist:mac   # macOS .dmg (arm64 + x64)   — run on a Mac
 npm run dist:win   # Windows installer + portable — run on Windows
 npm run dist:linux # Linux AppImage + .deb       — run on Linux
@@ -536,19 +537,20 @@ The signing certificate, the notarization key and the GitHub secrets are describ
 
 ## 🧱 Tech
 
-Electron · [ssh2](https://github.com/mscdex/ssh2) (SFTP, shell, exec) · [xterm.js](https://xtermjs.org) · plain HTML/CSS/JS (no framework, no bundler).
+Electron · [electron-vite](https://electron-vite.org) · Vue 3 + Pinia · TypeScript (strict) · [ssh2](https://github.com/mscdex/ssh2) (SFTP, shell, exec) · [xterm.js](https://xtermjs.org) · Monaco · ESLint + Prettier · Vitest + Playwright.
 
 ```
-src/main.js        main process: SSH/SFTP, storage, IPC
-src/renderer.js    explorer, tabs, terminal, search
-src/panels.js      health dashboard, quick actions
-src/ops.js         services, live logs, Docker
-src/archive.js     archive detection, extraction and compression commands
-src/health.js      remote health script + parsers
-src/editor-panel.js  built-in editor (Monaco)
-src/transfers.js   transfer queue, conflicts and resume
-src/shortcuts.js   keyboard shortcuts
-src/i18n.js        translations (14 languages, files in src/locales/)
+src/main/            main process
+  index.ts           lifecycle; app.ts assembles the services and registers each feature
+  core/              settings, configuration, connections, SSH, window, typed IPC
+  features/<name>/   one folder per feature (files, transfers, sync, tunnels, kube, databases, workspace…)
+src/preload/         the window.api bridge
+src/renderer/src/    the interface (Vue 3)
+  features/<name>/   one folder per feature, registered by its index.ts (tabs, views, settings pages)
+  ui/  layout/       shared components and dialogs, the window's layout
+src/shared/          pure logic used by both sides (IPC contract, parsers, translations)
+test/unit/           Vitest (main, renderer, shared) · test/integration/ real OpenSSH and TLS labs
+test/e2e/            Playwright scenarios driving the built app
 ```
 
 ## 🌐 Website

@@ -4,7 +4,7 @@ import fs from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
 import * as typed1 from '../../../src/main/features/import/client-import'
-import * as typed2 from '../../../src/main/features/workspace/bastions/route'
+import * as typed2 from '../../../src/main/features/workspace/bastions/route-model'
 import * as typed3 from '../../../src/main/features/import/import-main'
 
 // loose data on purpose: the modules are called untyped

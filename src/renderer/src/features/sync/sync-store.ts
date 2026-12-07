@@ -1,5 +1,5 @@
 // Synchronized folders: a folder of this computer kept in sync with a folder of a server, compared with a preview,
-// or watched and every change sent. The main process does the work (sync-manager.js); this only asks and shows.
+// or watched and every change sent. The main process does the work (sync-manager.ts); this only asks and shows.
 import type { PublicServer } from '@shared/servers/types'
 import type { PaneComparison, SyncPairDraft, SyncPairView } from '@shared/transfers/types'
 import { shallowRef } from 'vue'

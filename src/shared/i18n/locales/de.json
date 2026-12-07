@@ -198,6 +198,7 @@
   "cert.not_valid": "{name}: noch nicht gültig",
   "cert.expires": "{name}: läuft in {days} Tagen ab",
   "cert.alert_count": "{server}: {n} Zertifikatswarnungen.",
+  "cert.alert_count_one": "{server}: {n} Zertifikatswarnung.",
   "cert.valid_from": "Gültig ab",
   "cert.valid_to": "Gültig bis",
   "cert.issuer": "Aussteller",

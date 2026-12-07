@@ -572,6 +572,7 @@
   "cert.not_valid": "{name}: 아직 유효하지 않음",
   "cert.expires": "{name}: {days}일 후 만료",
   "cert.alert_count": "{server}: 인증서 알림 {n}개.",
+  "cert.alert_count_one": "{server}: 인증서 알림 {n}개.",
   "cert.valid_from": "유효 시작일",
   "cert.valid_to": "만료일",
   "cert.issuer": "발급자",

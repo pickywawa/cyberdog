@@ -27,7 +27,7 @@ export function useKeys(state: EditorState, hasStoredKey: boolean, onError: (mes
   const options = computed(() => {
     const list = [{ value: '', label: editorText('chooseKey') }]
     if (hasStoredKey) list.push({ value: STORED_KEY, label: editorText('storedKey') })
-    list.push(...keys.value.map(key => ({ value: key.path, label: key.path })))
+    list.push(...keys.value.map(key => ({ value: key.path, label: key.label ?? key.path })))
     if (state.key && state.key !== STORED_KEY && !keys.value.some(key => key.path === state.key))
       list.push({ value: state.key, label: state.key })
     return [...list, { value: BROWSE_KEY, label: '＋ ' + editorText('browseKey') }]

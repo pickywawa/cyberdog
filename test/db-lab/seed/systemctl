@@ -1,0 +1,91 @@
+#!/bin/sh
+# The lab's systemctl: a container has no systemd, so the units of a small web server are answered from here
+# (services, timers and their state), for the Services and Scheduled tasks panels. Actions succeed and change nothing.
+now=$(date +%s)
+services='nginx.service loaded active running A high performance web server and a reverse proxy server
+postgresql.service loaded active exited PostgreSQL RDBMS
+mariadb.service loaded active running MariaDB 10.11 database server
+redis-server.service loaded active running Advanced key-value store
+docker.service loaded active running Docker Application Container Engine
+ssh.service loaded active running OpenBSD Secure Shell server
+cron.service loaded active running Regular background program processing daemon
+storefront-worker.service loaded active running Storefront background jobs
+backup-offsite.service loaded failed failed Nightly off-site backup
+fail2ban.service loaded active running Fail2Ban Service
+certbot.service loaded inactive dead Certbot
+logrotate.service loaded inactive dead Rotate log files
+node-exporter.service loaded active running Prometheus exporter for machine metrics
+unattended-upgrades.service loaded active running Unattended Upgrades Shutdown'
+timers='certbot.timer loaded active waiting Run certbot twice daily
+logrotate.timer loaded active waiting Daily rotation of log files
+backup-offsite.timer loaded active waiting Nightly off-site backup
+apt-daily-upgrade.timer loaded active waiting Daily apt upgrade and clean activities'
+
+# the value of a property of a unit
+prop() {
+  unit=$1 name=$2
+  case "$unit:$name" in
+    *.timer:Unit) echo "${unit%.timer}.service" ;;
+    certbot.timer:Description) echo 'Run certbot twice daily' ;;
+    logrotate.timer:Description) echo 'Daily rotation of log files' ;;
+    backup-offsite.timer:Description) echo 'Nightly off-site backup' ;;
+    apt-daily-upgrade.timer:Description) echo 'Daily apt upgrade and clean activities' ;;
+    *.timer:ActiveState) echo active ;;
+    *.timer:UnitFileState) echo enabled ;;
+    certbot.timer:TimersCalendar) echo '{ OnCalendar=*-*-* 00,12:00:00 ; next_elapse=n/a }' ;;
+    logrotate.timer:TimersCalendar) echo '{ OnCalendar=*-*-* 00:00:00 ; next_elapse=n/a }' ;;
+    backup-offsite.timer:TimersCalendar) echo '{ OnCalendar=*-*-* 02:30:00 ; next_elapse=n/a }' ;;
+    apt-daily-upgrade.timer:TimersCalendar) echo '{ OnCalendar=*-*-* 06:00:00 ; next_elapse=n/a }' ;;
+    *.timer:TimersMonotonic) echo '' ;;
+    *.timer:Persistent) echo yes ;;
+    certbot.timer:NextElapseUSecRealtime) echo "@$((now + 4 * 3600 + 720))" ;;
+    logrotate.timer:NextElapseUSecRealtime) echo "@$((now + 9 * 3600))" ;;
+    backup-offsite.timer:NextElapseUSecRealtime) echo "@$((now + 11 * 3600 + 1800))" ;;
+    apt-daily-upgrade.timer:NextElapseUSecRealtime) echo "@$((now + 2 * 3600 + 300))" ;;
+    certbot.timer:LastTriggerUSec) echo "@$((now - 7 * 3600))" ;;
+    *.timer:LastTriggerUSec) echo "@$((now - 13 * 3600))" ;;
+    backup-offsite.service:Result) echo exit-code ;;
+    backup-offsite.service:ExecMainStatus) echo 1 ;;
+    backup-offsite.service:ActiveState) echo failed ;;
+    *.service:Result) echo success ;;
+    *.service:ExecMainStatus) echo 0 ;;
+    *.service:ActiveState) echo inactive ;;
+    *.service:FragmentPath) echo "/lib/systemd/system/$unit" ;;
+    *.service:LoadState) echo loaded ;;
+  esac
+}
+
+show() {
+  units='' props='' value=''
+  while [ $# -gt 0 ]; do
+    case "$1" in
+      -p) props="$props $2"; shift ;;
+      --value) value=1 ;;
+      --*) ;;
+      *) units="$units $1" ;;
+    esac
+    shift
+  done
+  for u in $units; do
+    for p in $props; do
+      if [ -n "$value" ]; then prop "$u" "$p"; else echo "$p=$(prop "$u" "$p")"; fi
+    done
+  done
+}
+
+case "$1" in
+  list-units)
+    case "$*" in
+      *timer*) echo "$timers" ;;
+      *) echo "$services" ;;
+    esac
+    ;;
+  list-unit-files) ;;
+  show) shift; show "$@" ;;
+  status)
+    printf '● %s\n     Loaded: loaded (/lib/systemd/system/%s; enabled)\n     Active: active (running) since %s\n' \
+      "$2" "$2" "$(date -d @$((now - 2 * 86400)) '+%a %Y-%m-%d %H:%M:%S UTC')"
+    ;;
+  start | stop | restart | reload | enable | disable) ;;
+  *) echo "Unknown command verb $1." >&2; exit 1 ;;
+esac

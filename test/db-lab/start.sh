@@ -1,7 +1,8 @@
 #!/bin/sh
 # no systemd in a container: the services are started by hand, then sshd stays in the foreground
 set -e
-cp /seed/authorized_keys /home/admin/.ssh/authorized_keys && chown -R admin:admin /home/admin/.ssh && chmod 600 /home/admin/.ssh/authorized_keys
+[ -f /var/lib/lab-web-server ] || { sh /seed/web-server.sh && touch /var/lib/lab-web-server; }
+cat /seed/authorized_keys /seed/team_keys > /home/admin/.ssh/authorized_keys && chown -R admin:admin /home/admin/.ssh && chmod 600 /home/admin/.ssh/authorized_keys
 [ -S /var/run/docker.sock ] && chmod 666 /var/run/docker.sock || true
 ver=$(ls /usr/lib/postgresql | head -1)
 sed -i "s/^#\?logging_collector.*/logging_collector = off/" /etc/postgresql/$ver/main/postgresql.conf

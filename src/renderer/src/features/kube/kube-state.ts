@@ -90,14 +90,15 @@ export async function pollKube(session: ServerSession, { force = false } = {}): 
   const state = kubeOf(session)
   if (state.view || (state.polling && !force)) return
   state.polling = true
-  const asked = { kind: state.kind, ...scopeOf(state) }
-  const unchanged = () =>
-    asked.kind === state.kind &&
-    asked.context === scopeOf(state).context &&
-    asked.namespace === scopeOf(state).namespace
   try {
+    // the first load picks the current context: the list asked is the one of that context
     if (!state.info) await loadInfo(session, state)
-    const list = await api.invoke('kube:list', await connId(session), { ...asked, ...scopeOf(state) })
+    const asked = { kind: state.kind, ...scopeOf(state) }
+    const unchanged = () =>
+      asked.kind === state.kind &&
+      asked.context === scopeOf(state).context &&
+      asked.namespace === scopeOf(state).namespace
+    const list = await api.invoke('kube:list', await connId(session), asked)
     if (unchanged()) Object.assign(state, { items: markRaw(list.items), metrics: list.metrics, error: null })
     if (state.info) state.info.sudo = list.sudo
   } catch (error) {

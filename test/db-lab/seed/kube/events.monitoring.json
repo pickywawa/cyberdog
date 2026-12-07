@@ -1,0 +1,24 @@
+{
+ "apiVersion": "v1",
+ "kind": "List",
+ "items": [
+  {
+   "kind": "Event",
+   "metadata": {
+    "name": "prometheus-0.started",
+    "namespace": "monitoring",
+    "creationTimestamp": "__AGO_43200__"
+   },
+   "involvedObject": {
+    "kind": "Pod",
+    "name": "prometheus-0",
+    "namespace": "monitoring"
+   },
+   "type": "Normal",
+   "reason": "Started",
+   "message": "Started container prometheus",
+   "count": 1,
+   "lastTimestamp": "__AGO_43200__"
+  }
+ ]
+}

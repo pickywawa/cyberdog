@@ -572,6 +572,7 @@
   "cert.not_valid": "{name}: ещё не действителен",
   "cert.expires": "{name}: истекает через {days} дн.",
   "cert.alert_count": "{server}: предупреждений о сертификатах: {n}.",
+  "cert.alert_count_one": "{server}: предупреждений о сертификатах: {n}.",
   "cert.valid_from": "Действителен с",
   "cert.valid_to": "Истекает",
   "cert.issuer": "Издатель",

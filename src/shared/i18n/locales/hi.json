@@ -572,6 +572,7 @@
   "cert.not_valid": "{name}: अभी मान्य नहीं",
   "cert.expires": "{name}: {days} दिनों में समाप्त होगा",
   "cert.alert_count": "{server}: {n} प्रमाणपत्र अलर्ट।",
+  "cert.alert_count_one": "{server}: {n} प्रमाणपत्र अलर्ट।",
   "cert.valid_from": "मान्य तिथि से",
   "cert.valid_to": "समाप्ति तिथि",
   "cert.issuer": "जारीकर्ता",

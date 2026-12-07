@@ -1,0 +1,78 @@
+{
+ "apiVersion": "v1",
+ "kind": "List",
+ "items": [
+  {
+   "kind": "Event",
+   "metadata": {
+    "name": "checkout-5c8b7d9f4-hq7rt.backoff",
+    "namespace": "shop",
+    "creationTimestamp": "__AGO_1__"
+   },
+   "involvedObject": {
+    "kind": "Pod",
+    "name": "checkout-5c8b7d9f4-hq7rt",
+    "namespace": "shop"
+   },
+   "type": "Warning",
+   "reason": "BackOff",
+   "message": "Back-off restarting failed container checkout in pod checkout-5c8b7d9f4-hq7rt",
+   "count": 41,
+   "lastTimestamp": "__AGO_1__"
+  },
+  {
+   "kind": "Event",
+   "metadata": {
+    "name": "checkout-5c8b7d9f4-hq7rt.unhealthy",
+    "namespace": "shop",
+    "creationTimestamp": "__AGO_3__"
+   },
+   "involvedObject": {
+    "kind": "Pod",
+    "name": "checkout-5c8b7d9f4-hq7rt",
+    "namespace": "shop"
+   },
+   "type": "Warning",
+   "reason": "Unhealthy",
+   "message": "Readiness probe failed: HTTP probe failed with statuscode: 503",
+   "count": 12,
+   "lastTimestamp": "__AGO_3__"
+  },
+  {
+   "kind": "Event",
+   "metadata": {
+    "name": "checkout.scalingreplicaset",
+    "namespace": "shop",
+    "creationTimestamp": "__AGO_95__"
+   },
+   "involvedObject": {
+    "kind": "Deployment",
+    "name": "checkout",
+    "namespace": "shop"
+   },
+   "type": "Normal",
+   "reason": "ScalingReplicaSet",
+   "message": "Scaled up replica set checkout-5c8b7d9f4 to 1",
+   "count": 1,
+   "lastTimestamp": "__AGO_95__"
+  },
+  {
+   "kind": "Event",
+   "metadata": {
+    "name": "storefront-7d9f8c6b5-9mzlw.pulled",
+    "namespace": "shop",
+    "creationTimestamp": "__AGO_2880__"
+   },
+   "involvedObject": {
+    "kind": "Pod",
+    "name": "storefront-7d9f8c6b5-9mzlw",
+    "namespace": "shop"
+   },
+   "type": "Normal",
+   "reason": "Pulled",
+   "message": "Container image \"ghcr.io/acme/storefront:2.14.1\" already present on machine",
+   "count": 1,
+   "lastTimestamp": "__AGO_2880__"
+  }
+ ]
+}

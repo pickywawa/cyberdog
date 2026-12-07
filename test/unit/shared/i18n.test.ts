@@ -45,6 +45,8 @@ describe('translations', () => {
     assert.strictEqual(t('xx', 'btn.cancel'), 'Cancel')
     assert.strictEqual(t('es', 'ex.items', { n: 1 }), '1 elemento')
     assert.strictEqual(t('es', 'ex.items', { n: 4 }), '4 elementos')
+    assert.strictEqual(t('en', 'cert.alert_count', { n: 1, server: 'web' }), 'web: 1 certificate alert.')
+    assert.strictEqual(t('en', 'cert.alert_count', { n: 2, server: 'web' }), 'web: 2 certificate alerts.')
     assert.strictEqual(t('es', 'account.sign_out'), 'Cerrar sesión')
     assert.strictEqual(t('fr', 'account.email'), 'Adresse email')
     assert.strictEqual(t('en', 'no.such.key'), 'no.such.key')

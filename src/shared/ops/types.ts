@@ -153,6 +153,8 @@ export interface LocalKey {
 
 export interface PrivateKeyInfo {
   path: string
+  /** the path as shown, ~/… inside the home folder */
+  label?: string
   type?: string
   encrypted?: boolean
   [field: string]: unknown

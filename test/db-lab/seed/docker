@@ -1,0 +1,16 @@
+#!/bin/sh
+# The lab's docker: the real CLI on the host's socket, but `ps` and `stats` keep to the lab's own containers (named
+# lab-…), so that the panels and the screenshots never show the other containers of the computer running the lab.
+real=/usr/bin/docker
+case "$1" in
+  ps)
+    shift
+    exec "$real" ps --filter name=lab- "$@"
+    ;;
+  stats)
+    shift
+    # stats takes names, not filters
+    exec "$real" stats "$@" $("$real" ps -q --filter name=lab-)
+    ;;
+  *) exec "$real" "$@" ;;
+esac

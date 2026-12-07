@@ -1,0 +1,53 @@
+#!/bin/sh
+# The lab's kubectl: a small k3s cluster answered from /seed/kube (written by test/db-lab/kube-fixtures.py), so that
+# the Kubernetes panel has something to show without running a cluster. Creation dates are set relative to now.
+dir=/seed/kube
+ns='' kinds='' verb="$1"
+shift
+for arg in "$@"; do
+  case "$prev" in -n) ns="$arg" ;; esac
+  prev="$arg"
+done
+dated() {
+  perl -pe 's/__AGO_(\d+)__/my @t = gmtime(time - $1 * 60); sprintf("%04d-%02d-%02dT%02d:%02d:%02dZ", $t[5] + 1900, $t[4] + 1, @t[3, 2, 1, 0])/ge' "$1"
+}
+case "$verb" in
+  config)
+    [ "$1" = current-context ] || [ "$1" = get-contexts ] && echo lab-k3s
+    ;;
+  get)
+    kinds="$1"
+    case "$kinds" in
+      namespaces) echo 'default kube-system monitoring shop' ;;
+      pods | deployments,statefulsets,daemonsets | services | ingresses | nodes | events)
+        file="$dir/${kinds%%,*}${ns:+.$ns}.json"
+        [ -f "$file" ] || file="$dir/empty.json"
+        [ "$kinds" = nodes ] && file="$dir/nodes.json"
+        dated "$file"
+        ;;
+      *)
+        # one resource as YAML
+        printf 'apiVersion: v1\nkind: %s\nmetadata:\n  name: %s\n  namespace: %s\nspec: {}\n' "$1" "$2" "${ns:-default}"
+        ;;
+    esac
+    ;;
+  top)
+    if [ -n "$ns" ]; then grep "^$ns " "$dir/top.txt"; else cat "$dir/top.txt"; fi
+    ;;
+  describe)
+    printf 'Name:         %s\nNamespace:    %s\nNode:         lab-node-1/192.168.50.11\nStatus:       Running\n' "$2" "${ns:-default}"
+    printf 'Events:\n  Type    Reason   Age   From     Message\n  ----    ------   ----  ----     -------\n'
+    printf '  Normal  Started  2d    kubelet  Started container\n'
+    ;;
+  logs)
+    for i in 1 2 3 4 5 6 7 8; do
+      printf '%s INFO  GET /api/products/%s 200 %sms\n' "$(date -u +%FT%TZ)" "$((i * 7))" "$((i * 3 + 4))"
+    done
+    printf '%s WARN  slow query on orders (412ms)\n' "$(date -u +%FT%TZ)"
+    exec sleep 3600
+    ;;
+  rollout) echo "${2%%/*}.apps/${2#*/} restarted" ;;
+  scale) echo "${1%%/*}.apps/${1#*/} scaled" ;;
+  delete) echo "pod \"$2\" deleted" ;;
+  *) echo "error: unknown command \"$verb\" for \"kubectl\"" >&2; exit 1 ;;
+esac

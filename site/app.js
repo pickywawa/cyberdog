@@ -3,24 +3,80 @@ let language = 'fr'
 try { language = localStorage.getItem('cyberdog.site.language') === 'en' ? 'en' : 'fr' } catch {}
 // Comparison pages link here with ?lang=en or ?lang=fr so visitors stay in their language.
 try { const asked = new URLSearchParams(location.search).get('lang'); if (asked === 'en' || asked === 'fr') { language = asked; localStorage.setItem('cyberdog.site.language', asked) } } catch {}
-const views = {
-  explorer: { image:'assets/explorer.png', fr:'Fichiers distants, recherche, copier-coller entre serveurs et raccourcis clavier : un explorateur pensé pour le quotidien.', en:'Remote files, search, copy and paste between servers, keyboard shortcuts: an explorer built for everyday work.' },
-  editor: { image:'assets/editor-split.png', fr:'L’éditeur de VS Code intégré : onglets, côte à côte, ⌘S enregistre directement sur le serveur.', en:'The VS Code editor, built in: tabs, side by side, ⌘S saves straight to the server.' },
-  server: { image:'assets/server-editor.png', fr:'Une fiche serveur par pages : connexion, comportement à l’ouverture, bastion et options, avec un récapitulatif et le test de connexion.', en:'A server editor in pages: connection, what happens when it opens, bastion and options, with a summary and a connection test.' },
-  dashboard: { image:'assets/dashboard.png', fr:'CPU, mémoire, stockage et alertes : prenez le pouls de votre serveur.', en:'CPU, memory, storage and alerts: take your server’s pulse.' },
-  docker: { image:'assets/docker-logs.png', fr:'Conteneurs et logs en direct, sans quitter votre espace de travail.', en:'Containers and live logs, without leaving your workspace.' },
-  actions: { image:'assets/actions.png', fr:'Vos scripts enregistrés, lancés sur un serveur ou sur tous les serveurs ouverts, avec le résultat de chacun.', en:'Your saved scripts, run on one server or on every open server, with each result.' },
-  teams: { image:'assets/teams.png', fr:'Équipes, rôles et permissions : partagez vos serveurs tout en gardant la main.', en:'Teams, roles and permissions: share your servers while staying in control.' }
-}
+// The tour of the app: steps by theme, each a screenshot of the Linux lab (test/e2e/tour.spec.ts makes them)
+const tourGroups = [
+  { fr:'Fichiers', en:'Files', steps:[
+    { key:'explorer', fr:'Explorateur', en:'Explorer', caption:{ fr:'Le serveur s’ouvre sur ses fichiers : dossiers, recherche, copier-coller entre serveurs et raccourcis clavier.', en:'The server opens on its files: folders, search, copy and paste between servers, keyboard shortcuts.' } },
+    { key:'editor', fr:'Éditeur', en:'Editor', caption:{ fr:'Un fichier de configuration ouvert dans l’éditeur de VS Code intégré ; ⌘S l’enregistre sur le serveur.', en:'A configuration file open in the built-in VS Code editor; ⌘S saves it to the server.' } },
+    { key:'transfers', fr:'Transferts', en:'Transfers', caption:{ fr:'Une archive envoyée depuis cet ordinateur : la file des transferts, leur progression et leur historique.', en:'An archive sent from this computer: the transfer queue, its progress and its history.' } },
+    { key:'transfer-conflict', fr:'Fichier existant', en:'File conflict', caption:{ fr:'Le fichier existe déjà : écraser, reprendre, garder les deux ou passer, tailles et dates sous les yeux.', en:'The file already exists: overwrite, resume, keep both or skip, with sizes and dates in sight.' } },
+    { key:'sync-preview', fr:'Comparer', en:'Compare', caption:{ fr:'Avant de synchroniser un dossier : l’aperçu des fichiers ajoutés, modifiés et supprimés.', en:'Before syncing a folder: a preview of the files added, modified and deleted.' } },
+    { key:'sync', fr:'Synchronisation', en:'Sync', caption:{ fr:'Le dossier de votre ordinateur reste synchronisé : chaque enregistrement part sur le serveur.', en:'The folder on your computer stays in sync: every save goes to the server.' } },
+    { key:'saved-paths', fr:'Dossiers favoris', en:'Saved folders', caption:{ fr:'Les dossiers favoris de ce serveur et ceux de tous les serveurs, à un clic.', en:'Saved folders for this server and for every server, one click away.' } },
+  ] },
+  { fr:'Terminal et scripts', en:'Shell and scripts', steps:[
+    { key:'terminal', fr:'Terminal', en:'Terminal', caption:{ fr:'Un shell SSH sous l’explorateur, ouvert dans le dossier courant.', en:'An SSH shell below the explorer, opened in the current folder.' } },
+    { key:'actions', fr:'Actions', en:'Actions', caption:{ fr:'Un script qui pose sa question (Staging ou Production ?), puis se lance sur le serveur.', en:'A script that asks its question (Staging or Production?), then runs on the server.' } },
+    { key:'tunnels', fr:'Tunnels', en:'Tunnels', caption:{ fr:'La base PostgreSQL du serveur sur un port de votre ordinateur, et un proxy SOCKS vers le réseau privé.', en:'The server’s PostgreSQL on a port of your computer, and a SOCKS proxy to the private network.' } },
+  ] },
+  { fr:'Santé', en:'Health', steps:[
+    { key:'dashboard', fr:'Vue d’ensemble', en:'Overview', caption:{ fr:'Le serveur d’un coup d’œil : CPU, mémoire, charge, disques, latence et alertes.', en:'The server at a glance: CPU, memory, load, disks, latency and alerts.' } },
+    { key:'processes', fr:'Processus', en:'Processes', caption:{ fr:'Les processus regroupés par programme, avec leur CPU et leur mémoire, les anomalies d’abord.', en:'Processes grouped by program, with their CPU and memory, anomalies first.' } },
+    { key:'services', fr:'Services', en:'Services', caption:{ fr:'Les services systemd, celui en échec en tête, à redémarrer d’un clic.', en:'systemd services, the failed one on top, restarted in one click.' } },
+    { key:'logs', fr:'Logs', en:'Logs', caption:{ fr:'Le journal système en direct, avec l’erreur du service en échec.', en:'The live system journal, with the error of the failed service.' } },
+    { key:'schedules', fr:'Tâches planifiées', en:'Scheduled tasks', caption:{ fr:'Crontabs et timers systemd écrits en clair, avec le dernier résultat de chacun.', en:'Crontabs and systemd timers in plain words, with the last result of each.' } },
+  ] },
+  { fr:'Infrastructure', en:'Infrastructure', steps:[
+    { key:'docker', fr:'Docker', en:'Docker', caption:{ fr:'Les conteneurs du serveur, leurs ressources, leurs logs et un shell.', en:'The server’s containers, their resources, their logs and a shell.' } },
+    { key:'kube', fr:'Kubernetes', en:'Kubernetes', caption:{ fr:'Les pods du cluster avec le kubectl du serveur : état, redémarrages, CPU et mémoire.', en:'The cluster’s pods through the server’s kubectl: status, restarts, CPU and memory.' } },
+    { key:'databases', fr:'Bases de données', en:'Databases', caption:{ fr:'PostgreSQL, MariaDB et Redis trouvés tout seuls ; une table parcourue en lecture seule.', en:'PostgreSQL, MariaDB and Redis found on their own; a table browsed read-only.' } },
+    { key:'certificates', fr:'Certificats', en:'Certificates', caption:{ fr:'Les certificats TLS du serveur et leur échéance : celui qui expire bientôt est signalé.', en:'The server’s TLS certificates and their expiry: the one about to expire is flagged.' } },
+    { key:'keys', fr:'Clés SSH', en:'SSH keys', caption:{ fr:'Les clés autorisées sur le compte et leurs empreintes ; générez ou installez les vôtres.', en:'The keys authorized on the account and their fingerprints; generate or install your own.' } },
+  ] },
+  { fr:'Serveurs et équipes', en:'Servers and teams', steps:[
+    { key:'server-editor', fr:'Nouveau serveur', en:'New server', caption:{ fr:'Ajouter un serveur : type, groupe, une clé SSH de cet ordinateur, récapitulatif et test de connexion.', en:'Adding a server: type, group, an SSH key of this computer, a summary and a connection test.' } },
+    { key:'teams', fr:'Équipes', en:'Teams', caption:{ fr:'Équipes, rôles et permissions : partagez vos serveurs tout en gardant la main.', en:'Teams, roles and permissions: share your servers while staying in control.' } },
+  ] },
+]
+const tourSteps = tourGroups.flatMap(group => group.steps)
+const stepImage = step => 'assets/tour/' + step.key + '.webp'
 let selectedView = 'explorer', demoPaused = matchMedia('(prefers-reduced-motion: reduce)').matches
+function renderTourSteps() {
+  const nav = document.querySelector('#tour-steps')
+  nav.replaceChildren(...tourGroups.map(group => {
+    const section = document.createElement('div'), title = document.createElement('h3'), list = document.createElement('div')
+    section.className = 'tour-group'; title.textContent = group[language]
+    list.append(...group.steps.map(step => {
+      const button = document.createElement('button'), number = document.createElement('small')
+      button.type = 'button'; button.dataset.view = step.key
+      number.textContent = String(tourSteps.indexOf(step) + 1).padStart(2, '0')
+      button.append(number, step[language])
+      return button
+    }))
+    section.append(title, list)
+    return section
+  }))
+}
 function updateView(key) {
   selectedView = key
-  const view = views[key], image = document.querySelector('#gallery-image')
-  image.src = view.image; image.alt = view[language]
-  document.querySelector('#gallery-open').dataset.image = view.image
-  document.querySelector('#gallery-caption').textContent = view[language]
-  document.querySelector('#view-panel').setAttribute('aria-labelledby', 'tab-' + key)
-  document.querySelectorAll('[data-view]').forEach(button => { const on = button.dataset.view === key; button.setAttribute('aria-selected', String(on)); button.tabIndex = on ? 0 : -1 })
+  const index = tourSteps.findIndex(step => step.key === key), step = tourSteps[index], image = document.querySelector('#gallery-image')
+  image.src = stepImage(step); image.alt = step.caption[language]
+  document.querySelector('#gallery-open').dataset.image = stepImage(step)
+  document.querySelector('#gallery-caption').textContent = step.caption[language]
+  document.querySelector('#tour-count').textContent = (index + 1) + ' / ' + tourSteps.length
+  document.querySelectorAll('[data-view]').forEach(button => {
+    if (button.dataset.view === key) button.setAttribute('aria-current', 'step'); else button.removeAttribute('aria-current')
+  })
+  // on a phone the steps scroll sideways: the current one stays in sight
+  const nav = document.querySelector('#tour-steps'), current = nav.querySelector('[aria-current]')
+  if (current && nav.scrollWidth > nav.clientWidth) nav.scrollLeft += current.getBoundingClientRect().left - nav.getBoundingClientRect().left - 16
+  // the next screenshot is ready before it is asked for
+  const next = tourSteps[(index + 1) % tourSteps.length]
+  if (next) new Image().src = stepImage(next)
+}
+function moveTour(offset) {
+  const index = tourSteps.findIndex(step => step.key === selectedView)
+  updateView(tourSteps[(index + offset + tourSteps.length) % tourSteps.length].key)
 }
 function translate() {
   document.documentElement.lang = language
@@ -32,22 +88,27 @@ function translate() {
   langButton.setAttribute('aria-label', language === 'fr' ? 'Switch to English' : 'Passer en français')
   document.querySelector('#demo-toggle').textContent = demoPaused ? (language === 'fr' ? 'Relancer' : 'Resume') : 'Pause'
   document.querySelector('#demo-toggle').setAttribute('aria-pressed', String(demoPaused))
+  renderTourSteps()
   updateView(selectedView)
   if (typeof paintHeroToggle === 'function') paintHeroToggle()
 }
 document.querySelector('#language').addEventListener('click', () => { language = language === 'fr' ? 'en' : 'fr'; try { localStorage.setItem('cyberdog.site.language', language) } catch {} translate() })
-document.querySelectorAll('[data-view]').forEach(button => {
-  button.addEventListener('click', () => updateView(button.dataset.view))
-  button.addEventListener('keydown', event => {
-    const buttons = [...document.querySelectorAll('[data-view]')], index = buttons.indexOf(button)
-    let target
-    if (event.key === 'ArrowRight') target = buttons[(index + 1) % buttons.length]
-    if (event.key === 'ArrowLeft') target = buttons[(index + buttons.length - 1) % buttons.length]
-    if (event.key === 'Home') target = buttons[0]
-    if (event.key === 'End') target = buttons.at(-1)
-    if (target) { event.preventDefault(); target.focus(); updateView(target.dataset.view) }
-  })
+document.querySelector('#tour-steps').addEventListener('click', event => {
+  const button = event.target.closest('[data-view]')
+  if (button) updateView(button.dataset.view)
 })
+document.querySelector('#tour-steps').addEventListener('keydown', event => {
+  const moves = { ArrowRight:1, ArrowDown:1, ArrowLeft:-1, ArrowUp:-1 }
+  if (!event.target.closest('[data-view]')) return
+  if (event.key in moves) moveTour(moves[event.key])
+  else if (event.key === 'Home') updateView(tourSteps[0].key)
+  else if (event.key === 'End') updateView(tourSteps.at(-1).key)
+  else return
+  event.preventDefault()
+  document.querySelector(`[data-view="${selectedView}"]`).focus()
+})
+document.querySelector('#tour-prev').addEventListener('click', () => moveTour(-1))
+document.querySelector('#tour-next').addEventListener('click', () => moveTour(1))
 const lightbox = document.querySelector('#lightbox')
 document.querySelectorAll('.screenshot-open').forEach(button => button.addEventListener('click', () => {
   const image = document.querySelector('#lightbox-image'); image.src = button.dataset.image; image.alt = button.querySelector('img').alt

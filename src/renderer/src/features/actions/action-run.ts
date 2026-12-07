@@ -135,13 +135,19 @@ const roundName = (action: QuickAction, vars: Record<string, string>): string =>
   return answers.length ? `${action.name} · ${answers.join(' ').slice(0, 120)}` : action.name
 }
 
+/** a round that only asked its questions: its result is left out, the next round shows what the script did */
+function dropQuestion(view: ActionsView, result: ActionResult): void {
+  const index = view.results.indexOf(result)
+  if (index >= 0) view.results.splice(index, 1)
+}
+
 /** one run on one server; the form asked, if any, makes another round */
 async function runRound(
   view: ActionsView,
   target: ServerSession,
   action: QuickAction,
   vars: Record<string, string>,
-): Promise<ActionForm | null> {
+): Promise<{ result: ActionResult; form: ActionForm | null }> {
   const result = reactive<ActionResult>({
     server: target.server.name,
     name: roundName(action, vars),
@@ -154,23 +160,25 @@ async function runRound(
     Object.assign(result, run, { status: 'done' })
   } catch (error) {
     Object.assign(result, { status: 'done', code: -1, out: errorText(error) })
-    return null
+    return { result, form: null }
   }
   const parsed = actionCommands.parse(result.out ?? '')
   result.out = parsed.output
   await runCommands(target, result, parsed.commands)
-  return result.code === 0 ? parsed.form : null
+  const form = result.code === 0 ? parsed.form : null
+  if (form && !parsed.output.trim()) dropQuestion(view, result)
+  return { result, form }
 }
 
 async function runOnServer(view: ActionsView, target: ServerSession, action: QuickAction): Promise<void> {
   let vars: Record<string, string> = {}
   for (let round = 0; round < 10; round++) {
-    const form = await runRound(view, target, action, vars)
+    const { result, form } = await runRound(view, target, action, vars)
     if (!form) return
     const answers = await askForm(target, action, form)
     if (!answers) {
-      const last = view.results[0]
-      if (last) last.out = (last.out?.trim() ? last.out.trim() + '\n' : '') + t('qa.form_cancelled')
+      result.out = (result.out?.trim() ? result.out.trim() + '\n' : '') + t('qa.form_cancelled')
+      if (!view.results.includes(result)) view.results.unshift(result)
       return
     }
     vars = { ...vars, ...answers }

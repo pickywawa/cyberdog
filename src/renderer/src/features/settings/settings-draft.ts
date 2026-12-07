@@ -1,5 +1,5 @@
 // The settings being edited in the dialog, saved together with its Save button.
-import type { Settings, SettingsPatch } from '@shared/settings/types'
+import { DEFAULT_SETTINGS, type Settings, type SettingsPatch } from '@shared/settings/types'
 
 export type SettingsDraft = Pick<
   Settings,
@@ -17,6 +17,9 @@ export type SettingsDraft = Pick<
   | 'autoTerminal'
   | 'startAction'
   | 'termAction'
+  | 'termScrollback'
+  | 'termLog'
+  | 'termLogDir'
 >
 
 export const draftOf = (settings: Settings): SettingsDraft => ({
@@ -34,6 +37,13 @@ export const draftOf = (settings: Settings): SettingsDraft => ({
   autoTerminal: !!settings.autoTerminal,
   startAction: settings.startAction || '',
   termAction: settings.termAction || '',
+  termScrollback: settings.termScrollback || DEFAULT_SETTINGS.termScrollback,
+  termLog: !!settings.termLog,
+  termLogDir: settings.termLogDir || '',
 })
 
-export const patchOf = (draft: SettingsDraft): SettingsPatch => ({ ...draft, configPath: draft.configPath.trim() })
+export const patchOf = (draft: SettingsDraft): SettingsPatch => ({
+  ...draft,
+  configPath: draft.configPath.trim(),
+  termLogDir: draft.termLogDir.trim(),
+})

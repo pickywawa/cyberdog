@@ -7,7 +7,7 @@ import { toast, toastError } from '../../ui/toast'
 import { sizeOf } from '../explorer/file-format'
 import { connectionId } from '../explorer/connection'
 import type { ServerSession } from '../server-tab/server-session'
-import { dirtyFiles, editorOf, eolSequence, isDirty, type EditorDoc, type LineEnding } from './editor-store'
+import { dirtyFiles, disposeDoc, editorOf, eolSequence, isDirty, type EditorDoc, type LineEnding } from './editor-store'
 import { loadMonaco } from './monaco'
 
 /** a file with several line endings is written with a single kind: asked once */
@@ -30,6 +30,8 @@ async function changedOnServer(doc: EditorDoc): Promise<boolean> {
 }
 
 export async function saveFile(doc: EditorDoc, force = false): Promise<boolean> {
+  // a terminal log is only read
+  if (doc.log) return true
   if (!force && !(await mixedEolAccepted(doc))) return false
   const monaco = await loadMonaco()
   const version = doc.model.getAlternativeVersionId()
@@ -67,6 +69,7 @@ export async function reloadFile(doc: EditorDoc): Promise<void> {
 
 /** LF ⇄ CRLF for the whole file (written on the next save) */
 export async function toggleEol(doc: EditorDoc): Promise<void> {
+  if (doc.log) return
   const monaco = await loadMonaco()
   doc.eol = doc.eol === 'CRLF' ? 'LF' : 'CRLF'
   doc.model.pushEOL(eolSequence(monaco, doc.eol))
@@ -98,7 +101,7 @@ export async function closeFile(session: ServerSession, doc: EditorDoc): Promise
   state.views.forEach(part => part.file === doc && (part.file = next))
   if (!state.files.length) state.views.splice(1)
   state.current = Math.min(state.current, state.views.length - 1)
-  doc.model.dispose()
+  disposeDoc(doc)
 }
 
 /** before the tab closes: its unsaved files are given up only once confirmed */

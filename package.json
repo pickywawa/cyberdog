@@ -156,6 +156,7 @@
   "dependencies": {
     "@noble/post-quantum": "^0.7.1",
     "@xmldom/xmldom": "^0.8.15",
+    "@xterm/addon-search": "^0.16.0",
     "adm-zip": "^0.6.1",
     "basic-ftp": "^6.2.3",
     "bcrypt-pbkdf": "^1.0.2",

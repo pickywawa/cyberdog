@@ -24,6 +24,7 @@ export const HELP_ROWS: ReadonlyArray<readonly [string, string]> = [
   ['tb.new_folder', 'newFolder'],
   ['tb.new_file', 'newFile'],
   ['bar.terminal', 'terminal'],
+  ['term.search', 'termSearch'],
   ['kb.next_tab', 'nextTab'],
   ['kb.prev_tab', 'prevTab'],
   ['kb.goto_tab', 'tab'],
@@ -41,6 +42,7 @@ export function keysOf(action: string, mac: boolean): string[] {
     help: () => [label('Mod+/')],
     switchPane: () => ['Tab'],
     typeSelect: () => ['a…z'],
+    termSearch: () => [label(shortcuts.termSearchCombo(mac))],
   }
   const combos = shortcuts.BINDINGS.find(([name]) => name === action)?.[1] ?? []
   return special[action]?.() ?? [...new Set(combos.map(label))]

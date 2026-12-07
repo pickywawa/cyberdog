@@ -102,7 +102,7 @@ export function registerFeatures(ctx: AppContext): Features {
   const transfers = registerTransfers(ctx, files.connections)
   const sync = registerSync(ctx, transfers, files.connections)
   registerEditor(ctx)
-  registerTerminals(ctx)
+  const terminals = registerTerminals(ctx)
   const logFavorites = registerOperations(ctx)
   registerConfigTransfer(ctx)
   const updates = registerUpdates(ctx)
@@ -145,6 +145,7 @@ export function registerFeatures(ctx: AppContext): Features {
     },
     onQuit() {
       sync.close()
+      terminals.close()
       ctx.connections.closeAll()
       files.dragCache.clear()
     },

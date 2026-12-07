@@ -38,8 +38,11 @@ function show(doc: EditorDoc | null, previous?: EditorDoc | null): void {
   if (previous && previous !== doc && state.files.includes(previous))
     rememberView(part.value, previous, editor.saveViewState())
   editor.setModel(doc?.model ?? null)
+  // a terminal log is only read
+  editor.updateOptions({ readOnly: !!doc?.log })
   const saved = doc && viewStateOf(part.value, doc)
   if (saved) editor.restoreViewState(saved)
+  else if (doc?.log) editor.revealLine(doc.model.getLineCount())
   trackCursor()
 }
 
@@ -69,6 +72,8 @@ function bindKeys(monaco: Awaited<ReturnType<typeof loadMonaco>>, created: CodeE
 onMounted(async () => {
   const monaco = await loadMonaco()
   if (!host.value) return
+  // Monaco takes the keyboard when it is created: a terminal log gives it back (to the terminal)
+  const before = document.activeElement
   const created = monaco.editor.create(host.value, {
     ...editorOptions(settings.settings),
     model: null,
@@ -84,7 +89,9 @@ onMounted(async () => {
   attachEditor(attached, editor)
   bindKeys(monaco, created)
   show(part.value.file)
-  if (state.current === props.index) editor.focus()
+  if (part.value.file?.log) {
+    if (before instanceof HTMLElement && document.activeElement !== before) before.focus()
+  } else if (state.current === props.index) editor.focus()
 })
 
 watch(

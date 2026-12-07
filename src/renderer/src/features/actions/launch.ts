@@ -26,6 +26,10 @@ export const launchPrefs = (serverId: string): Partial<LaunchPreferences> =>
 export const autoTerminal = (server: PublicServer): boolean =>
   isShell(server) && (useSettings().settings.autoTerminal || !!launchPrefs(server.id).autoTerminal)
 
+/** Are the SSH terminals of the server written to a log file (for every server, or for this one)? */
+export const logsTerminals = (server: PublicServer): boolean =>
+  isShell(server) && (useSettings().settings.termLog || !!launchPrefs(server.id).termLog)
+
 /** The action to run for the server, if any. */
 export function launchAction(server: PublicServer, key: LaunchKey): QuickAction | null {
   if (!isShell(server)) return null
@@ -63,6 +67,7 @@ export async function saveLaunchPrefs(serverId: string | undefined, prefs: Parti
     autoTerminal: !!prefs.autoTerminal,
     startAction: prefs.startAction ?? '',
     termAction: prefs.termAction ?? '',
+    termLog: !!prefs.termLog,
   }
   await useSettings()
     .update({ serverLaunch: { [serverId]: value } })

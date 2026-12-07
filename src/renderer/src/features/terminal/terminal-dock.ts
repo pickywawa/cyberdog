@@ -2,7 +2,9 @@
 // shells of this computer. What is typed goes to the focused pane, or to all of them while broadcasting; in a pane
 // whose session ended, Enter starts a new one.
 import type { PublicServer } from '@shared/servers/types'
+import { DEFAULT_SETTINGS } from '@shared/settings/types'
 import { FitAddon } from '@xterm/addon-fit'
+import { SearchAddon } from '@xterm/addon-search'
 import { Terminal } from '@xterm/xterm'
 import { markRaw, reactive, ref } from 'vue'
 import { t } from '../../i18n'
@@ -10,6 +12,7 @@ import { api } from '../../services/api'
 import { errorText } from '../../ui/errors'
 import { toast } from '../../ui/toast'
 import { withCredentials } from '../servers/credentials'
+import { useSettings } from '../settings/settings-store'
 import { terminalColors } from '../settings/theme'
 
 export type TerminalKind = 'ssh' | 'local'
@@ -25,6 +28,10 @@ export interface TerminalPane {
   shell: string
   term: Terminal
   fit: FitAddon
+  search: SearchAddon
+  /** its search bar is open; `findAsked` grows each time it is asked again (to focus it) */
+  searching: boolean
+  findAsked: number
 }
 
 export interface TerminalDock {
@@ -63,16 +70,24 @@ export function createDock(
 
 const alive = (dock: TerminalDock, pane: TerminalPane, id: string) => dock.panes.includes(pane) && pane.id === id
 
-function newTerminal(): { term: Terminal; fit: FitAddon } {
+/** the lines a terminal keeps for scrolling back and searching (Settings › General) */
+export const scrollbackLines = (): number => useSettings().settings.termScrollback || DEFAULT_SETTINGS.termScrollback
+
+function newTerminal(): Pick<TerminalPane, 'term' | 'fit' | 'search'> {
   const term = new Terminal({
     fontFamily: 'Menlo, Consolas, "Cascadia Mono", monospace',
     fontSize: 13,
     cursorBlink: true,
+    scrollback: scrollbackLines(),
     theme: terminalColors(),
+    // the search addon highlights its matches with decorations
+    allowProposedApi: true,
   })
   const fit = new FitAddon()
+  const search = new SearchAddon()
   term.loadAddon(fit)
-  return { term: markRaw(term), fit: markRaw(fit) }
+  term.loadAddon(search)
+  return { term: markRaw(term), fit: markRaw(fit), search: markRaw(search) }
 }
 
 export function focusTerminal(dock: TerminalDock, pane: TerminalPane | null): void {
@@ -153,7 +168,10 @@ export function openTerminal(
   const chosen: TerminalKind = kind ?? (dock.server ? 'ssh' : 'local')
   if (chosen === 'local' && !localTerminalAvailable.value) return void toast(t('lterm.unavailable'), true)
   const id = crypto.randomUUID()
-  const pane = reactive({ key: id, id, kind: chosen, closed: false, shell: '', ...newTerminal() }) as TerminalPane
+  const pane = reactive({
+    ...{ key: id, id, kind: chosen, closed: false, shell: '', searching: false, findAsked: 0 },
+    ...newTerminal(),
+  }) as TerminalPane
   pane.term.onData(data => typeIn(dock, pane, data))
   pane.term.onResize(({ cols, rows }) => api.send('term:resize', pane.id, cols, rows))
   dock.panes.push(pane)
@@ -217,4 +235,29 @@ export function listenToTerminals(): void {
 export function repaintTerminals(): void {
   const colors = terminalColors()
   for (const pane of panesById.values()) pane.term.options.theme = colors
+}
+
+/** the open terminals keep the number of lines chosen in the settings */
+export function resizeScrollback(): void {
+  const lines = scrollbackLines()
+  for (const pane of panesById.values()) pane.term.options.scrollback = lines
+}
+
+/** the pane that has the keyboard focus (its terminal, or its search bar) */
+export function focusedPane(): TerminalPane | undefined {
+  const box = document.activeElement?.closest('.term-pane')
+  return box ? [...panesById.values()].find(pane => !!pane.term.element && box.contains(pane.term.element)) : undefined
+}
+
+/** opens the search bar of a pane (or focuses it again), with the selection as the text to find */
+export function findInTerminal(pane: TerminalPane): void {
+  pane.searching = true
+  pane.findAsked++
+}
+
+export function closeTerminalSearch(pane: TerminalPane): void {
+  pane.searching = false
+  pane.search.clearDecorations()
+  pane.term.clearSelection()
+  pane.term.focus()
 }

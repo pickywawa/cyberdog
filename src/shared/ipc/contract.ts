@@ -209,6 +209,13 @@ export interface InvokeContract {
   'term:open': (id: string, serverId: string, cols: number, rows: number, cwd?: string) => void
   'lterm:available': () => boolean
   'lterm:open': (id: string, cols: number, rows: number, cwd?: string) => Payload
+  'termlog:folder': () => string
+  'termlog:pick-folder': () => string | null
+  'termlog:file': (id: string) => string | null
+  'termlog:start': (id: string) => string
+  'termlog:read': (file: string, from: number) => { text: string; size: number; reset: boolean }
+  'termlog:watch': (file: string) => void
+  'termlog:unwatch': (file: string) => void
   // server operations
   'health:check': (connId: string) => HealthReport
   'svc:list': (connId: string) => ServiceUnit[]
@@ -303,6 +310,7 @@ export interface EventContract {
   'app:shortcuts': () => void
   'conn:closed': (connId: string) => void
   'term:data': (id: string, data: string) => void
+  'termlog:changed': (file: string) => void
   'sftp:changed': (connId: string, dir: string, name: string) => void
   'transfer:update': (job: TransferView) => void
   'transfer:conflict': (question: ConflictQuestion) => void

@@ -8,6 +8,8 @@ export interface LaunchPreferences {
   autoTerminal: boolean
   startAction: string
   termAction: string
+  /** its SSH terminals are written to a log file (the general setting may already do it for every server) */
+  termLog?: boolean
 }
 
 export interface Settings {
@@ -25,6 +27,12 @@ export interface Settings {
   autoTerminal: boolean
   startAction: string
   termAction: string
+  /** the lines a terminal keeps for scrolling back and searching */
+  termScrollback: number
+  /** every SSH terminal is written to a log file */
+  termLog: boolean
+  /** the folder of the terminal logs; empty: <userData>/terminal-logs */
+  termLogDir: string
   serverLaunch: Record<string, LaunchPreferences>
   lastVersion?: string
   installedOn?: string
@@ -51,8 +59,14 @@ export const DEFAULT_SETTINGS: Settings = {
   autoTerminal: false,
   startAction: '',
   termAction: '',
+  termScrollback: 10000,
+  termLog: false,
+  termLogDir: '',
   serverLaunch: {},
 }
+
+export const MIN_SCROLLBACK = 1000
+export const MAX_SCROLLBACK = 100000
 
 /** Light themes; the others are dark (native dialogs, scroll bars, form controls). */
 export const LIGHT_THEMES: readonly string[] = ['light', 'lavender', 'sand', 'mint']

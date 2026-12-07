@@ -8,6 +8,9 @@ import { onShortcut } from '../shortcuts/keyboard'
 import { closeFile, mayCloseSession } from './editor-save'
 import { activeDoc, cycleFile, dirtyFiles, editorOf, openInEditor, releaseEditor } from './editor-store'
 import EditorPanel from './EditorPanel.vue'
+import { followLogs } from './log-docs'
+
+export { openLog } from './log-docs'
 
 function editorKeys(): void {
   onShortcut(['closeTab', 'nextTab', 'prevTab'], hit => {
@@ -32,6 +35,7 @@ export function registerEditor(): void {
   })
   provideExplorerHooks({ openInEditor })
   editorKeys()
+  followLogs()
   onSessionClosing(mayCloseSession)
   onSessionClosed(releaseEditor)
   // unsaved files: the window asks before closing

@@ -42,6 +42,8 @@ export interface EditorDoc {
   previousText: string | null
   /** a configuration file the editor can check and apply (nginx, sshd…) */
   config: ConfigState | null
+  /** a terminal log of this computer, shown read-only while it grows (log-docs.ts); `size`: the bytes read */
+  log: { file: string; size: number } | null
 }
 
 /** a view of the editor: the file it shows */
@@ -103,7 +105,8 @@ export function showFile(session: ServerSession, doc: EditorDoc, index = editorO
   state.current = index
   openPanel(session, 'editor')
   showSession(session)
-  void nextTick(() => editorAt(state, index)?.focus())
+  // a terminal log leaves the keyboard to the terminal
+  if (!doc.log) void nextTick(() => editorAt(state, index)?.focus())
 }
 
 export function focusView(state: EditorState, index: number): void {
@@ -148,6 +151,7 @@ async function createDoc(session: ServerSession, pane: Pane, path: string): Prom
     diskText: read.text,
     previousText: null,
     config: isShell(session.server) ? newConfig(path) : null,
+    log: null,
   }
 }
 
@@ -195,6 +199,12 @@ export function toggleSplit(session: ServerSession): void {
 
 /** the tab closes: the files are let go */
 export function releaseEditor(session: ServerSession): void {
-  for (const doc of editorOf(session).files) doc.model.dispose()
+  for (const doc of editorOf(session).files) disposeDoc(doc)
   editorOf(session).files.splice(0)
+}
+
+/** a file of the editor is let go (a log is no longer followed) */
+export function disposeDoc(doc: EditorDoc): void {
+  if (doc.log) api.invoke('termlog:unwatch', doc.log.file).catch(() => {})
+  doc.model.dispose()
 }

@@ -148,6 +148,10 @@
   font-size: 11.5px;
   color: var(--dim);
 }
+.ed-live {
+  font-size: 11.5px;
+  color: var(--accent);
+}
 .ed-lang {
   font: inherit;
   font-size: 11.5px;

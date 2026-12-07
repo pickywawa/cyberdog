@@ -86,4 +86,51 @@ test.describe('with an SSH server', () => {
       .poll(() => fs.existsSync(marker) && fs.readFileSync(marker, 'utf8').trim(), { timeout: 15000 })
       .toBe('terminal-ok')
   })
+
+  test('the search of the terminal finds what it displayed', async () => {
+    cyberdog = await launchCyberdog({ ssh: true })
+    const ui = new CyberdogUi(cyberdog.page)
+    await ui.openServer(SEED_SERVER.name)
+    await ui.openTerminal()
+    await ui.typeInTerminal('echo needle-$((40+2))')
+    await expect(cyberdog.page.locator('.xterm-rows').first()).toContainText('needle-42')
+    await cyberdog.page.keyboard.press(process.platform === 'darwin' ? 'Meta+f' : 'Control+Shift+F')
+    const bar = cyberdog.page.locator('.term-search')
+    await expect(bar).toBeVisible()
+    await bar.locator('input').fill('needle-42')
+    // the command typed does not hold it, its output does
+    await expect(bar.locator('.term-search-count')).toHaveText('1/1')
+    await bar.locator('input').fill('needle-404')
+    await expect(bar.locator('.term-search-count')).toHaveText(ui.t('term.search_none'))
+    await cyberdog.page.keyboard.press('Escape')
+    await expect(bar).toBeHidden()
+  })
+
+  test('the log of a terminal opens in the editor and follows the terminal', async () => {
+    cyberdog = await launchCyberdog({ ssh: true })
+    const ui = new CyberdogUi(cyberdog.page)
+    await ui.openServer(SEED_SERVER.name)
+    await ui.openTerminal()
+    await cyberdog.page.getByTestId('term-log').click()
+    // not logged yet: logging is offered for this server
+    await cyberdog.page
+      .getByRole('alertdialog', { name: ui.t('termlog.title') })
+      .getByRole('button', { name: ui.t('termlog.enable'), exact: true })
+      .click()
+    const editor = cyberdog.page.locator('.editor-panel')
+    await expect(editor.locator('.ed-tab.active')).toContainText('.log')
+    // the terminal keeps the keyboard: what is typed goes to the shell, not to the log
+    await expect(cyberdog.page.locator('.xterm-helper-textarea').first()).toBeFocused()
+    await cyberdog.page.keyboard.type('echo logged-$((40+2))', { delay: 15 })
+    await cyberdog.page.keyboard.press('Enter')
+    await expect(editor.locator('.view-lines')).toContainText('logged-42', { timeout: 15000 })
+    const folder = path.join(cyberdog.temp, 'profile', 'Cyberdog', 'terminal-logs')
+    const files = fs.readdirSync(folder)
+    expect(files).toHaveLength(1)
+    expect(fs.readFileSync(path.join(folder, String(files[0])), 'utf8')).toMatch(/^logged-42$/m)
+    const settings = JSON.parse(
+      fs.readFileSync(path.join(cyberdog.temp, 'profile', 'Cyberdog', 'settings.json'), 'utf8'),
+    )
+    expect(Object.values(settings.serverLaunch)).toEqual([expect.objectContaining({ termLog: true })])
+  })
 })

@@ -14,7 +14,8 @@ import type { VaultProvider } from './vault-providers'
 import VaultProviderPicker from './VaultProviderPicker.vue'
 
 export const listConnectors = async (): Promise<VaultConnector[]> =>
-  (await api.invoke('vaults:list')) as unknown as VaultConnector[]
+  // the main process only keeps connectors of the providers the interface offers
+  (await api.invoke('vaults:list')) as VaultConnector[]
 
 /** Adds a connector (its provider chosen first) or edits one; true once saved. */
 export async function connectorForm(existing: VaultConnector | null = null): Promise<boolean> {
@@ -78,7 +79,7 @@ export async function pinForm(connector: VaultConnector, item: VaultItem, pin?: 
     )
     if (!values) return
     const payload = { ...values, id: pin?.id, vaultId: connector.id, itemId: item.id }
-    useServers().servers = (await api.invoke('vaults:pin', payload)) as unknown as PublicServer[]
+    useServers().servers = await api.invoke('vaults:pin', payload)
     toast(t('vault.pinned'))
   } catch (error) {
     toastError(error)
@@ -97,7 +98,7 @@ export async function editVaultServer(server: PublicServer): Promise<void> {
 
 async function unpinVaultServer(server: PublicServer): Promise<void> {
   if (!(await confirmChoice(t('srv.delete'), t('vault.confirm_unpin'), t('ctx.delete'), t('btn.cancel')))) return
-  useServers().servers = (await api.invoke('vaults:unpin', server.id)) as unknown as PublicServer[]
+  useServers().servers = await api.invoke('vaults:unpin', server.id)
 }
 
 /** the menu of a server pinned from a vault: edit it, or unpin it */

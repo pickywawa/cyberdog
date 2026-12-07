@@ -49,7 +49,7 @@ function report(result: ImportResult): void {
 async function submit(): Promise<void> {
   busy.value = true
   try {
-    const result = (await api.invoke('import:apply', props.preview.token, [...selected])) as unknown as ImportResult
+    const result = await api.invoke('import:apply', props.preview.token, [...selected])
     const servers = useServers()
     servers.servers = result.servers
     servers.groups = result.groups

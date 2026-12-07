@@ -1,0 +1,134 @@
+/* The styles of logs, loaded with the rest by styles/index.css. */
+/* ---------- Logs ---------- */
+.logview {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+.lsrc {
+  display: flex;
+  gap: 4px;
+  padding: 10px 10px 4px;
+  align-items: center;
+}
+.lsrc .lf {
+  flex: 1;
+  min-width: 0;
+}
+.ltools {
+  display: flex;
+  gap: 4px;
+  padding: 6px 10px 4px;
+  align-items: center;
+}
+.ltools .lf {
+  flex: 1;
+  min-width: 0;
+}
+.lsel.src {
+  flex: 0 1 230px;
+  max-width: none;
+}
+.lcount {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  padding: 2px 12px 6px;
+  font-size: 11px;
+  flex-wrap: wrap;
+}
+.live {
+  margin-left: auto;
+  color: #2fbf71;
+  font-weight: 600;
+  font-size: 11px;
+}
+.lbanner {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  margin: 0 10px 6px;
+  padding: 6px 10px;
+  border-radius: 8px;
+  background: color-mix(in srgb, #f0a030 16%, transparent);
+  font-size: 12px;
+}
+.lbanner[hidden] {
+  display: none;
+}
+.llist {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  border-top: 1px solid var(--line);
+  background: var(--term-bg);
+  color: var(--term-fg);
+  font:
+    11.5px/1.45 ui-monospace,
+    Menlo,
+    Consolas,
+    monospace;
+  user-select: text;
+}
+.ll {
+  display: flex;
+  gap: 8px;
+  padding: 1px 10px 1px 9px;
+  border-left: 3px solid transparent;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.ll .lt {
+  color: var(--dim);
+  flex: none;
+}
+.ll .ls {
+  color: var(--accent);
+  flex: none;
+  max-width: 110px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.ll-error {
+  background: color-mix(in srgb, #ef4b4b 18%, transparent);
+  border-left-color: #ef4b4b;
+}
+.ll-warn {
+  background: color-mix(in srgb, #f0a030 14%, transparent);
+  border-left-color: #f0a030;
+}
+.ll-debug {
+  opacity: 0.6;
+}
+.llist mark {
+  background: color-mix(in srgb, var(--accent) 45%, transparent);
+  color: inherit;
+  border-radius: 2px;
+}
+.favs {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  padding: 2px 10px 6px;
+  flex-wrap: wrap;
+}
+.fav {
+  display: inline-flex;
+  align-items: center;
+}
+.fav .fx {
+  border: 0;
+  padding: 0 2px;
+  opacity: 0.5;
+  background: transparent;
+}
+.fav .fx:hover {
+  opacity: 1;
+}
+.fav .fx svg {
+  width: 11px;
+  height: 11px;
+}

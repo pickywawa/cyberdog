@@ -1,0 +1,157 @@
+/* The styles of empty-state, loaded with the rest by styles/index.css. */
+/* ---------- Page d'accueil ---------- */
+#empty {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: auto;
+  background:
+    radial-gradient(60% 50% at 15% 0%, color-mix(in srgb, var(--accent) 22%, transparent), transparent 70%),
+    radial-gradient(55% 50% at 90% 100%, color-mix(in srgb, var(--accent2) 20%, transparent), transparent 70%);
+}
+#empty[hidden] {
+  display: none;
+}
+.hero {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  padding: 30px;
+  max-width: 760px;
+}
+.hero .logo {
+  width: 104px;
+  height: 104px;
+  filter: drop-shadow(0 12px 24px var(--shadow));
+  animation: float 5s ease-in-out infinite;
+}
+@keyframes float {
+  50% {
+    transform: translateY(-6px);
+  }
+}
+.hero h1 {
+  margin: 14px 0 2px;
+  font-size: 28px;
+  font-weight: 800;
+  letter-spacing: -0.3px;
+  background: var(--grad);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+.hero .none {
+  margin: 0;
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  color: var(--dim);
+}
+.hero .sub {
+  margin: 10px 0 22px;
+  color: var(--dim);
+  font-size: 14px;
+}
+.cards {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  width: 100%;
+}
+.card-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+  text-align: left;
+  padding: 14px 16px;
+  border-radius: 14px;
+  background: color-mix(in srgb, var(--bg) 70%, transparent);
+  border: 1px solid var(--line);
+  backdrop-filter: blur(8px);
+}
+.card-btn:hover {
+  transform: translateY(-2px);
+  border-color: var(--accent);
+  background: color-mix(in srgb, var(--bg) 90%, transparent);
+  box-shadow: 0 10px 24px var(--shadow);
+}
+.card-btn b {
+  font-size: 14px;
+}
+.card-btn small {
+  color: var(--dim);
+  font-size: 12px;
+  line-height: 1.35;
+}
+.card-btn .ct {
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  display: grid;
+  place-items: center;
+  color: #fff;
+  margin-bottom: 6px;
+}
+.card-btn .ct svg {
+  width: 18px;
+  height: 18px;
+}
+.c1 .ct {
+  background: linear-gradient(135deg, #7c5cff, #4f6bff);
+}
+.c2 .ct {
+  background: linear-gradient(135deg, #f59e0b, #ef4444);
+}
+.c3 .ct {
+  background: linear-gradient(135deg, #10b981, #06b6d4);
+}
+.c4 .ct {
+  background: linear-gradient(135deg, #ec4899, #8b5cf6);
+}
+.card-btn[hidden] {
+  display: none;
+}
+.card-btn.done small {
+  color: var(--dim);
+  opacity: 0.8;
+}
+/* automatic import ready: thicker accent border, a soft pulse, and the server count in the accent colour */
+.card-btn.has-new {
+  border: 2px solid var(--accent);
+  padding: 13px 15px;
+  animation: import-pulse 2.4s ease-in-out infinite;
+}
+.card-btn.has-new small {
+  color: var(--accent);
+  font-weight: 700;
+  font-size: 12.5px;
+}
+@keyframes import-pulse {
+  0%,
+  100% {
+    box-shadow: 0 0 0 0 color-mix(in srgb, var(--accent) 45%, transparent);
+  }
+  50% {
+    box-shadow:
+      0 0 0 6px color-mix(in srgb, var(--accent) 0%, transparent),
+      0 0 18px color-mix(in srgb, var(--accent) 35%, transparent);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .card-btn.has-new {
+    animation: none;
+  }
+}
+.cards:has(#card-export[hidden]) {
+  grid-template-columns: repeat(3, 1fr);
+}
+.hero .tip {
+  margin: 20px 0 0;
+  color: var(--dim);
+  font-size: 12px;
+}

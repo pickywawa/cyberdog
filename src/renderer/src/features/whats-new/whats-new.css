@@ -1,0 +1,108 @@
+/* The styles of whats-new, loaded with the rest by styles/index.css. */
+/* "What's new" tab (whats-new-ui.js): every version, the installed one in the theme colour */
+.pane.whatsnew {
+  overflow-y: auto;
+}
+.wn-body {
+  width: 100%;
+  max-width: 760px;
+  margin: 0 auto;
+  padding: 28px 32px 48px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.wn-head {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 6px;
+}
+.wn-head h2 {
+  margin: 0;
+  font-size: 20px;
+}
+.wn-head p {
+  margin: 2px 0 0;
+}
+.wn-icon {
+  display: inline-flex;
+  padding: 10px;
+  border-radius: 12px;
+  color: var(--on-accent);
+  background: linear-gradient(135deg, var(--accent), var(--accent2));
+}
+.wn-icon svg {
+  width: 22px;
+  height: 22px;
+}
+.wn-version {
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 14px 18px;
+  background: var(--side);
+}
+.wn-version.installed {
+  border-color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 10%, var(--bg));
+  box-shadow:
+    0 0 0 1px var(--accent),
+    0 6px 22px color-mix(in srgb, var(--accent) 22%, transparent);
+}
+.wn-version-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.wn-version-head h3 {
+  margin: 0;
+  font-size: 15px;
+}
+.wn-version.installed h3 {
+  color: var(--accent);
+}
+.wn-version-head time {
+  margin-left: auto;
+  color: var(--dim);
+  font-size: 12px;
+}
+.wn-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 9px 2px 6px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--on-accent);
+  background: var(--accent);
+}
+.wn-tag svg {
+  width: 12px;
+  height: 12px;
+}
+.wn-version ul {
+  margin: 10px 0 0;
+  padding-inline-start: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  line-height: 1.5;
+}
+.wn-version code {
+  font-size: 12px;
+  padding: 1px 5px;
+  border-radius: 4px;
+  background: var(--hover);
+}
+.wn-version a {
+  color: var(--accent);
+}
+.brand .app-version.clickable {
+  cursor: pointer;
+  -webkit-app-region: no-drag;
+}
+.brand .app-version.clickable:hover {
+  color: var(--accent);
+}

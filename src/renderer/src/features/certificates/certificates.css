@@ -1,0 +1,46 @@
+/* The styles of certificates, loaded with the rest by styles/index.css. */
+.security-tools {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.security-tools > input {
+  flex: 1;
+  min-width: 180px;
+}
+.security-tools label {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 12px;
+}
+.security-tools .check input {
+  width: 15px;
+  height: 15px;
+  accent-color: var(--accent);
+}
+.security-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.security-note {
+  font-size: 11px;
+  line-height: 1.5;
+  margin: 0;
+}
+.certificate-card,
+.key-card {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+.certificate-card .v {
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+.certificate-card .mchip {
+  white-space: normal;
+  align-self: flex-start;
+}

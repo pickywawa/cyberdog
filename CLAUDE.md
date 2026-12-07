@@ -45,6 +45,9 @@ check `app.getPath('userData')` before the app is ready.
 - `src/renderer/` the interface: Vue 3 (`<script setup>`), Pinia and TypeScript, one folder per feature in
   `src/renderer/src/features/<feature>/` registered by its `index.ts` (tabs, server views, settings pages, sidebar
   tools, hooks of the server list); `ui/` the shared components and dialogs, `layout/` the window.
+- Styles: each feature keeps its stylesheet next to its components (`features/<feature>/<feature>.css`, `ui/…`,
+  `layout/…`); the shared ones (theme, base, panel controls) are in `src/renderer/src/styles/`, and
+  `styles/index.css` imports them all in cascade order (shared first). A new stylesheet is added there.
 - `src/preload/` the `window.api` bridge, `src/shared/` pure logic used by both sides.
 - `npm run dev` starts the app with electron-vite; `npm run build` bundles it into `out/`.
 - `npm run check` runs Prettier, ESLint, the type checks and the unit tests; `npm run test:e2e` builds the app and

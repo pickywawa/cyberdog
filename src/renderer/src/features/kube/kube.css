@@ -1,0 +1,66 @@
+/* The styles of kube, loaded with the rest by styles/index.css. */
+/* ---------- Kubernetes (Docker panel) ---------- */
+.engine-seg {
+  margin-bottom: 10px;
+}
+.kube-tools {
+  display: flex;
+  gap: 6px;
+  margin-bottom: 8px;
+}
+.kube-tools select {
+  flex: 1;
+  min-width: 0;
+}
+.docker-view > .s-filter {
+  width: 100%;
+  box-sizing: border-box;
+  margin-bottom: 8px;
+}
+.kube-kinds {
+  flex-wrap: wrap;
+  margin-bottom: 8px;
+}
+.kube-kinds .chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+.kube-kinds .chip svg {
+  width: 13px;
+  height: 13px;
+}
+.kube-summary {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+  margin-bottom: 8px;
+  font-size: 11px;
+}
+.kube-summary:empty {
+  display: none;
+}
+.kube-list .dk-res {
+  flex-wrap: wrap;
+}
+.kube-event .kube-msg {
+  white-space: normal;
+  overflow-wrap: anywhere;
+  font-size: 11px;
+}
+.kube-text {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font:
+    11px ui-monospace,
+    Menlo,
+    Consolas,
+    monospace;
+  background: var(--side);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 10px;
+  margin-top: 8px;
+  user-select: text;
+}

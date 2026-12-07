@@ -1,0 +1,11 @@
+/* The styles of settings, loaded with the rest by styles/index.css. */
+.inline-setting {
+  display: flex;
+  flex-direction: row !important;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.inline-setting .lsel {
+  width: 80px;
+}

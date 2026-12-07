@@ -1,0 +1,472 @@
+/* The styles of settings, loaded with the rest by styles/index.css. */
+.settings-card {
+  width: 660px;
+}
+.settings-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.settings-head h3 {
+  flex: none;
+}
+.set-tabs {
+  display: flex;
+  gap: 3px;
+  padding: 3px;
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--bg) 75%, transparent);
+}
+.set-tabs .tab {
+  flex: none;
+  border: 0;
+  background: transparent;
+  color: var(--dim);
+  border-radius: 7px;
+  padding: 7px 9px;
+  cursor: pointer;
+}
+.set-tabs .tab.active {
+  background: color-mix(in srgb, var(--accent) 15%, var(--bg));
+  color: var(--text);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent) 25%, transparent);
+}
+.settings-page {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.settings-card {
+  overflow: hidden;
+}
+.settings-panels {
+  min-height: 0;
+  overflow-y: auto;
+  padding-right: 4px;
+}
+.settings-head,
+.settings-card > .btns {
+  flex-shrink: 0;
+}
+
+/* Settings: persistent navigation on the left, one scrollable panel on the right. */
+.settings-card {
+  width: min(940px, calc(100vw - 40px));
+  height: min(690px, calc(100vh - 56px));
+  padding: 0;
+  gap: 0;
+  border-radius: 16px;
+}
+.settings-card .settings-head {
+  padding: 20px 24px;
+  border-bottom: 1px solid var(--line);
+}
+.settings-eyebrow {
+  font-size: 9px;
+  letter-spacing: 2px;
+  color: var(--dim);
+  font-weight: 700;
+}
+.settings-head h3 {
+  margin: 4px 0 0;
+  font-size: 20px;
+}
+.settings-layout {
+  display: grid;
+  grid-template-columns: 202px minmax(0, 1fr);
+  flex: 1;
+  min-height: 0;
+}
+.settings-nav {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  padding: 16px 12px;
+  background: var(--side);
+  border-right: 1px solid var(--line);
+  overflow-y: auto;
+}
+.settings-nav-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 11px 12px;
+  border: 1px solid transparent;
+  border-radius: 9px;
+  background: transparent;
+  color: var(--dim);
+  text-align: left;
+  font-size: 12px;
+  white-space: normal;
+}
+.settings-nav-item > span:first-child {
+  display: flex;
+  flex-shrink: 0;
+}
+.settings-nav-item > span:nth-child(2) {
+  flex: 1;
+}
+.settings-nav-item:hover {
+  background: var(--hover);
+  color: var(--text);
+}
+.settings-nav-item.active {
+  color: var(--text);
+  background: var(--bg);
+  border-color: var(--line);
+  box-shadow: 0 2px 8px color-mix(in srgb, var(--shadow) 20%, transparent);
+}
+.settings-nav-item.active > span:first-child {
+  color: var(--accent);
+}
+.settings-card .settings-panels {
+  padding: 24px;
+  overflow-y: auto;
+}
+.settings-card .settings-page {
+  min-width: 0;
+}
+.settings-card > .btns {
+  margin: 0;
+  padding: 15px 24px;
+  border-top: 1px solid var(--line);
+  background: var(--side);
+}
+@media (max-width: 660px) {
+  .settings-layout {
+    grid-template-columns: 154px minmax(0, 1fr);
+  }
+  .settings-nav {
+    padding: 10px 7px;
+  }
+  .settings-nav-item {
+    padding: 10px 8px;
+    gap: 7px;
+    font-size: 11px;
+  }
+  .settings-card .settings-panels {
+    padding: 16px;
+  }
+}
+
+/* Match Cyberfox settings surfaces: content uses the app background, not menu gray. */
+.settings-card,
+.settings-card .settings-head,
+.settings-card .settings-panels {
+  background: var(--bg);
+  color: var(--text);
+}
+.settings-nav-item.active {
+  color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 12%, transparent);
+  border-color: transparent;
+  box-shadow: none;
+}
+.settings-save {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+}
+.settings-save svg {
+  width: 15px;
+  height: 15px;
+}
+.settings-subtitle {
+  margin-top: 8px;
+  font-size: 13px;
+}
+/* Settings › Quick actions: the general actions, in the same cards as a server's Actions view */
+.settings-actions-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+.settings-actions-head .note {
+  flex: 1;
+}
+.rp-body.settings-actions {
+  padding: 0;
+  overflow: visible;
+  flex: none;
+}
+.settings-page .chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.settings-page .chip svg {
+  width: 13px;
+  height: 13px;
+}
+/* One setting (Settings, a server’s Other options): title and control, then its explanation in smaller, fainter text */
+.setting {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding-bottom: 14px;
+}
+.card label.setting-label,
+.bastion-page label.setting-label {
+  gap: 8px;
+}
+.setting-title {
+  color: var(--text);
+  font-size: 13px;
+  font-weight: 550;
+}
+.bastion-page .setting-label input[type='checkbox'] {
+  width: 16px;
+  height: 16px;
+  padding: 0;
+  flex: none;
+}
+.setting-help {
+  margin: 0;
+  color: color-mix(in srgb, var(--dim) 65%, transparent);
+  font-size: 11.5px;
+  line-height: 1.55;
+}
+.setting-help.in-check {
+  padding-left: 24px;
+}
+.settings-subtitle {
+  margin-top: 10px;
+  padding-top: 4px;
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.6px;
+  color: var(--accent);
+}
+.settings-aside {
+  margin: 0;
+  padding: 10px 12px;
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--accent) 7%, transparent);
+  color: var(--dim);
+  font-size: 11.5px;
+  line-height: 1.55;
+}
+.launch-section {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.launch-section[hidden] {
+  display: none;
+}
+.launch-section h4 {
+  margin: 22px 0 0;
+}
+.set-tabs {
+  flex-wrap: wrap;
+}
+/* Settings: same layout and controls as the server editor. */
+.settings-card.card {
+  width: min(1080px, calc(100vw - 40px));
+  height: min(820px, calc(100vh - 40px));
+  background: var(--bg);
+}
+.settings-card .settings-head {
+  align-items: center;
+  gap: 16px;
+  padding: 16px 22px;
+  background: var(--bg);
+}
+.settings-card .settings-head > .ib {
+  margin-left: auto;
+}
+.settings-card .server-editor-title h3 {
+  font-size: 20px;
+  margin: 0;
+}
+.settings-card .server-editor-title small {
+  display: block;
+  color: var(--dim);
+  font-size: 12.5px;
+  margin-top: 4px;
+}
+.settings-card .settings-layout {
+  grid-template-columns: 236px minmax(0, 1fr);
+}
+.settings-card .settings-nav {
+  gap: 6px;
+  padding: 18px 14px;
+  background: transparent;
+  border-right: 1px solid var(--line);
+}
+.settings-card .settings-nav-item.se-nav-item {
+  gap: 13px;
+  padding: 9px 12px;
+  font-size: inherit;
+  color: var(--text);
+  border: 1px solid transparent;
+  border-radius: 12px;
+  background: transparent;
+  box-shadow: none;
+}
+.settings-card .settings-nav-item.se-nav-item:hover {
+  background: var(--hover);
+}
+.settings-card .settings-nav-item.se-nav-item.active {
+  color: var(--text);
+  border-color: color-mix(in srgb, var(--accent) 65%, transparent);
+  background: color-mix(in srgb, var(--accent) 16%, transparent);
+}
+.settings-card .settings-nav-item > .se-sec-ic {
+  display: grid;
+  color: var(--dim);
+}
+.settings-card .settings-nav-item.active > .se-sec-ic {
+  color: var(--on-accent);
+}
+.settings-card .settings-nav-item > .se-nav-text {
+  flex: 1;
+}
+.settings-card .settings-panels {
+  padding: 20px 28px 28px;
+}
+.settings-card .settings-page {
+  gap: 18px;
+}
+.settings-card .settings-page > .se-section-head {
+  margin-bottom: 0;
+}
+.settings-card > .btns {
+  padding: 14px 22px;
+  background: var(--bg);
+}
+.settings-card > .btns > button {
+  min-height: 40px;
+  padding: 8px 20px;
+  font-size: 14px;
+  font-weight: 600;
+}
+.settings-card .settings-save svg {
+  width: 17px;
+  height: 17px;
+}
+
+/* Settings fields and checks (also the Behavior section of the server editor) */
+.settings-card .setting,
+.server-editor .launch-section .setting {
+  gap: 7px;
+  padding-bottom: 0;
+}
+.settings-card .setting-title,
+.server-editor .launch-section .setting-title {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text);
+}
+.settings-card .setting-help,
+.server-editor .launch-section .setting-help {
+  font-size: 12px;
+  color: var(--dim);
+}
+.settings-card .setting:has(> label.check),
+.server-editor .launch-section .setting:has(> label.check) {
+  padding: 13px 16px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--se-field);
+  gap: 5px;
+}
+.settings-card .setting:has(> label.check:has(:checked)),
+.server-editor .launch-section .setting:has(> label.check:has(:checked)) {
+  border-color: color-mix(in srgb, var(--accent) 60%, var(--line));
+  background: color-mix(in srgb, var(--accent) 10%, var(--bg));
+}
+.settings-card label.check input,
+.server-editor .launch-section label.check input {
+  width: 17px;
+  height: 17px;
+  margin: 0;
+  accent-color: var(--accent);
+  flex: none;
+}
+.settings-card .setting-help.in-check,
+.server-editor .launch-section .setting-help.in-check {
+  padding-left: 25px;
+}
+.server-editor .launch-section {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+.settings-card .se-input > select,
+.server-editor .se-input > select {
+  max-width: none;
+}
+.se-input-narrow {
+  max-width: 240px;
+}
+.se-trail:not(.se-trail-icon) {
+  padding: 0 16px;
+  font-weight: 600;
+  color: var(--text);
+}
+.settings-card .settings-subtitle,
+.server-editor .launch-section > h4 {
+  margin: 6px 0 0;
+  padding-top: 18px;
+  border-top: 1px solid var(--line);
+  font-size: 14px;
+  font-weight: 700;
+  text-transform: none;
+  letter-spacing: 0;
+  color: var(--text);
+}
+.server-editor .launch-section > h4:first-child {
+  margin-top: 0;
+  padding-top: 0;
+  border-top: 0;
+}
+.settings-card .settings-aside {
+  padding: 12px 14px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--se-field);
+  font-size: 12px;
+}
+.settings-card .update-summary {
+  border-radius: 10px;
+  background: var(--se-field);
+}
+@media (max-width: 920px) {
+  .settings-card .settings-layout {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto minmax(0, 1fr);
+  }
+  .settings-card .settings-nav {
+    flex-direction: row;
+    overflow-x: auto;
+    border-right: 0;
+    border-bottom: 1px solid var(--line);
+    padding: 10px 14px;
+  }
+  .settings-card .settings-nav-item.se-nav-item {
+    flex: none;
+    width: auto;
+  }
+}
+.settings-card .account-field {
+  color: var(--text);
+  font-size: 13px;
+  font-weight: 600;
+  gap: 7px;
+}
+.settings-card .account-field input {
+  min-height: 40px;
+  padding: 0 14px;
+  border-radius: 8px;
+  background: var(--se-field);
+  font-size: 13px;
+  font-weight: 400;
+}
+.settings-card .password-wrap input {
+  padding-right: 42px;
+}

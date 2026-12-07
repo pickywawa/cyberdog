@@ -1,0 +1,244 @@
+/* The styles of dialogs, loaded with the rest by styles/index.css. */
+/* ---------- Modale / toast ---------- */
+#modal {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  background: rgba(0, 0, 0, 0.4);
+  backdrop-filter: blur(3px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.card {
+  background: var(--menu);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 22px;
+  width: 390px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  box-shadow: 0 24px 70px var(--shadow);
+  animation: pop 0.14s ease-out;
+}
+@keyframes pop {
+  from {
+    transform: scale(0.96);
+    opacity: 0;
+  }
+}
+.card h3 {
+  margin: 0 0 2px;
+  font-size: 16px;
+}
+.card label {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  color: var(--dim);
+  font-size: 12px;
+  font-weight: 500;
+}
+.card .btns {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 6px;
+}
+.card .note {
+  color: var(--dim);
+  font-size: 12px;
+  line-height: 1.5;
+}
+.card label.check {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 8px;
+}
+.card label.check input {
+  width: 16px;
+  height: 16px;
+}
+.set-row {
+  display: flex;
+  gap: 8px;
+}
+.set-row input {
+  flex: 1;
+  min-width: 0;
+}
+
+/* modale large + zone de script */
+.card.wide {
+  width: 580px;
+}
+.card textarea {
+  font:
+    12px ui-monospace,
+    Menlo,
+    Consolas,
+    monospace;
+  color: var(--text);
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 8px 10px;
+  resize: vertical;
+  outline: none;
+  user-select: text;
+  min-height: 180px;
+}
+.card textarea:focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 25%, transparent);
+}
+.card {
+  max-height: calc(100vh - 40px);
+  overflow-y: auto;
+}
+
+.card label[hidden] {
+  display: none;
+}
+.card.tabbed {
+  width: 860px;
+  max-width: 96vw;
+  padding: 0;
+  gap: 0;
+}
+.card.tabbed > h3 {
+  padding: 18px 23px 4px;
+}
+.card.tabbed > .btns {
+  padding: 12px 23px;
+  margin: 0;
+  border-top: 1px solid var(--line);
+}
+.tab-layout {
+  display: grid;
+  grid-template-columns: 158px minmax(0, 1fr);
+  min-height: 340px;
+  border-top: 1px solid var(--line);
+}
+.tab-nav {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  padding: 15px 10px;
+  background: var(--side);
+  border-right: 1px solid var(--line);
+}
+.tab-nav button {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 11px;
+  font-size: 12px;
+  text-align: left;
+  background: transparent;
+  border: 0;
+  border-radius: 8px;
+  color: var(--dim);
+}
+.tab-nav button:hover {
+  background: var(--hover);
+  color: var(--text);
+}
+.tab-nav button[aria-selected='true'] {
+  background: color-mix(in srgb, var(--accent) 18%, transparent);
+  color: var(--accent);
+}
+.tab-nav svg {
+  width: 15px;
+  height: 15px;
+  flex: none;
+}
+.tab-pages {
+  padding: 18px 23px;
+  overflow-y: auto;
+}
+.tab-page {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.tab-page[hidden] {
+  display: none;
+}
+.danger-btn {
+  color: var(--danger);
+  margin-inline-end: auto;
+}
+.choice-card {
+  width: 420px;
+}
+.choice-text {
+  margin: 0;
+  color: var(--dim);
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+
+/* ---------- Fenêtre d'action : plus grande, agrandissable ---------- */
+.card.action-card {
+  width: min(760px, 94vw);
+  max-height: 92vh;
+}
+.card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.card-head h3 {
+  margin: 0;
+}
+.card.action-card textarea {
+  min-height: 300px;
+}
+.card.expanded {
+  width: calc(100vw - 48px);
+  height: calc(100vh - 48px);
+  max-height: none;
+}
+.card.expanded > label:has(textarea) {
+  flex: 1;
+  min-height: 0;
+}
+.card.expanded textarea {
+  flex: 1;
+  min-height: 0;
+  resize: none;
+}
+
+.standalone-dialog {
+  width: min(660px, calc(100vw - 40px));
+  overflow: hidden;
+}
+.standalone-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex: none;
+}
+.standalone-body {
+  min-height: 0;
+  overflow-y: auto;
+  padding-right: 4px;
+}
+.standalone-head .ib {
+  flex: none;
+}
+.member-server-permission {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 10px;
+  color: var(--dim);
+}
+.member-server-permission select {
+  font-size: 11px;
+}

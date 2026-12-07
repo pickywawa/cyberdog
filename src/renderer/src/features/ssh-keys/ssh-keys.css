@@ -1,0 +1,24 @@
+/* The styles of ssh-keys, loaded with the rest by styles/index.css. */
+.key-fingerprint,
+.key-public {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  user-select: text;
+  font-size: 11px;
+  background: var(--side);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  padding: 8px;
+}
+.key-location {
+  display: block;
+  overflow-wrap: anywhere;
+  user-select: text;
+}
+.key-card .chips {
+  flex-wrap: wrap;
+}
+.key-card details summary {
+  cursor: pointer;
+  font-size: 12px;
+}

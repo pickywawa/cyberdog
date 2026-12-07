@@ -1,0 +1,174 @@
+/* The styles of sync, loaded with the rest by styles/index.css. */
+/* ---------- Synchronized folders (sync-panel.js) ---------- */
+.folder-field {
+  display: flex;
+  gap: 6px;
+}
+.folder-field input {
+  flex: 1;
+  min-width: 0;
+  cursor: pointer;
+}
+.folder-field button {
+  flex: none;
+}
+.card.sync-busy {
+  flex-direction: row;
+  flex-wrap: wrap;
+  align-items: center;
+}
+.sync-busy .btns {
+  width: 100%;
+}
+.card.sync-preview {
+  width: min(720px, calc(100vw - 32px));
+}
+.sync-preview .small,
+.sync-intro {
+  font-size: 12px;
+  line-height: 1.4;
+}
+.sync-route {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  min-width: 0;
+}
+.sync-route .mono {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-family: ui-monospace, Menlo, Consolas, monospace;
+}
+.sync-route svg {
+  width: 14px;
+  height: 14px;
+  flex: none;
+  color: var(--dim);
+}
+.sync-groups {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  max-height: 50vh;
+  overflow: auto;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 8px;
+}
+.card label.sync-ghead {
+  color: var(--text);
+  font-size: 12px;
+}
+.sync-ghead b {
+  font-weight: 600;
+}
+.sync-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--k);
+  flex: none;
+}
+.k-add {
+  --k: #2fb36b;
+}
+.k-modify {
+  --k: var(--accent);
+}
+.k-delete {
+  --k: var(--danger);
+}
+.k-conflict {
+  --k: #e0a100;
+}
+.sync-rows {
+  display: flex;
+  flex-direction: column;
+  margin-top: 4px;
+}
+.card label.sync-row {
+  flex-direction: row;
+  align-items: center;
+  gap: 8px;
+  padding: 3px 6px;
+  border-radius: 6px;
+  color: var(--text);
+  font-weight: 400;
+}
+.card label.sync-row:hover {
+  background: var(--hover);
+}
+.sync-row input {
+  width: 14px;
+  height: 14px;
+  flex: none;
+}
+.sync-ic {
+  display: inline-flex;
+  color: var(--dim);
+  flex: none;
+}
+.sync-ic svg {
+  width: 14px;
+  height: 14px;
+}
+.sync-rel {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font:
+    12px ui-monospace,
+    Menlo,
+    Consolas,
+    monospace;
+}
+.sync-row small {
+  flex: none;
+  font-size: 11px;
+  max-width: 45%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.sync-more {
+  padding: 4px 6px;
+}
+.sync-same {
+  text-align: center;
+}
+.sync-pair .sync-state {
+  color: var(--dim);
+  white-space: normal;
+}
+.sync-pair.on .sync-pic {
+  color: var(--accent);
+}
+.sync-pair.err .sync-state {
+  color: var(--danger);
+}
+.sync-badge {
+  position: absolute;
+  right: 29px;
+  top: 2px;
+  width: 24px;
+  height: 24px;
+}
+.sync-badge svg {
+  width: 14px;
+  height: 14px;
+}
+.sync-badge.on {
+  color: var(--accent);
+}
+.sync-badge.err {
+  color: var(--danger);
+}
+.pathbox:has(.sync-badge:not([hidden])) .crumbs {
+  padding-right: 58px;
+}

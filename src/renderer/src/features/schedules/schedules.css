@@ -1,0 +1,82 @@
+/* The styles of schedules, loaded with the rest by styles/index.css. */
+/* ---------- Scheduled tasks ---------- */
+.sched-list .proc-row > .dot {
+  width: 8px;
+  height: 8px;
+  margin-left: 4px;
+}
+.sched-list .proc-row.sched-off {
+  opacity: 0.6;
+}
+.sched-list .proc-main small {
+  white-space: nowrap;
+}
+.sched-v {
+  font-family: inherit !important;
+}
+.sched-output {
+  max-height: 240px;
+  overflow: auto;
+  margin-top: 4px;
+}
+.sched-form {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 10px;
+  margin-bottom: 12px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--side);
+}
+.sched-form label {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  color: var(--dim);
+  font-size: 12px;
+  font-weight: 500;
+}
+.sched-form textarea {
+  font:
+    11.5px ui-monospace,
+    Menlo,
+    Consolas,
+    monospace;
+  color: inherit;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 6px 10px;
+  resize: vertical;
+  outline: none;
+}
+.sched-form textarea:focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 25%, transparent);
+}
+.sched-form .chips {
+  flex-wrap: wrap;
+  margin: 0;
+}
+.sched-form .btns {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}
+.sched-preview {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 8px 10px;
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--accent) 10%, var(--bg));
+  font-size: 12px;
+}
+.sched-preview.err {
+  background: color-mix(in srgb, var(--danger) 12%, var(--bg));
+  color: var(--danger);
+}
+.sched-preview small {
+  font-size: 11px;
+}

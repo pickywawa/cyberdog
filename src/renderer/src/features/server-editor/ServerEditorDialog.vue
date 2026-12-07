@@ -71,8 +71,11 @@ function cancel(): void {
   if (!saving.value) emit('close')
 }
 
-const openHelp = (): Promise<void> =>
-  api.invoke('link:open', 'https://github.com/pickywawa/cyberdog#readme').catch(() => {})
+// the Mac App Store edition's own page: the README presents the features of the GitHub edition
+const HELP_URL = __MAS__
+  ? 'https://pickywawa.github.io/cyberdog/mac/support.html'
+  : 'https://github.com/pickywawa/cyberdog#readme'
+const openHelp = (): Promise<void> => api.invoke('link:open', HELP_URL).catch(() => {})
 </script>
 
 <template>

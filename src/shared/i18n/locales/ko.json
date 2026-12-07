@@ -1571,7 +1571,7 @@
   "termlog.folder": "터미널 로그 폴더",
   "termlog.folder_help": "비워 두면: 표시된 폴더. 로그에는 민감한 출력이 포함될 수 있으며, 사용자 계정만 읽을 수 있습니다.",
   "termlog.server": "터미널을 파일에 기록",
-  "termlog.server_help": "SSH 터미널에 표시되는 모든 내용이 이 컴퓨터의 파일에 기록됩니다(폴더는 설정 › 터미널에서 선택).",
+  "termlog.server_help": "SSH 터미널에 표시되는 모든 내용이 이 컴퓨터의 파일에 기록됩니다.",
   "termlog.server_all": "설정 › 터미널에서 모든 서버에 이미 켜져 있습니다.",
   "launch.agent_forward": "SSH 에이전트 전달",
   "launch.agent_forward_help": "이 컴퓨터의 SSH 에이전트 키를 복사하지 않고 이 서버에서 사용할 수 있습니다(git, 다른 서버로 ssh). 신뢰하는 서버에만 사용하세요: 연결되어 있는 동안 관리자가 키를 사용할 수 있습니다.",

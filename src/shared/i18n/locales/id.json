@@ -1571,7 +1571,7 @@
   "termlog.folder": "Folder log terminal",
   "termlog.folder_help": "Kosong: folder yang ditampilkan. Log bisa berisi keluaran sensitif: hanya akun pengguna Anda yang dapat membacanya.",
   "termlog.server": "Catat terminalnya ke file",
-  "termlog.server_help": "Semua yang ditampilkan terminal SSH-nya ditulis ke file di komputer ini (folder dipilih di Pengaturan › Terminal).",
+  "termlog.server_help": "Semua yang ditampilkan terminal SSH-nya ditulis ke file di komputer ini.",
   "termlog.server_all": "Sudah aktif untuk semua server di Pengaturan › Terminal.",
   "launch.agent_forward": "Teruskan agen SSH",
   "launch.agent_forward_help": "Kunci agen SSH komputer ini dapat digunakan dari server ini (git, ssh ke server lain) tanpa menyalinnya ke sana. Hanya untuk server tepercaya: administratornya dapat memakai kunci Anda selama Anda terhubung.",

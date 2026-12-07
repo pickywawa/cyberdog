@@ -1571,8 +1571,8 @@
   "termlog.folder": "Pasta dos registos de terminal",
   "termlog.folder_help": "Vazio: a pasta indicada. Os registos podem conter dados sensíveis: só a sua conta de utilizador os pode ler.",
   "termlog.server": "Registar os seus terminais num ficheiro",
-  "termlog.server_help": "Tudo o que os seus terminais SSH mostram é gravado num ficheiro deste computador (pasta escolhida em Definições › Geral).",
-  "termlog.server_all": "Já ativo para todos os servidores em Definições › Geral.",
+  "termlog.server_help": "Tudo o que os seus terminais SSH mostram é gravado num ficheiro deste computador (pasta escolhida em Definições › Terminal).",
+  "termlog.server_all": "Já ativo para todos os servidores em Definições › Terminal.",
   "launch.agent_forward": "Encaminhar o agente SSH",
   "launch.agent_forward_help": "As chaves do agente SSH deste computador podem ser usadas a partir deste servidor (git, ssh para outro servidor) sem copiá-las para lá. Apenas para servidores confiáveis: os administradores deles podem usar suas chaves enquanto você estiver conectado.",
   "diff.this_computer": "Este computador",
@@ -1630,5 +1630,7 @@
   "pkg.show": "Mostrar os pacotes",
   "pkg.hide": "Ocultar os pacotes",
   "pkg.security": "segurança",
-  "pkg.timeout": "O gerenciador de pacotes não respondeu a tempo."
+  "pkg.timeout": "O gerenciador de pacotes não respondeu a tempo.",
+  "settings.tab.terminal": "Terminal",
+  "settings.desc.terminal": "As linhas que os terminais guardam para rolar para trás, e seus registros."
 }

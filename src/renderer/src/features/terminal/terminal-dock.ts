@@ -79,7 +79,7 @@ export function createDock(
 
 const alive = (dock: TerminalDock, pane: TerminalPane, id: string) => dock.panes.includes(pane) && pane.id === id
 
-/** the lines a terminal keeps for scrolling back and searching (Settings › General) */
+/** the lines a terminal keeps for scrolling back and searching (Settings › Terminal) */
 export const scrollbackLines = (): number => useSettings().settings.termScrollback || DEFAULT_SETTINGS.termScrollback
 
 function newTerminal(): Pick<TerminalPane, 'term' | 'fit' | 'search'> {

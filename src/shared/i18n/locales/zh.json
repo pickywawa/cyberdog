@@ -1571,8 +1571,8 @@
   "termlog.folder": "终端日志文件夹",
   "termlog.folder_help": "留空：使用显示的文件夹。日志可能包含敏感输出：只有您的用户账户可以读取。",
   "termlog.server": "将其终端记录到文件",
-  "termlog.server_help": "其 SSH 终端显示的所有内容都会写入本机的文件（文件夹在 设置 › 常规 中选择）。",
-  "termlog.server_all": "已在 设置 › 常规 中为所有服务器开启。",
+  "termlog.server_help": "其 SSH 终端显示的所有内容都会写入本机的文件（文件夹在 设置 › 终端 中选择）。",
+  "termlog.server_all": "已在 设置 › 终端 中为所有服务器开启。",
   "launch.agent_forward": "转发 SSH 代理",
   "launch.agent_forward_help": "无需复制密钥，即可在此服务器上使用本机 SSH 代理中的密钥（git、ssh 到另一台服务器）。仅用于可信服务器：连接期间其管理员可以使用你的密钥。",
   "diff.this_computer": "本机",
@@ -1630,5 +1630,7 @@
   "pkg.show": "显示软件包",
   "pkg.hide": "隐藏软件包",
   "pkg.security": "安全",
-  "pkg.timeout": "包管理器未及时响应。"
+  "pkg.timeout": "包管理器未及时响应。",
+  "settings.tab.terminal": "终端",
+  "settings.desc.terminal": "终端保留用于回滚的行数，以及终端日志。"
 }

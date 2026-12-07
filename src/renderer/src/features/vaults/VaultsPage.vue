@@ -44,7 +44,7 @@ const change = (action: () => Promise<boolean>): Promise<void> =>
 const browse = (connector: VaultConnector): Promise<void> =>
   run(async () => {
     browsing.value = null
-    const items = (await api.invoke('vaults:browse', connector.id)) as unknown as VaultItem[]
+    const items = await api.invoke('vaults:browse', connector.id)
     browsing.value = { connector, items }
   })
 

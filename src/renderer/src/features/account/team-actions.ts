@@ -27,6 +27,10 @@ export interface InviteLink {
 
 export const isAdmin = (team: Team): boolean => team.role === 'owner' || team.role === 'admin'
 
+/** An action of the teams answered by the Cyberdog cloud: its answer has the shape the action documents. */
+export const teamQuery = async <T>(action: string, payload?: Payload): Promise<T> =>
+  (await api.invoke('teams:action', action, payload)) as unknown as T
+
 /** Runs an action of the teams; the account comes back changed. */
 export async function teamAction(action: string, payload?: Payload): Promise<Account> {
   const account = useAccount()
@@ -34,13 +38,12 @@ export async function teamAction(action: string, payload?: Payload): Promise<Acc
   return account.account
 }
 
-export const teamDetails = (team: Team): Promise<TeamDetails> =>
-  api.invoke('teams:action', 'details', { teamId: team.id }) as Promise<TeamDetails>
+export const teamDetails = (team: Team): Promise<TeamDetails> => teamQuery<TeamDetails>('details', { teamId: team.id })
 
 /** the invitation links still open (only the owner and the admins see them) */
 export async function inviteLinks(team: Team): Promise<InviteLink[]> {
   if (!isAdmin(team)) return []
-  return (await api.invoke('teams:action', 'invite_link_list', { teamId: team.id })) as unknown as InviteLink[]
+  return teamQuery<InviteLink[]>('invite_link_list', { teamId: team.id })
 }
 
 /** Creates a link for 1 to 50 people; it is copied and shown. */

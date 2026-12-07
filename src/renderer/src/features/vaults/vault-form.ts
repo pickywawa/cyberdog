@@ -3,22 +3,10 @@
 import type { Translate } from '../../i18n'
 import type { FormField } from '../../ui/dialogs/form'
 import { VAULT_PROVIDERS, type VaultProvider } from './vault-providers'
+import type { VaultConnectorInfo, VaultItem } from '@shared/workspace/types'
 
-export interface VaultConnector {
-  id: string
-  provider: VaultProvider
-  name: string
-  locked?: boolean
-  hasSavedToken?: boolean
-  mapping?: Record<string, string>
-  [field: string]: unknown
-}
-
-/** an entry of a vault, before it is pinned as a server */
-export interface VaultItem {
-  id: string
-  name?: string
-}
+export type VaultConnector = VaultConnectorInfo<VaultProvider>
+export type { VaultItem }
 
 interface FieldSpec {
   name: string

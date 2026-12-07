@@ -9,6 +9,7 @@ import StandaloneDialog from '../../ui/dialogs/StandaloneDialog.vue'
 import { errorText } from '../../ui/errors'
 import { useServers } from '../servers/servers-store'
 import { useAccount } from '../workspace/account-store'
+import { teamQuery } from './team-actions'
 
 export interface HistoryScope {
   teamId?: string
@@ -48,11 +49,11 @@ async function load(reset = false): Promise<void> {
   status.value = t('team.loading')
   try {
     const before = reset ? undefined : rows.value.at(-1)?.sequence
-    const page = (await api.invoke('teams:action', 'history_list', {
+    const page = await teamQuery<HistoryRow[]>('history_list', {
       teamId: props.scope.teamId,
       ...(props.scope.id ? { id: props.scope.id } : {}),
       ...(before ? { before } : {}),
-    })) as unknown as HistoryRow[]
+    })
     rows.value = reset ? page : [...rows.value, ...page]
     more.value = page.length >= PAGE
     status.value = rows.value.length ? '' : t('history.empty')

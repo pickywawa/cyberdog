@@ -1,6 +1,6 @@
 // Import from other clients found on this computer (FileZilla, WinSCP, PuTTY, Termius…): the cards of the welcome
 // screen, the entries of the Import menu, and the preview shown before importing.
-import type { Group, PublicServer } from '@shared/servers/types'
+import type { ImportPreview } from '@shared/workspace/types'
 import { defineStore } from 'pinia'
 import { shallowRef } from 'vue'
 import { t } from '../../i18n'
@@ -9,6 +9,8 @@ import { openDialog } from '../../ui/dialogs/dialogs'
 import type { MenuEntry } from '../../ui/menu/menu'
 import { toast, toastError } from '../../ui/toast'
 import ImportPreviewDialog from './ImportPreviewDialog.vue'
+
+export type { ImportItem, ImportPreview, ImportResult } from '@shared/workspace/types'
 
 export interface ImportSourceView {
   id: string
@@ -24,41 +26,6 @@ export interface ImportSourceView {
   locked?: boolean
   total?: number
   fresh?: number
-}
-
-export interface ImportItem {
-  i: number
-  name: string
-  type: string
-  host: string
-  port?: number
-  user?: string
-  group?: string
-  status: 'new' | 'existing'
-  existingName?: string
-  via?: string[]
-  keyDropped?: boolean
-  pw?: 'ok' | 'none' | 'external' | 'locked' | 'legacy' | 'master' | 'wrong'
-}
-
-export interface ImportPreview {
-  id: string
-  label: string
-  file: string
-  token: string
-  items: ImportItem[]
-  locked?: string | boolean
-  master?: boolean
-}
-
-export interface ImportResult {
-  servers: PublicServer[]
-  groups: Group[]
-  added: number
-  updated: number
-  passwords: number
-  bastions?: number
-  failed: Array<{ name: string; error: string }>
 }
 
 export function importCardText(source: ImportSourceView): string {
@@ -85,7 +52,7 @@ export const useClientImport = defineStore('client-import', () => {
   async function preview(id: string, options: Record<string, unknown> = {}): Promise<void> {
     let result: ImportPreview
     try {
-      result = (await api.invoke('import:preview', id, options)) as unknown as ImportPreview
+      result = await api.invoke('import:preview', id, options)
     } catch (error) {
       toastError(error)
       return

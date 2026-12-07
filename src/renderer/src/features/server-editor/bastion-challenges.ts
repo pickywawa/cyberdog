@@ -3,15 +3,9 @@ import { api } from '../../services/api'
 import { closeDialog, dialogStack, openDialog } from '../../ui/dialogs/dialogs'
 import BastionChallengeDialog from './BastionChallengeDialog.vue'
 
-export interface BastionChallenge {
-  id: string
-  type: 'trust' | 'prompt' | string
-  role: string
-  endpoint: string
-  fingerprint?: string
-  instructions?: string
-  prompts?: Array<{ prompt: string; echo?: boolean }>
-}
+import type { BastionChallenge } from '@shared/workspace/types'
+
+export type { BastionChallenge }
 
 let queue: BastionChallenge[] = []
 let active: BastionChallenge | null = null
@@ -40,7 +34,7 @@ function withdraw(id: string): void {
 
 export function listenToBastionChallenges(): void {
   api.on('bastions:challenge', challenge => {
-    queue.push(challenge as unknown as BastionChallenge)
+    queue.push(challenge)
     void askNext()
   })
   api.on('bastions:challenge-closed', ({ id }) => withdraw(id))

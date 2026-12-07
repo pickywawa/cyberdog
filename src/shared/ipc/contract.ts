@@ -81,7 +81,19 @@ import type {
   TransferView,
 } from '../transfers/types'
 import type { ObservedSnapshot, ProcessIdentity } from '../processes/processes'
-import type { AccountState, ImportSource, Payload, TunnelDraft, TunnelList, TunnelStatus } from '../workspace/types'
+import type {
+  AccountState,
+  BastionChallenge,
+  ImportPreview,
+  ImportResult,
+  ImportSource,
+  Payload,
+  TunnelDraft,
+  TunnelList,
+  TunnelStatus,
+  VaultConnectorInfo,
+  VaultItem,
+} from '../workspace/types'
 
 export type ConfigCatalog = { groups: Group[]; servers: PublicServer[]; actions: QuickAction[]; paths: SavedPath[] }
 
@@ -133,8 +145,8 @@ export interface InvokeContract {
   'config:export': (selection: Payload) => { path: string; count: number } | null
   'config:import': () => (ConfigCatalog & { added: Record<string, number>; skipped: number }) | null
   'import:sources': () => ImportSource[]
-  'import:preview': (id: string, options?: Payload) => Payload
-  'import:apply': (token: string, indices: number[]) => Payload
+  'import:preview': (id: string, options?: Payload) => ImportPreview
+  'import:apply': (token: string, indices: number[]) => ImportResult
   // connections and files
   'files:open': (serverId: string) => OpenedConnection
   'files:openLocal': () => OpenedConnection
@@ -258,15 +270,15 @@ export interface InvokeContract {
   'teams:status': () => Payload
   'teams:refresh': () => Payload
   'teams:action': (action: string, payload?: Payload) => Payload
-  'vaults:list': () => Payload[]
+  'vaults:list': () => VaultConnectorInfo[]
   'vaults:save': (value: Payload) => Payload
   'vaults:remove': (id: string) => Payload
   'vaults:unlock': (id: string, token?: string) => Payload
   'vaults:lock': (id: string) => Payload
-  'vaults:browse': (id: string) => Payload
+  'vaults:browse': (id: string) => VaultItem[]
   'vaults:preview': (id: string, itemId: string) => Payload
-  'vaults:pin': (value: Payload) => Payload
-  'vaults:unpin': (id: string) => Payload
+  'vaults:pin': (value: Payload) => PublicServer[]
+  'vaults:unpin': (id: string) => PublicServer[]
   'bastions:test': (draft: Payload, attemptId: string) => Payload
   'bastions:respond': (id: string, value: unknown) => void
   'bastions:cancel': (id: string) => void
@@ -303,7 +315,7 @@ export interface EventContract {
   'vaults:changed': () => void
   'invite:received': (link: string) => void
   'tunnels:state': (state: TunnelStatus) => void
-  'bastions:challenge': (challenge: Payload) => void
+  'bastions:challenge': (challenge: BastionChallenge) => void
   'bastions:challenge-closed': (challenge: { id: string }) => void
   'bastions:progress': (progress: Payload) => void
 }

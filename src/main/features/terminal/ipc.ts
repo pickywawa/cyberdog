@@ -1,10 +1,9 @@
-// Terminals: an SSH shell on a server, or a shell of this computer (local-terminal.js, node-pty).
-import { ipcMain } from 'electron'
+// Terminals: an SSH shell on a server, or a shell of this computer (local-terminal.ts, node-pty).
 import type { AppContext } from '../../core/app-context'
 import type { ShellStream, SshClient } from '../../core/connections'
 import { handle, listen } from '../../core/ipc'
 import { call, cdCommand } from '../../core/shell'
-import localTerminal from './local-terminal'
+import { registerLocalTerminal } from './local-terminal'
 
 interface ShellRequest {
   id: string
@@ -55,11 +54,5 @@ export function registerTerminals(ctx: AppContext): void {
       // the shell already ended
     }
   })
-  localTerminal.register({
-    ipcMain,
-    conns: connections,
-    send: ctx.window.sendUntyped,
-    drop: (id: string) => connections.drop(id),
-    isWin: ctx.platform.isWin,
-  })
+  registerLocalTerminal(ctx)
 }

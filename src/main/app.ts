@@ -30,7 +30,7 @@ import { registerTerminals } from './features/terminal/ipc'
 import { registerTransfers } from './features/transfers/ipc'
 import { registerTunnels } from './features/tunnels/ipc'
 import { registerUpdates } from './features/updates/ipc'
-import smbStorage from './features/storage/smb-storage'
+import * as smbStorage from './features/storage/smb-storage'
 import inviteLinks from './features/workspace/invite-links'
 import { accountChannel, createWorkspaceExtension } from './features/workspace/extension'
 

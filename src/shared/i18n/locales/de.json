@@ -1589,5 +1589,22 @@
   "palette.none": "Kein passender Befehl",
   "palette.empty": "Noch keine Befehle: die in diesem Terminal ausgeführten erscheinen hier",
   "palette.hint": "Enter: eingeben · {mod}+Enter: ausführen · Esc: schließen",
-  "palette.clear": "Verlauf löschen"
+  "palette.clear": "Verlauf löschen",
+  "notify.setting": "Benachrichtigen, wenn eine lange Aufgabe endet",
+  "notify.setting_help": "Eine Systembenachrichtigung, wenn eine Übertragung, eine Schnellaktion, eine Synchronisierung oder ein Terminalbefehl von 10 Sekunden oder mehr endet, während Cyberdog im Hintergrund ist.",
+  "notify.transfers": "Übertragungen abgeschlossen",
+  "notify.transfers_done_one": "{n} Datei übertragen",
+  "notify.transfers_done": "{n} Dateien übertragen",
+  "notify.transfers_failed_one": "{n} Übertragung fehlgeschlagen",
+  "notify.transfers_failed": "{n} Übertragungen fehlgeschlagen",
+  "notify.action_done": "Beendet auf {server}",
+  "notify.action_failed": "Fehlgeschlagen auf {server}",
+  "notify.servers_one": "{n} Server",
+  "notify.servers": "{n} Servern",
+  "notify.sync": "Synchronisierung von {name}",
+  "notify.sync_done_one": "{n} Datei synchronisiert",
+  "notify.sync_done": "{n} Dateien synchronisiert",
+  "notify.sync_failed": "Fehlgeschlagen: {error}",
+  "notify.command_done": "Befehl beendet auf {where}",
+  "notify.this_computer": "diesem Computer"
 }

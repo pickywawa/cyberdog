@@ -57,6 +57,7 @@ onMounted(async () => {
       </template>
     </IconField>
   </SettingField>
+  <SettingCheck v-model="draft.notifyLongTasks" :title="t('notify.setting')" :help="t('notify.setting_help')" />
   <b class="settings-subtitle">{{ t('term.title') }}</b>
   <SettingField :title="t('term.scrollback')" :help="t('term.scrollback_help')">
     <IconField icon="terminal" select narrow>

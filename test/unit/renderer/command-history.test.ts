@@ -5,6 +5,7 @@ import {
   afterPrompt,
   commandOf,
   InputLine,
+  isPromptLine,
   matching,
   remember,
 } from '../../../src/renderer/src/features/terminal/command-history'
@@ -70,5 +71,11 @@ describe('history list', () => {
     ]
     expect(matching(items, 'NGINX restart')).toEqual([items[0]])
     expect(matching(items, '')).toEqual(items)
+  })
+
+  it('recognizes a line waiting at a prompt', () => {
+    expect(isPromptLine('user@web:~$ ')).toBe(true)
+    expect(isPromptLine('root@db:/# ')).toBe(true)
+    expect(isPromptLine('Downloading 45%')).toBe(false)
   })
 })

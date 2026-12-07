@@ -14,7 +14,8 @@ import { toast } from '../../ui/toast'
 import { withCredentials } from '../servers/credentials'
 import { useSettings } from '../settings/settings-store'
 import { terminalColors } from '../settings/theme'
-import { addToHistory, commandOf, InputLine } from './command-history'
+import { notifyDone } from '../notifications/notify'
+import { addToHistory, commandOf, InputLine, isPromptLine } from './command-history'
 
 export type TerminalKind = 'ssh' | 'local'
 
@@ -59,6 +60,9 @@ export const onTerminalStarted = (listener: (dock: TerminalDock, pane: TerminalP
 
 /** a command to type in the first SSH terminal of a dock once it is connected */
 const pendingCommands = new WeakMap<TerminalDock, string>()
+
+/** the dock of each pane, for the end of its commands */
+const docksByPane = new WeakMap<TerminalPane, TerminalDock>()
 
 /** the panes by session id, for the data and the end of a session */
 const panesById = new Map<string, TerminalPane>()
@@ -165,6 +169,12 @@ function screenLine(term: Terminal): string {
   return text
 }
 
+/** the text of the cursor's row before the cursor (a prompt ends with a space there) */
+function beforeCursor(term: Terminal): string {
+  const buffer = term.buffer.active
+  return buffer.getLine(buffer.baseY + buffer.cursorY)?.translateToString(false, 0, buffer.cursorX) ?? ''
+}
+
 /** follows what is typed: a command run is added to the history (not in full-screen programs) */
 function track(dock: TerminalDock, pane: TerminalPane, data: string): void {
   if (pane.term.buffer.active.type === 'alternate') return pane.input.reset()
@@ -172,6 +182,34 @@ function track(dock: TerminalDock, pane: TerminalPane, data: string): void {
   const ended = pane.input.feed(data)
   const command = ended && commandOf(ended, screen)
   if (command) addToHistory(historyKey(dock, pane), command)
+  if (command && !running.has(pane)) running.set(pane, { command, started: Date.now(), full: false, timer: 0 })
+}
+
+/** the command running in a pane, to notify its end (the prompt back) when it was long */
+interface RunningCommand {
+  command: string
+  started: number
+  /** a full-screen program was shown (an editor, top…): its end is not notified */
+  full: boolean
+  timer: number
+}
+const running = new WeakMap<TerminalPane, RunningCommand>()
+/** the output is quiet this long before the prompt is looked for */
+const QUIET = 1000
+
+function watchEnd(dock: TerminalDock, pane: TerminalPane): void {
+  const run = running.get(pane)
+  if (!run) return
+  if (pane.term.buffer.active.type === 'alternate') run.full = true
+  window.clearTimeout(run.timer)
+  run.timer = window.setTimeout(() => {
+    if (!isPromptLine(beforeCursor(pane.term)) || running.get(pane) !== run) return
+    running.delete(pane)
+    if (run.full || pane.closed) return
+    const where =
+      dock.server && pane.kind !== 'local' ? dock.server.name || dock.server.host : t('notify.this_computer')
+    notifyDone(t('notify.command_done', { where }), run.command, run.started)
+  }, QUIET)
 }
 
 function typeIn(dock: TerminalDock, pane: TerminalPane, data: string): void {
@@ -202,6 +240,7 @@ export function openTerminal(
     ...newTerminal(),
   }) as TerminalPane
   pane.term.onData(data => typeIn(dock, pane, data))
+  docksByPane.set(pane, dock)
   pane.term.onResize(({ cols, rows }) => api.send('term:resize', pane.id, cols, rows))
   dock.panes.push(pane)
   panesById.set(pane.id, pane)
@@ -245,7 +284,15 @@ export function closeAllTerminals(dock: TerminalDock): void {
 }
 
 export function listenToTerminals(): void {
-  api.on('term:data', (id, data) => panesById.get(id)?.term.write(data))
+  api.on('term:data', (id, data) => {
+    const pane = panesById.get(id)
+    if (!pane) return
+    // the screen is up to date once written: the prompt is looked for after that
+    pane.term.write(data, () => {
+      const dock = docksByPane.get(pane)
+      if (dock) watchEnd(dock, pane)
+    })
+  })
   api.on('conn:closed', id => {
     const pane = panesById.get(id)
     if (!pane || pane.closed) return

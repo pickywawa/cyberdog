@@ -53,6 +53,9 @@ export function afterPrompt(line: string): string | null {
   return found ? (found[1] ?? '').trim() : null
 }
 
+/** the text before the cursor is a prompt waiting for a command ($, #, %, >, ❯ and a space) */
+export const isPromptLine = (beforeCursor: string): boolean => /[$#%>❯] $/.test(beforeCursor)
+
 /** the command to remember from the line typed and the line on the screen, or null */
 export function commandOf(typed: { text: string; reliable: boolean }, screen: string): string | null {
   if (typed.reliable && /^\s/.test(typed.text)) return null

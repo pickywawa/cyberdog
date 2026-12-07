@@ -177,6 +177,7 @@ export const INVOKE_CHANNELS = [
 
 export const SEND_CHANNELS = [
   'session:update',
+  'app:notify',
   'term:write',
   'term:resize',
   'drag:start',

@@ -298,6 +298,7 @@ export interface InvokeContract {
 export interface SendContract {
   'session:update': (tabs: SessionTab[]) => void
   'term:write': (id: string, data: string) => void
+  'app:notify': (title: string, body: string) => void
   'term:resize': (id: string, cols: number, rows: number) => void
   'drag:start': (files: string[]) => void
 }

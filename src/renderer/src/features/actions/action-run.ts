@@ -11,6 +11,7 @@ import { openDialog } from '../../ui/dialogs/dialogs'
 import { formDialog } from '../../ui/dialogs/form'
 import { errorText } from '../../ui/errors'
 import { toast } from '../../ui/toast'
+import { notifyDone } from '../notifications/notify'
 import { connectionId } from '../explorer/connection'
 import { downloadedToast, openFile } from '../explorer/file-operations'
 import { parentOf } from '../explorer/file-format'
@@ -187,6 +188,14 @@ async function runOnServer(view: ActionsView, target: ServerSession, action: Qui
 
 const anyFailed = (results: ActionResult[]): boolean => results.some(result => result.code !== 0)
 
+/** a long action ended while the app is in the background: a system notification */
+function notifyAction(action: QuickAction, targets: ServerSession[], failed: boolean, started: number): void {
+  const n = targets.length
+  const server = n === 1 ? (targets[0]?.server.name ?? '') : t('notify.servers', { n })
+  const body = t(failed ? 'notify.action_failed' : 'notify.action_done', { server })
+  notifyDone(action.name, body, started)
+}
+
 /** all: on every server tab open (confirmed); auto: when the server opens, a message says how it ended */
 export async function runAction(session: ServerSession, action: QuickAction, { all = false, auto = false } = {}) {
   const targets = (all ? openServerSessions() : [session]).filter(target => actionFor(action, target.server))
@@ -195,9 +204,11 @@ export async function runAction(session: ServerSession, action: QuickAction, { a
   if (all && !(await confirmChoice(t('qa.run_all'), message, t('qa.run'), t('btn.cancel')))) return
   const view = actionsViewOf(session)
   const before = view.results.length
+  const started = Date.now()
   await Promise.all(targets.map(target => runOnServer(view, target, action)))
-  if (!auto || session.closed) return
   const failed = anyFailed(view.results.slice(0, view.results.length - before))
+  notifyAction(action, targets, failed, started)
+  if (!auto || session.closed) return
   const text = t(failed ? 'launch.action_failed' : 'launch.action_done', {
     name: action.name,
     server: session.server.name,

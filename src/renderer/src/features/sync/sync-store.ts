@@ -11,6 +11,8 @@ import { formDialog, type FormValues } from '../../ui/dialogs/form'
 import { errorText } from '../../ui/errors'
 import { toast } from '../../ui/toast'
 import { connectionId } from '../explorer/connection'
+import { notifyDone } from '../notifications/notify'
+import { SyncRuns } from '../notifications/task-ends'
 import { allPanes, refreshPane } from '../explorer/pane'
 import type { ServerSession } from '../server-tab/server-session'
 import { useServers } from '../servers/servers-store'
@@ -21,8 +23,26 @@ export const syncPairs = shallowRef<SyncPairView[]>([])
 
 export const pairsOf = (serverId: string): SyncPairView[] => syncPairs.value.filter(pair => pair.serverId === serverId)
 
+/** the synchronizations running: a notification when a long one ends (in the background) */
+const runs = new SyncRuns()
+
+function notifyEnded(pairs: SyncPairView[]): void {
+  for (const { id, started } of runs.update(pairs, Date.now())) {
+    const pair = pairs.find(other => other.id === id)
+    if (!pair) continue
+    const body =
+      pair.state === 'error'
+        ? t('notify.sync_failed', { error: pair.error ?? '' })
+        : t('notify.sync_done', { n: pair.lastCount ?? 0 })
+    notifyDone(t('notify.sync', { name: folderName(pair.local) }), body, started)
+  }
+}
+
 export function listenToSync(): void {
-  api.on('sync:update', pairs => (syncPairs.value = pairs))
+  api.on('sync:update', pairs => {
+    syncPairs.value = pairs
+    notifyEnded(pairs)
+  })
   api.invoke('sync:list').then(
     pairs => (syncPairs.value = pairs),
     () => {},

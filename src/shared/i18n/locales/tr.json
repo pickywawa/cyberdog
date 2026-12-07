@@ -1589,5 +1589,22 @@
   "palette.none": "Eşleşen komut yok",
   "palette.empty": "Henüz komut yok: bu terminalde çalıştırılanlar burada görünür",
   "palette.hint": "Enter: yaz · {mod}+Enter: çalıştır · Esc: kapat",
-  "palette.clear": "Geçmişi temizle"
+  "palette.clear": "Geçmişi temizle",
+  "notify.setting": "Uzun bir görev bitince bildir",
+  "notify.setting_help": "Cyberdog arka plandayken 10 saniye veya daha uzun süren bir aktarım, hızlı eylem, eşitleme veya terminal komutu bittiğinde sistem bildirimi.",
+  "notify.transfers": "Aktarımlar tamamlandı",
+  "notify.transfers_done_one": "{n} dosya aktarıldı",
+  "notify.transfers_done": "{n} dosya aktarıldı",
+  "notify.transfers_failed_one": "{n} aktarım başarısız",
+  "notify.transfers_failed": "{n} aktarım başarısız",
+  "notify.action_done": "{server} üzerinde tamamlandı",
+  "notify.action_failed": "{server} üzerinde başarısız",
+  "notify.servers_one": "{n} sunucu",
+  "notify.servers": "{n} sunucu",
+  "notify.sync": "{name} eşitlemesi",
+  "notify.sync_done_one": "{n} dosya eşitlendi",
+  "notify.sync_done": "{n} dosya eşitlendi",
+  "notify.sync_failed": "Başarısız: {error}",
+  "notify.command_done": "{where} üzerinde komut bitti",
+  "notify.this_computer": "bu bilgisayar"
 }

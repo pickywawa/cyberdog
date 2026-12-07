@@ -1589,5 +1589,22 @@
   "palette.none": "一致するコマンドはありません",
   "palette.empty": "まだコマンドはありません：このターミナルで実行したものがここに表示されます",
   "palette.hint": "Enter：入力 · {mod}+Enter：実行 · Esc：閉じる",
-  "palette.clear": "履歴を消去"
+  "palette.clear": "履歴を消去",
+  "notify.setting": "長いタスクの終了を通知",
+  "notify.setting_help": "Cyberdog がバックグラウンドにあるときに、10 秒以上かかった転送、クイックアクション、同期、ターミナルのコマンドが終了すると、システム通知を表示します。",
+  "notify.transfers": "転送が完了しました",
+  "notify.transfers_done_one": "{n} 個のファイルを転送しました",
+  "notify.transfers_done": "{n} 個のファイルを転送しました",
+  "notify.transfers_failed_one": "{n} 件の転送に失敗しました",
+  "notify.transfers_failed": "{n} 件の転送に失敗しました",
+  "notify.action_done": "{server} で完了しました",
+  "notify.action_failed": "{server} で失敗しました",
+  "notify.servers_one": "{n} 台のサーバー",
+  "notify.servers": "{n} 台のサーバー",
+  "notify.sync": "{name} の同期",
+  "notify.sync_done_one": "{n} 個のファイルを同期しました",
+  "notify.sync_done": "{n} 個のファイルを同期しました",
+  "notify.sync_failed": "失敗：{error}",
+  "notify.command_done": "{where} でコマンドが終了しました",
+  "notify.this_computer": "このコンピューター"
 }

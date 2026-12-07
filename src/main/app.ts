@@ -21,6 +21,7 @@ import { registerHealth } from './features/health/ipc'
 import { registerKeys } from './features/keys/ipc'
 import { registerKube } from './features/kube/ipc'
 import { registerLogs } from './features/logs/ipc'
+import { registerNotifications } from './features/notifications/ipc'
 import { registerProcesses } from './features/processes/ipc'
 import { registerSchedules } from './features/schedules/ipc'
 import { registerServerFeatures } from './features/servers/ipc'
@@ -91,6 +92,7 @@ function registerOperations(ctx: AppContext) {
   registerKube(ctx)
   registerDatabases(ctx)
   registerActions(ctx)
+  registerNotifications(ctx)
   return registerLogs(ctx)
 }
 

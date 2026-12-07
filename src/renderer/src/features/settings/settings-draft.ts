@@ -20,6 +20,7 @@ export type SettingsDraft = Pick<
   | 'termScrollback'
   | 'termLog'
   | 'termLogDir'
+  | 'notifyLongTasks'
 >
 
 export const draftOf = (settings: Settings): SettingsDraft => ({
@@ -40,6 +41,7 @@ export const draftOf = (settings: Settings): SettingsDraft => ({
   termScrollback: settings.termScrollback || DEFAULT_SETTINGS.termScrollback,
   termLog: !!settings.termLog,
   termLogDir: settings.termLogDir || '',
+  notifyLongTasks: settings.notifyLongTasks !== false,
 })
 
 export const patchOf = (draft: SettingsDraft): SettingsPatch => ({

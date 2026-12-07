@@ -60,4 +60,11 @@ describe('terminal settings', () => {
     settings.applyPatch({ serverLaunch: { web: { autoTerminal: false, startAction: '', termAction: '' } } })
     expect(settings.current.serverLaunch.web).toBeUndefined()
   })
+
+  it('notifies the end of long tasks by default, until it is turned off', () => {
+    const settings = store()
+    expect(settings.current.notifyLongTasks).toBe(true)
+    settings.applyPatch({ notifyLongTasks: false })
+    expect(settings.current.notifyLongTasks).toBe(false)
+  })
 })

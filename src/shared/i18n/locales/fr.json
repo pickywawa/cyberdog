@@ -1571,7 +1571,7 @@
   "termlog.folder": "Dossier des journaux de terminal",
   "termlog.folder_help": "Vide : le dossier indiqué. Les journaux peuvent contenir des informations sensibles : seul votre compte utilisateur peut les lire.",
   "termlog.server": "Journaliser ses terminaux dans un fichier",
-  "termlog.server_help": "Tout ce qu’affichent ses terminaux SSH est écrit dans un fichier sur cet ordinateur (dossier choisi dans Paramètres › Terminal).",
+  "termlog.server_help": "Tout ce qu’affichent ses terminaux SSH est écrit dans un fichier sur cet ordinateur.",
   "termlog.server_all": "Déjà activé pour tous les serveurs dans Paramètres › Terminal.",
   "launch.agent_forward": "Rediriger l'agent SSH",
   "launch.agent_forward_help": "Les clés de l'agent SSH de cet ordinateur sont utilisables depuis ce serveur (git, ssh vers un autre serveur) sans les y copier. Seulement pour les serveurs de confiance : leurs administrateurs peuvent utiliser vos clés tant que vous êtes connecté.",

@@ -1571,7 +1571,7 @@
   "termlog.folder": "Cartella dei registri dei terminali",
   "termlog.folder_help": "Vuoto: la cartella indicata. I registri possono contenere dati sensibili: solo il tuo account utente può leggerli.",
   "termlog.server": "Registra i suoi terminali in un file",
-  "termlog.server_help": "Tutto ciò che mostrano i suoi terminali SSH viene scritto in un file su questo computer (cartella scelta in Impostazioni › Terminale).",
+  "termlog.server_help": "Tutto ciò che mostrano i suoi terminali SSH viene scritto in un file su questo computer.",
   "termlog.server_all": "Già attivo per tutti i server in Impostazioni › Terminale.",
   "launch.agent_forward": "Inoltra l'agente SSH",
   "launch.agent_forward_help": "Le chiavi dell'agente SSH di questo computer sono utilizzabili da questo server (git, ssh verso un altro server) senza copiarle lì. Solo per server fidati: i loro amministratori possono usare le tue chiavi finché sei connesso.",

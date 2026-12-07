@@ -2,6 +2,7 @@
 // One view of the editor: a Monaco editor showing the file of its part. It is created with the panel and keeps,
 // for each file, where it was (cursor, scroll, folds) for the next time.
 import { computed, markRaw, onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import { t } from '../../i18n'
 import { useSettings } from '../settings/settings-store'
 import type { ServerSession } from '../server-tab/server-session'
 import { closeFile, saveFile } from './editor-save'
@@ -44,11 +45,20 @@ function show(doc: EditorDoc | null, previous?: EditorDoc | null): void {
 
 function bindKeys(monaco: Awaited<ReturnType<typeof loadMonaco>>, created: CodeEditor): void {
   const { KeyMod, KeyCode } = monaco
-  created.addCommand(KeyMod.CtrlCmd | KeyCode.KeyS, () => part.value.file && void saveFile(part.value.file))
-  created.addCommand(
-    KeyMod.CtrlCmd | KeyCode.KeyW,
-    () => part.value.file && void closeFile(props.session, part.value.file),
-  )
+  // actions, not addCommand: Monaco keeps a command's keys in a service shared by every editor, so with several
+  // editors (other tabs, the split) the last one created would take Ctrl+S and save its own file instead
+  created.addAction({
+    id: 'cyberdog.save',
+    label: t('editor.save'),
+    keybindings: [KeyMod.CtrlCmd | KeyCode.KeyS],
+    run: () => void (part.value.file && saveFile(part.value.file)),
+  })
+  created.addAction({
+    id: 'cyberdog.close',
+    label: t('editor.close'),
+    keybindings: [KeyMod.CtrlCmd | KeyCode.KeyW],
+    run: () => void (part.value.file && closeFile(props.session, part.value.file)),
+  })
   created.onDidFocusEditorWidget(() => {
     focusView(state, props.index)
     trackCursor()

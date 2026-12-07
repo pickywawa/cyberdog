@@ -8,6 +8,7 @@ import { onShortcut } from '../shortcuts/keyboard'
 import { closeFile, mayCloseSession } from './editor-save'
 import { activeDoc, cycleFile, dirtyFiles, editorOf, openInEditor, releaseEditor } from './editor-store'
 import EditorPanel from './EditorPanel.vue'
+import { compareItems } from './diff-docs'
 import { followLogs } from './log-docs'
 
 export { openLog } from './log-docs'
@@ -33,7 +34,7 @@ export function registerEditor(): void {
     fixed: true,
     shown: session => editorOf(session).files.length > 0,
   })
-  provideExplorerHooks({ openInEditor })
+  provideExplorerHooks({ openInEditor, compareItems })
   editorKeys()
   followLogs()
   onSessionClosing(mayCloseSession)

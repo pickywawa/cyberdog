@@ -192,6 +192,7 @@ export function selectionMenu(pane: Pane, x: number, y: number): MenuEntry[] {
     copyTextItem(pane, selection),
     '-',
     ...editWith,
+    ...explorerHooks.compareItems(pane, selection),
     ...archiveItems(pane, selection, one),
     ...(one ? oneFileItems(pane, one) : []),
     { label: t('ctx.info'), icon: 'info', hint: keyHint('Mod+I'), run: () => openFileInfo(pane, selection) },

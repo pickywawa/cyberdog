@@ -1574,5 +1574,14 @@
   "termlog.server_help": "Tout ce qu’affichent ses terminaux SSH est écrit dans un fichier sur cet ordinateur (dossier choisi dans Paramètres › Général).",
   "termlog.server_all": "Déjà activé pour tous les serveurs dans Paramètres › Général.",
   "launch.agent_forward": "Rediriger l'agent SSH",
-  "launch.agent_forward_help": "Les clés de l'agent SSH de cet ordinateur sont utilisables depuis ce serveur (git, ssh vers un autre serveur) sans les y copier. Seulement pour les serveurs de confiance : leurs administrateurs peuvent utiliser vos clés tant que vous êtes connecté."
+  "launch.agent_forward_help": "Les clés de l'agent SSH de cet ordinateur sont utilisables depuis ce serveur (git, ssh vers un autre serveur) sans les y copier. Seulement pour les serveurs de confiance : leurs administrateurs peuvent utiliser vos clés tant que vous êtes connecté.",
+  "diff.this_computer": "Cet ordinateur",
+  "diff.compare": "Comparer",
+  "diff.compare_two": "Comparer les deux fichiers",
+  "diff.compare_with": "Comparer avec {name}",
+  "diff.compare_same": "Comparer avec le même fichier sur",
+  "diff.unsaved": "modifications non enregistrées",
+  "diff.saved": "dernier enregistrement",
+  "diff.unsaved_changes": "Modifications non enregistrées",
+  "diff.last_save": "Changements du dernier enregistrement"
 }

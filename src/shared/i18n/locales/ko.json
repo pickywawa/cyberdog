@@ -1574,5 +1574,14 @@
   "termlog.server_help": "SSH 터미널에 표시되는 모든 내용이 이 컴퓨터의 파일에 기록됩니다(폴더는 설정 › 일반에서 선택).",
   "termlog.server_all": "설정 › 일반에서 모든 서버에 이미 켜져 있습니다.",
   "launch.agent_forward": "SSH 에이전트 전달",
-  "launch.agent_forward_help": "이 컴퓨터의 SSH 에이전트 키를 복사하지 않고 이 서버에서 사용할 수 있습니다(git, 다른 서버로 ssh). 신뢰하는 서버에만 사용하세요: 연결되어 있는 동안 관리자가 키를 사용할 수 있습니다."
+  "launch.agent_forward_help": "이 컴퓨터의 SSH 에이전트 키를 복사하지 않고 이 서버에서 사용할 수 있습니다(git, 다른 서버로 ssh). 신뢰하는 서버에만 사용하세요: 연결되어 있는 동안 관리자가 키를 사용할 수 있습니다.",
+  "diff.this_computer": "이 컴퓨터",
+  "diff.compare": "비교",
+  "diff.compare_two": "두 파일 비교",
+  "diff.compare_with": "{name}와(과) 비교",
+  "diff.compare_same": "다음 서버의 같은 파일과 비교",
+  "diff.unsaved": "저장되지 않은 변경",
+  "diff.saved": "마지막 저장",
+  "diff.unsaved_changes": "저장되지 않은 변경",
+  "diff.last_save": "마지막 저장의 변경 사항"
 }

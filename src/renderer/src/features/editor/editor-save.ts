@@ -30,8 +30,9 @@ async function changedOnServer(doc: EditorDoc): Promise<boolean> {
 }
 
 export async function saveFile(doc: EditorDoc, force = false): Promise<boolean> {
-  // a terminal log is only read
+  // a terminal log is only read; a comparison saves the open file it shows
   if (doc.log) return true
+  if (doc.diff) return doc.diff.live ? saveFile(doc.diff.live, force) : true
   if (!force && !(await mixedEolAccepted(doc))) return false
   const monaco = await loadMonaco()
   const version = doc.model.getAlternativeVersionId()
@@ -69,7 +70,7 @@ export async function reloadFile(doc: EditorDoc): Promise<void> {
 
 /** LF ⇄ CRLF for the whole file (written on the next save) */
 export async function toggleEol(doc: EditorDoc): Promise<void> {
-  if (doc.log) return
+  if (doc.log || doc.diff) return
   const monaco = await loadMonaco()
   doc.eol = doc.eol === 'CRLF' ? 'LF' : 'CRLF'
   doc.model.pushEOL(eolSequence(monaco, doc.eol))
@@ -95,6 +96,8 @@ export async function closeFile(session: ServerSession, doc: EditorDoc): Promise
   const state = editorOf(session)
   if (!state.files.includes(doc)) return
   if (isDirty(doc) && !(await confirmDiscard(doc))) return
+  // the comparisons that show this file close with it
+  for (const other of state.files.filter(open => open.diff?.live === doc)) await closeFile(session, other)
   const index = state.files.indexOf(doc)
   state.files.splice(index, 1)
   const next = state.files[Math.min(index, state.files.length - 1)] ?? null

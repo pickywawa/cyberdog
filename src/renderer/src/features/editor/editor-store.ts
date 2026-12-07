@@ -44,6 +44,9 @@ export interface EditorDoc {
   config: ConfigState | null
   /** a terminal log of this computer, shown read-only while it grows (log-docs.ts); `size`: the bytes read */
   log: { file: string; size: number } | null
+  /** two texts side by side (diff-docs.ts): `model` is the right one, `original` the left one; `live`: the right
+   * one is the text of that open file (editable, saved with it) */
+  diff: { original: TextModel; live: EditorDoc | null } | null
 }
 
 /** a view of the editor: the file it shows */
@@ -152,6 +155,7 @@ async function createDoc(session: ServerSession, pane: Pane, path: string): Prom
     previousText: null,
     config: isShell(session.server) ? newConfig(path) : null,
     log: null,
+    diff: null,
   }
 }
 
@@ -206,5 +210,7 @@ export function releaseEditor(session: ServerSession): void {
 /** a file of the editor is let go (a log is no longer followed) */
 export function disposeDoc(doc: EditorDoc): void {
   if (doc.log) api.invoke('termlog:unwatch', doc.log.file).catch(() => {})
-  doc.model.dispose()
+  doc.diff?.original.dispose()
+  // a comparison with an open file shows that file's text: it stays
+  if (!doc.diff?.live) doc.model.dispose()
 }

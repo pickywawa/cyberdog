@@ -1574,5 +1574,14 @@
   "termlog.server_help": "SSH terminallerinin gösterdiği her şey bu bilgisayardaki bir dosyaya yazılır (klasör Ayarlar › Genel bölümünde seçilir).",
   "termlog.server_all": "Ayarlar › Genel bölümünde tüm sunucular için zaten açık.",
   "launch.agent_forward": "SSH ajanını yönlendir",
-  "launch.agent_forward_help": "Bu bilgisayarın SSH ajanındaki anahtarlar, oraya kopyalanmadan bu sunucudan kullanılabilir (git, başka bir sunucuya ssh). Yalnızca güvenilen sunucular için: bağlı olduğunuz sürece yöneticileri anahtarlarınızı kullanabilir."
+  "launch.agent_forward_help": "Bu bilgisayarın SSH ajanındaki anahtarlar, oraya kopyalanmadan bu sunucudan kullanılabilir (git, başka bir sunucuya ssh). Yalnızca güvenilen sunucular için: bağlı olduğunuz sürece yöneticileri anahtarlarınızı kullanabilir.",
+  "diff.this_computer": "Bu bilgisayar",
+  "diff.compare": "Karşılaştır",
+  "diff.compare_two": "İki dosyayı karşılaştır",
+  "diff.compare_with": "{name} ile karşılaştır",
+  "diff.compare_same": "Aynı dosyayla karşılaştır:",
+  "diff.unsaved": "kaydedilmemiş değişiklikler",
+  "diff.saved": "son kayıt",
+  "diff.unsaved_changes": "Kaydedilmemiş değişiklikler",
+  "diff.last_save": "Son kaydın değişiklikleri"
 }

@@ -1574,5 +1574,14 @@
   "termlog.server_help": "Semua yang ditampilkan terminal SSH-nya ditulis ke file di komputer ini (folder dipilih di Pengaturan › Umum).",
   "termlog.server_all": "Sudah aktif untuk semua server di Pengaturan › Umum.",
   "launch.agent_forward": "Teruskan agen SSH",
-  "launch.agent_forward_help": "Kunci agen SSH komputer ini dapat digunakan dari server ini (git, ssh ke server lain) tanpa menyalinnya ke sana. Hanya untuk server tepercaya: administratornya dapat memakai kunci Anda selama Anda terhubung."
+  "launch.agent_forward_help": "Kunci agen SSH komputer ini dapat digunakan dari server ini (git, ssh ke server lain) tanpa menyalinnya ke sana. Hanya untuk server tepercaya: administratornya dapat memakai kunci Anda selama Anda terhubung.",
+  "diff.this_computer": "Komputer ini",
+  "diff.compare": "Bandingkan",
+  "diff.compare_two": "Bandingkan kedua berkas",
+  "diff.compare_with": "Bandingkan dengan {name}",
+  "diff.compare_same": "Bandingkan dengan berkas yang sama di",
+  "diff.unsaved": "perubahan belum disimpan",
+  "diff.saved": "simpanan terakhir",
+  "diff.unsaved_changes": "Perubahan belum disimpan",
+  "diff.last_save": "Perubahan simpanan terakhir"
 }

@@ -1,52 +1,45 @@
 <div align="center">
 
-### 🌐 **[pickywawa.github.io/cyberdog](https://pickywawa.github.io/cyberdog/)**
-**Website · screenshots · comparisons · downloads**
-
 <img src="docs/logo.png" alt="Cyberdog" width="128" height="128">
 
 # Cyberdog
 
-**Your SSH servers, one beautiful window.**<br>
-A free, open-source alternative to Cyberduck, WinSCP and Termius: SFTP explorer, built-in terminal, server-health dashboard and one-click scripts. Also speaks FTP, S3, Azure, WebDAV and cloud drives. For macOS, Windows and Linux.
-
-[**🌐 Website**](https://pickywawa.github.io/cyberdog/) · [**⬇️ Download**](https://github.com/pickywawa/cyberdog/releases/latest) · [**Cyberduck alternative**](https://pickywawa.github.io/cyberdog/cyberduck-alternative.html) · [**WinSCP alternative**](https://pickywawa.github.io/cyberdog/winscp-alternative.html) · [**Termius alternative**](https://pickywawa.github.io/cyberdog/termius-alternative.html)
-
-![Platforms](https://img.shields.io/badge/platform-macOS%20%7C%20Windows%20%7C%20Linux-5b6cff)
-![Languages](https://img.shields.io/badge/languages-14-19c3d6)
-![License](https://img.shields.io/badge/license-MIT-2fbf71)
-
-**English** · [Français](README.fr.md)
-
-[Protocols](#-supported-protocols) · [Import](#-coming-from-cyberduck-winscp-filezilla-or-termius) · [Explorer](#-file-explorer) · [Servers](#-your-servers) · [Editor](#-built-in-editor) · [Terminal](#-terminal-right-where-you-work) · [Quick actions](#-quick-actions) · [Server tools](#-server-tools) · [Settings](#-settings) · [Teams](#-teams-sharing-and-secret-vaults) · [Bastions](#-bastions-jump-hosts) · [Install](#-install) · [Security](#-security--privacy) · [Release notes](#-release-notes)
+**Your SSH servers, one window: files, terminal and server tools side by side.**
 
 <a href="https://pickywawa.github.io/cyberdog/"><img src="docs/demo.gif" alt="Cyberdog tour: set a server to open its terminal and run an action on its own, open it, split view, edit and save a file in the built-in editor, terminal, Docker containers and live logs, a custom action with a form, TLS certificates and SSH keys" width="100%"></a>
 
+[![CI](https://github.com/pickywawa/cyberdog/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/pickywawa/cyberdog/actions/workflows/ci.yml)
+[![Latest release](https://img.shields.io/github/v/release/pickywawa/cyberdog)](https://github.com/pickywawa/cyberdog/releases/latest)
+![Platforms](https://img.shields.io/badge/platform-macOS%20%7C%20Windows%20%7C%20Linux-5b6cff)
+[![License](https://img.shields.io/badge/license-MIT-2fbf71)](LICENSE)
+
+[**Download**](https://github.com/pickywawa/cyberdog/releases/latest) · [Website](https://pickywawa.github.io/cyberdog/) · [Cyberduck alternative](https://pickywawa.github.io/cyberdog/cyberduck-alternative.html) · [WinSCP alternative](https://pickywawa.github.io/cyberdog/winscp-alternative.html) · [Termius alternative](https://pickywawa.github.io/cyberdog/termius-alternative.html)
+
+**English** · [Français](README.fr.md)
+
 </div>
 
----
+Cyberdog is a free, open-source desktop client for macOS, Windows and Linux, an alternative to Cyberduck, WinSCP and Termius. It puts an SFTP explorer, a terminal, a server-health dashboard and one-click scripts in the same window, and also speaks FTP, S3, Azure, WebDAV and cloud drives.
 
-## ✨ Why Cyberdog?
+[Protocols](#supported-protocols) · [Import](#coming-from-cyberduck-winscp-filezilla-or-termius) · [Explorer](#file-explorer) · [Servers](#your-servers) · [Editor](#built-in-editor) · [Terminal](#terminal-right-where-you-work) · [Quick actions](#quick-actions) · [Server tools](#server-tools) · [Settings](#settings) · [Teams](#teams-sharing-and-secret-vaults) · [Bastions](#bastions-jump-hosts) · [Install](#install) · [Security](#security--privacy) · [How it is built](#how-cyberdog-is-built) · [Release notes](#release-notes)
 
-| | |
-|---|---|
-| 📁 **A real file explorer** | Browse any server like a local folder: sortable columns, clickable path, drag & drop, **copy / cut / paste between servers**, a transfer queue that asks what to do with existing files, **instant remote search**, name filter, **split view**, properties, **archives created and extracted on the server** and **keyboard shortcuts** for everything. |
-| ✍️ **Built-in editor** | Double-click a file to edit it in the editor of VS Code, with syntax colours, tabs and split view. Encodings and line endings are kept as they are. |
-| 🖥️ **Terminal included** | One click opens an SSH terminal *under* the explorer, already `cd`'d into the folder you are browsing — or let it open on its own when the server opens. No more juggling windows. |
-| 📈 **Server health at a glance** | Online/offline, CPU, RAM, load, disks with alerts, uptime and SSH latency. |
-| 🔄 **Folder synchronization** | Keep a local folder in sync with the server: compare with a preview of added, modified and deleted files, or let every save go up on its own. |
-| ⚙️ **Services, logs, Docker, Kubernetes & databases** | Start/stop/restart `systemctl` services, read and run **cron jobs and systemd timers**, follow `journalctl` / Nginx / app logs live (level filters, error highlighting, favorite searches), manage Docker containers (live logs, CPU/RAM, restart, recreate, shell) browse **Kubernetes** with the server's `kubectl`, and open the server's **databases** (PostgreSQL, MySQL / MariaDB, Redis). Test and reload nginx, Apache or sshd configs right from the editor. |
-| ⚡ **Quick actions** | Save bash scripts once, run them on one server — or on **all open servers** — with one click. Actions can ask questions (lists, text, buttons), download files and drive Cyberdog, and run on their own when a server or a terminal opens. |
-| 🔌 **Many protocols** | SFTP, FTP/FTPS, S3 and compatibles (AWS, Google Cloud Storage, Backblaze B2, Wasabi…), Azure Blob and Files, WebDAV, SMB, Dropbox, OneDrive and Google Drive, all in the same explorer. |
-| 🛡️ **Bastions** | Reach private servers through a reusable bastion, with a route test and fingerprint checks. |
-| 👥 **Free teams** | Share servers, scripts and paths with roles, invitation links and history. The account is optional. |
-| 🔐 **Secret vaults** | 1Password, Bitwarden, HashiCorp Vault, AWS Secrets Manager, Azure Key Vault and five more: credentials are read at connection time. |
-| 🔁 **Share your setup** | Selectively export groups, servers, actions and paths to ZIP. Import from **Cyberduck, FileZilla, WinSCP, Transmit, WebSSH, MobaXterm, SecureCRT, PuTTY, Tabby, rclone** and your SSH config, found on their own, passwords included when the client allows it. |
-| 🎨 **Made to look good** | 11 themes, 14 languages, discreet scrollbars, tabs for as many servers as you like. |
+## Why Cyberdog?
 
----
+- **A real file explorer.** Browse any server like a local folder: sortable columns, clickable path, drag & drop, copy / cut / paste between servers, a transfer queue that asks what to do with existing files, instant remote search, name filter, split view, properties, archives created and extracted on the server, and keyboard shortcuts for everything.
+- **Built-in editor.** Double-click a file to edit it in the editor of VS Code, with syntax colours, tabs and split view. Encodings and line endings are kept as they are.
+- **Terminal included.** One click opens an SSH terminal under the explorer, already in the folder you are browsing, or let it open on its own when the server opens.
+- **Server health at a glance.** Online/offline, CPU, RAM, load, disks with alerts, uptime and SSH latency.
+- **Folder synchronization.** Keep a local folder in sync with the server: compare with a preview of added, modified and deleted files, or let every save go up on its own.
+- **Services, logs, Docker, Kubernetes and databases.** Start/stop/restart `systemctl` services, read and run cron jobs and systemd timers, follow `journalctl` / Nginx / app logs live, manage Docker containers, browse Kubernetes with the server's `kubectl`, and open the server's databases (PostgreSQL, MySQL / MariaDB, Redis). Test and reload nginx, Apache or sshd configs right from the editor.
+- **Quick actions.** Save bash scripts once, run them on one server or on all open servers. Actions can ask questions (lists, text, buttons), download files and drive Cyberdog, and run on their own when a server or a terminal opens.
+- **Many protocols.** SFTP, FTP/FTPS, S3 and compatibles (AWS, Google Cloud Storage, Backblaze B2, Wasabi…), Azure Blob and Files, WebDAV, SMB, Dropbox, OneDrive and Google Drive, all in the same explorer.
+- **Bastions.** Reach private servers through a reusable bastion, with a route test and fingerprint checks.
+- **Free teams.** Share servers, scripts and paths with roles, invitation links and history. The account is optional.
+- **Secret vaults.** 1Password, Bitwarden, HashiCorp Vault, AWS Secrets Manager, Azure Key Vault and five more: credentials are read at connection time.
+- **Share your setup.** Export groups, servers, actions and paths to ZIP. Import from Cyberduck, FileZilla, WinSCP, Transmit, WebSSH, MobaXterm, SecureCRT, PuTTY, Tabby, rclone and your SSH config, passwords included when the client allows it.
+- **11 themes and 14 languages**, and tabs for as many servers as you like.
 
-## 🔌 Supported protocols
+## Supported protocols
 
 Every protocol opens in the same explorer, with the same tabs, split view, search, drag & drop and transfer manager. Terminal, health, services, logs and Docker are for SSH servers.
 
@@ -66,18 +59,16 @@ FTP, S3, Azure, WebDAV and the cloud drives can go through an **HTTP (CONNECT) o
 <img src="docs/screenshots/protocols.png" alt="Adding an S3 server: provider, endpoint, region, bucket and credentials" width="100%">
 <img src="docs/screenshots/protocols-list.png" alt="Server list mixing SSH, S3, WebDAV, FTPS, Azure and Google Drive" width="100%">
 
----
-
-## 🔁 Coming from Cyberduck, WinSCP, FileZilla or Termius?
+## Coming from Cyberduck, WinSCP, FileZilla or Termius?
 
 Bring your servers along in a few clicks, and find your habits under another name:
 
 | You used | In Cyberdog |
 |---|---|
-| Cyberduck bookmarks, *Edit with* | The server list with groups and favorites, the [built-in editor](#-built-in-editor), or *Edit with…* that uploads every save |
+| Cyberduck bookmarks, *Edit with* | The server list with groups and favorites, the [built-in editor](#built-in-editor), or *Edit with…* that uploads every save |
 | WinSCP's two panels, *Keep remote directory up to date* | Split view and the local pane, [folder synchronization](#folder-synchronization) |
 | FileZilla's site manager and transfer queue | Groups, and a [transfer queue](#transfer-manager-and-remote-navigation) that asks what to do with existing files and resumes |
-| Termius hosts, snippets and jump hosts | Servers, [quick actions](#-quick-actions) on one or all open servers, [bastions](#-bastions-jump-hosts) |
+| Termius hosts, snippets and jump hosts | Servers, [quick actions](#quick-actions) on one or all open servers, [bastions](#bastions-jump-hosts) |
 
 The comparisons say where the others are better too: [Cyberdog vs Cyberduck](https://pickywawa.github.io/cyberdog/cyberduck-alternative.html) · [Cyberdog vs WinSCP](https://pickywawa.github.io/cyberdog/winscp-alternative.html) · [Cyberdog vs Termius](https://pickywawa.github.io/cyberdog/termius-alternative.html).
 
@@ -108,9 +99,7 @@ Before anything is written, a **summary** lists the new servers (ticked) and the
 
 Imported passwords are encrypted with the system keychain, like the ones you type. The summary says why a server comes without its password.
 
----
-
-## 📁 File explorer
+## File explorer
 
 Folders first, colored icons by file type, resizable columns, multi-selection (⌘/Ctrl-click, Shift-click), and a right-click menu with *Download as…, Copy, Cut, Paste, Duplicate, Move to…, Copy name, Copy full path, Copy URL, Edit with…, Compress, Extract, Rename, Delete, Properties, New folder, New file*.
 
@@ -185,9 +174,7 @@ The file group is preserved. Changes use your SSH account’s permissions; denie
 
 Tab moves from one pane to the other, and typing the start of a name selects it. Inside the terminal, Ctrl keys stay with the shell.
 
----
-
-## 📇 Your servers
+## Your servers
 
 Click a server (or press Enter on a focused server) to open it. An animated Cyberdog and opening status appear in the central workspace while connecting.
 
@@ -205,9 +192,7 @@ Right-click a server and choose **Duplicate** to open a prefilled form without c
 
 <img src="docs/screenshots/server-menu.png" alt="Server context menu with the Duplicate action" width="100%">
 
----
-
-## 📝 Built-in editor
+## Built-in editor
 
 Double-click a file (or press Enter) to open it in an editor inside Cyberdog, the one of VS Code (Monaco): syntax colours for about 80 languages, search and replace, multiple cursors and VS Code shortcuts. Several files open in tabs, side by side if you like, with minimap and line-wrap buttons. ⌘S / Ctrl+S saves to the server, ⌘W / Ctrl+W closes.
 
@@ -223,17 +208,13 @@ Files keep their encoding (UTF-8 with or without BOM, UTF-16, Windows-1252) and 
 
 <img src="docs/screenshots/menu.png" alt="Context menu with Edit with submenu" width="100%">
 
----
-
-## 💻 Terminal, right where you work
+## Terminal, right where you work
 
 The terminal opens under the explorer, starts in the current folder and stays open while you switch panels. Drag the splitter to resize it.
 
 **When a server opens**, Cyberdog can do the routine for you: **open the terminal automatically**, run a quick action **at connection** (its result appears in the Quick actions view) and type an action's script **into each new terminal**, e.g. to `cd` into a folder or load an environment. Set it for every server in *Settings → Servers*, or for one server in the **Behavior** page of its editor.
 
----
-
-## ⚡ Quick actions
+## Quick actions
 
 Save your everyday bash snippets (restart a stack, clean logs, disk report…) next to your servers. Run one on the current server, or on **every open server at once**, and read each output right in the panel. Export your actions to a zip and share them with your team.
 
@@ -254,11 +235,9 @@ fi
 echo "cyberdog:download $FILE"
 ```
 
-`cyberdog:input VAR|Label|default` asks for text and `cyberdog:buttons VAR|Question|Yes=yes|No=no` shows buttons. Actions can be made for a single server, and a right-click on a server lists its actions to run them directly. An action can also run on its own when a server or a terminal opens (see [Terminal](#-terminal-right-where-you-work)).
+`cyberdog:input VAR|Label|default` asks for text and `cyberdog:buttons VAR|Question|Yes=yes|No=no` shows buttons. Actions can be made for a single server, and a right-click on a server lists its actions to run them directly. An action can also run on its own when a server or a terminal opens (see [Terminal](#terminal-right-where-you-work)).
 
----
-
-## 📈 Server tools
+## Server tools
 
 Everything below lives in the right-hand bar of an SSH server, beside the explorer, and works through a bastion too.
 
@@ -330,9 +309,7 @@ The SSH key manager also lists public keys authorized on the current server from
 
 The ⚙️ button at the bottom of the right bar switches it to **configuration mode**: drag the views to put them in your order (the others slide out of the way), click one to hide or show it, **Reset** to go back to the default order. The layout is the same for every server and is kept between launches.
 
----
-
-## 🔧 Settings
+## Settings
 
 The **Settings** button beside the language selector — or **Cyberdog → Settings…** on macOS — groups language, theme, default editor and update preferences, one page per topic (General, Servers, Quick actions, Explorer, Transfers, Editor…). You can also select an external configuration folder to share servers, groups, quick actions, saved paths and favorite searches while keeping personal preferences local to each computer.
 
@@ -364,9 +341,7 @@ The ZIP contains a `manifest.json` and `groups/`, `servers/`, `actions/` and `pa
 
 Saved paths live in the version-independent user data directory. Writes are atomic, with a `paths.json.bak` copy for recovery if the primary file becomes unreadable. An unavailable external configuration directory retains its saved location and shows a message instead of silently switching directories.
 
----
-
-## 👥 Teams, sharing and secret vaults
+## Teams, sharing and secret vaults
 
 Cyberdog works without an account. A free, optional account adds teams:
 
@@ -395,9 +370,7 @@ Open server history from a shared server's context menu or the personal/team pan
 
 See the [setup guide and provider comparison](./docs/secret-vaults.md) for CLI prerequisites, sessions, Vault policies and custom field mapping.
 
----
-
-## 🏰 Bastions (jump hosts)
+## Bastions (jump hosts)
 Reach servers that are only visible from a bastion, without opening a terminal on the bastion first. In the **Bastion** section of a server's editor, pick the bastion among your servers in **Network access** (it stays *Direct* otherwise).
 
 <img src="docs/screenshots/bastion.png" alt="Server form with Via a bastion selected: this device, bastion, target" width="100%">
@@ -411,9 +384,7 @@ Reach servers that are only visible from a bastion, without opening a terminal o
 
 <img src="docs/screenshots/bastion-test.png" alt="Route test: bastion connection, channel to the target, target authentication and SFTP verified" width="100%">
 
----
-
-## 📦 Install
+## Install
 
 Download the latest installer from the **[Releases page](https://github.com/pickywawa/cyberdog/releases/latest)**.
 
@@ -441,16 +412,19 @@ Or by hand:
 
 > On first launch Windows SmartScreen may warn about an unrecognized publisher (the app is not code-signed yet): click **More info → Run anyway**.
 
-Each release also ships a `SHA256SUMS.txt` so you can verify your download.
+Each release also ships a `SHA256SUMS.txt`, computed by the release workflow, to verify your download:
+
+```sh
+shasum -a 256 -c SHA256SUMS.txt --ignore-missing   # macOS
+sha256sum -c SHA256SUMS.txt --ignore-missing       # Linux
+```
 
 ### Linux (x64)
 
 - **AppImage:** `Cyberdog-<version>-linux-x86_64.AppImage`. Make it executable (`chmod +x`) and run it.
 - **Debian / Ubuntu:** `Cyberdog-<version>-linux-amd64.deb`, installed with `sudo apt install ./Cyberdog-<version>-linux-amd64.deb`.
 
----
-
-## 🔒 Security & privacy
+## Security & privacy
 
 Cyberdog is open source (MIT): every line that touches your servers and passwords is in this repository.
 
@@ -486,19 +460,19 @@ Cyberdog is open source (MIT): every line that touches your servers and password
 
 **Check it yourself.** Don't take our word for it: read the code, or watch the app's traffic with [Little Snitch](https://www.obdev.at/products/littlesnitch/) (macOS) or Wireshark.
 
-Configuration lives in:
+Configuration lives in `~/Library/Application Support/Cyberdog/` on macOS, `%APPDATA%\Cyberdog\` on Windows and `~/.config/Cyberdog/` on Linux (`servers/` and `actions/` hold one JSON file per item, `settings.json` holds language and theme).
 
-| | |
-|---|---|
-| macOS | `~/Library/Application Support/Cyberdog/` |
-| Windows | `%APPDATA%\Cyberdog\` |
-| Linux | `~/.config/Cyberdog/` |
+**Found a vulnerability?** Please report it privately, see [SECURITY.md](SECURITY.md).
 
-(`servers/` and `actions/` hold one JSON file per item, `settings.json` holds language and theme.)
+## How Cyberdog is built
 
----
+Cyberdog is built with Claude (Anthropic's AI), and designed, reviewed and maintained by me, [@pickywawa](https://github.com/pickywawa).
 
-## 🛠️ Build from source
+- Every push runs [CI](.github/workflows/ci.yml): formatting, lint and strict type checks, the unit tests on Linux, macOS and Windows, and end-to-end scenarios that drive the real app against an OpenSSH server.
+- Releases are built by GitHub Actions from a tag, not on a laptop. macOS builds are signed with a Developer ID certificate and notarized by Apple, and every release ships a `SHA256SUMS.txt`.
+- Security reports are handled as described in [SECURITY.md](SECURITY.md).
+
+## Build from source
 
 Requirements: [Node.js](https://nodejs.org) 22+.
 
@@ -519,10 +493,9 @@ Installers are written to `dist/`. Icons are generated from `src/assets/icon.svg
 
 ### Releases (CI/CD)
 
-| Workflow | Trigger | What it does |
-|---|---|---|
-| [`ci.yml`](.github/workflows/ci.yml) | every push / pull request | runs the tests on Linux and macOS |
-| [`release.yml`](.github/workflows/release.yml) | tag `v*` (or manual run) | runs the tests, builds the macOS, Windows and Linux installers and publishes the GitHub release with `SHA256SUMS.txt`. macOS builds are signed with a Developer ID certificate and notarized when the Apple secrets are set; forks without them get unsigned builds |
+[`ci.yml`](.github/workflows/ci.yml) runs on every push and pull request: Prettier, ESLint, type checks and build, the unit tests on Linux, macOS and Windows, and the end-to-end scenarios on macOS.
+
+[`release.yml`](.github/workflows/release.yml) runs on a `v*` tag (or by hand): it checks the release notes, runs the tests, builds the macOS, Windows and Linux installers and publishes the GitHub release with `SHA256SUMS.txt`. macOS builds are signed with a Developer ID certificate and notarized when the Apple secrets are set; forks without them get unsigned builds.
 
 To publish a new version:
 
@@ -533,9 +506,7 @@ git push --follow-tags   # tests, builds, signs (macOS) and publishes the GitHub
 
 The signing certificate, the notarization key and the GitHub secrets are described in [docs/release-signing.md](docs/release-signing.md).
 
----
-
-## 🧱 Tech
+## Tech
 
 Electron · [electron-vite](https://electron-vite.org) · Vue 3 + Pinia · TypeScript (strict) · [ssh2](https://github.com/mscdex/ssh2) (SFTP, shell, exec) · [xterm.js](https://xtermjs.org) · Monaco · ESLint + Prettier · Vitest + Playwright.
 
@@ -553,11 +524,11 @@ test/unit/           Vitest (main, renderer, shared) · test/integration/ real O
 test/e2e/            Playwright scenarios driving the built app
 ```
 
-## 🌐 Website
+## Website
 
 The bilingual showcase is hosted at [pickywawa.github.io/cyberdog](https://pickywawa.github.io/cyberdog/). Its static files live in [site/](site/), deployed by GitHub Actions when those files change on main. Preview locally with `python3 -m http.server 8765 --directory site`. The comparison pages (Cyberduck, Termius, WinSCP, in English and French) and the sitemap are generated by `python3 tools/build-compare-pages.py` from [tools/compare_data.py](tools/compare_data.py): edit the data there, then run the script.
 
-## 📰 Release notes
+## Release notes
 
 Every version is on the [GitHub releases](https://github.com/pickywawa/cyberdog/releases) page. Cyberdog also shows these notes in its **What's new** tab, which opens after each update (click the version number beside the logo to open it again).
 
@@ -738,6 +709,6 @@ The right panel can be narrowed to 290 px (about 60% of its previous minimum wid
 
 </details>
 
-## 📄 License
+## License
 
 [MIT](LICENSE) © pickywawa

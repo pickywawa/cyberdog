@@ -1,52 +1,45 @@
 <div align="center">
 
-### 🌐 **[pickywawa.github.io/cyberdog](https://pickywawa.github.io/cyberdog/)**
-**Site web · captures · comparatifs · téléchargements**
-
 <img src="docs/logo.png" alt="Cyberdog" width="128" height="128">
 
 # Cyberdog
 
-**Tous vos serveurs SSH dans une seule belle fenêtre.**<br>
-Une alternative gratuite et open source à Cyberduck, WinSCP et Termius : explorateur SFTP, terminal intégré, tableau de bord de santé des serveurs et scripts en un clic. Parle aussi FTP, S3, Azure, WebDAV et les drives cloud. Pour macOS, Windows et Linux.
-
-[**🌐 Site web**](https://pickywawa.github.io/cyberdog/) · [**⬇️ Télécharger**](https://github.com/pickywawa/cyberdog/releases/latest) · [**Alternative à Cyberduck**](https://pickywawa.github.io/cyberdog/fr/alternative-cyberduck.html) · [**Alternative à WinSCP**](https://pickywawa.github.io/cyberdog/fr/alternative-winscp.html) · [**Alternative à Termius**](https://pickywawa.github.io/cyberdog/fr/alternative-termius.html)
-
-![Plateformes](https://img.shields.io/badge/plateforme-macOS%20%7C%20Windows%20%7C%20Linux-5b6cff)
-![Langues](https://img.shields.io/badge/langues-14-19c3d6)
-![Licence](https://img.shields.io/badge/licence-MIT-2fbf71)
-
-[English](README.md) · **Français**
-
-[Protocoles](#-protocoles-pris-en-charge) · [Import](#-vous-venez-de-cyberduck-winscp-filezilla-ou-termius-) · [Explorateur](#-explorateur-de-fichiers) · [Serveurs](#-vos-serveurs) · [Éditeur](#-éditeur-intégré) · [Terminal](#-le-terminal-là-où-vous-travaillez) · [Actions rapides](#-actions-rapides) · [Outils serveur](#-outils-serveur) · [Paramètres](#-paramètres) · [Équipes](#-équipes-partage-et-coffres-de-secrets) · [Bastions](#-bastions-rebonds-ssh) · [Installation](#-installation) · [Sécurité](#-sécurité-et-vie-privée) · [Notes de version](#-notes-de-version)
+**Vos serveurs SSH dans une seule fenêtre : fichiers, terminal et outils serveur côte à côte.**
 
 <a href="https://pickywawa.github.io/cyberdog/"><img src="docs/demo.gif" alt="Tour de Cyberdog : régler un serveur pour ouvrir son terminal et lancer une action tout seul, l'ouvrir, vue scindée, modifier et enregistrer un fichier dans l'éditeur intégré, terminal, conteneurs Docker et logs en direct, action personnalisée avec formulaire, certificats TLS et clés SSH" width="100%"></a>
 
+[![CI](https://github.com/pickywawa/cyberdog/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/pickywawa/cyberdog/actions/workflows/ci.yml)
+[![Dernière version](https://img.shields.io/github/v/release/pickywawa/cyberdog)](https://github.com/pickywawa/cyberdog/releases/latest)
+![Plateformes](https://img.shields.io/badge/plateforme-macOS%20%7C%20Windows%20%7C%20Linux-5b6cff)
+[![Licence](https://img.shields.io/badge/licence-MIT-2fbf71)](LICENSE)
+
+[**Télécharger**](https://github.com/pickywawa/cyberdog/releases/latest) · [Site web](https://pickywawa.github.io/cyberdog/) · [Alternative à Cyberduck](https://pickywawa.github.io/cyberdog/fr/alternative-cyberduck.html) · [Alternative à WinSCP](https://pickywawa.github.io/cyberdog/fr/alternative-winscp.html) · [Alternative à Termius](https://pickywawa.github.io/cyberdog/fr/alternative-termius.html)
+
+[English](README.md) · **Français**
+
 </div>
 
----
+Cyberdog est un client de bureau gratuit et open source pour macOS, Windows et Linux, alternative à Cyberduck, WinSCP et Termius. Il réunit dans la même fenêtre un explorateur SFTP, un terminal, un tableau de bord de santé des serveurs et des scripts en un clic, et parle aussi FTP, S3, Azure, WebDAV et les drives cloud.
 
-## ✨ Pourquoi Cyberdog ?
+[Protocoles](#protocoles-pris-en-charge) · [Import](#vous-venez-de-cyberduck-winscp-filezilla-ou-termius-) · [Explorateur](#explorateur-de-fichiers) · [Serveurs](#vos-serveurs) · [Éditeur](#éditeur-intégré) · [Terminal](#le-terminal-là-où-vous-travaillez) · [Actions rapides](#actions-rapides) · [Outils serveur](#outils-serveur) · [Paramètres](#paramètres) · [Équipes](#équipes-partage-et-coffres-de-secrets) · [Bastions](#bastions-rebonds-ssh) · [Installation](#installation) · [Sécurité](#sécurité-et-vie-privée) · [Comment c'est fait](#comment-cyberdog-est-fait) · [Notes de version](#notes-de-version)
 
-| | |
-|---|---|
-| 📁 **Un vrai explorateur de fichiers** | Naviguez sur un serveur comme dans un dossier local : colonnes triables, chemin cliquable, glisser-déposer, **copier / couper / coller entre serveurs**, une file de transferts qui demande quoi faire des fichiers existants, **recherche distante instantanée**, filtre par nom, **vue scindée**, propriétés, **archives créées et extraites sur le serveur** et **raccourcis clavier** pour tout. |
-| ✍️ **Éditeur intégré** | Double-cliquez sur un fichier pour le modifier dans l'éditeur de VS Code, avec coloration syntaxique, onglets et vue scindée. Encodages et fins de ligne sont conservés tels quels. |
-| 🖥️ **Terminal inclus** | Un clic ouvre un terminal SSH *sous* l'explorateur, déjà placé dans le dossier que vous parcourez — ou laissez-le s'ouvrir tout seul à l'ouverture du serveur. Fini la jonglerie entre fenêtres. |
-| 📈 **La santé du serveur d'un coup d'œil** | En ligne/hors ligne, CPU, RAM, charge, disques avec alertes, uptime et latence SSH. |
-| 🔄 **Synchronisation de dossiers** | Gardez un dossier local synchronisé avec le serveur : comparez avec un aperçu des fichiers ajoutés, modifiés et supprimés, ou laissez chaque enregistrement partir tout seul. |
-| ⚙️ **Services, logs, Docker, Kubernetes et bases de données** | Démarrez/arrêtez/redémarrez les services `systemctl`, lisez et lancez vos **tâches cron et timers systemd**, suivez en direct `journalctl`, Nginx ou vos logs applicatifs (filtres par niveau, erreurs en évidence, recherches favorites), gérez vos conteneurs Docker (logs en direct, CPU/RAM, redémarrage, recréation, shell) , parcourez **Kubernetes** avec le `kubectl` du serveur et ouvrez les **bases de données** du serveur (PostgreSQL, MySQL / MariaDB, Redis). Testez et rechargez vos configurations nginx, Apache ou sshd depuis l’éditeur. |
-| ⚡ **Actions rapides** | Enregistrez vos scripts bash une fois, lancez-les sur un serveur — ou sur **tous les serveurs ouverts** — en un clic. Les actions peuvent poser des questions (listes, texte, boutons), télécharger des fichiers, piloter Cyberdog et se lancer toutes seules à l'ouverture d'un serveur ou d'un terminal. |
-| 🔌 **Nombreux protocoles** | SFTP, FTP/FTPS, S3 et compatibles (AWS, Google Cloud Storage, Backblaze B2, Wasabi…), Azure Blob et Files, WebDAV, SMB, Dropbox, OneDrive et Google Drive, dans le même explorateur. |
-| 🛡️ **Bastions** | Atteignez les serveurs privés par un bastion réutilisable, avec test du trajet et vérification des empreintes. |
-| 👥 **Équipes gratuites** | Partagez serveurs, scripts et chemins avec des rôles, des liens d'invitation et un historique. Le compte est facultatif. |
-| 🔐 **Coffres de secrets** | 1Password, Bitwarden, HashiCorp Vault, AWS Secrets Manager, Azure Key Vault et cinq autres : les identifiants sont lus à la connexion. |
-| 🔁 **Partagez votre configuration** | Export ZIP sélectif des groupes, serveurs, actions et chemins. Import depuis **Cyberduck, FileZilla, WinSCP, Transmit, WebSSH, MobaXterm, SecureCRT, PuTTY, Tabby, rclone** et votre configuration SSH, détectés tout seuls, mots de passe compris quand le logiciel le permet. |
-| 🎨 **Pensé pour être beau** | 11 thèmes, 14 langues, barres de défilement discrètes, autant d'onglets de serveurs que vous voulez. |
+## Pourquoi Cyberdog ?
 
----
+- **Un vrai explorateur de fichiers.** Naviguez sur un serveur comme dans un dossier local : colonnes triables, chemin cliquable, glisser-déposer, copier / couper / coller entre serveurs, une file de transferts qui demande quoi faire des fichiers existants, recherche distante instantanée, filtre par nom, vue scindée, propriétés, archives créées et extraites sur le serveur, et raccourcis clavier pour tout.
+- **Éditeur intégré.** Double-cliquez sur un fichier pour le modifier dans l'éditeur de VS Code, avec coloration syntaxique, onglets et vue scindée. Encodages et fins de ligne sont conservés tels quels.
+- **Terminal inclus.** Un clic ouvre un terminal SSH sous l'explorateur, déjà placé dans le dossier que vous parcourez, ou laissez-le s'ouvrir tout seul à l'ouverture du serveur.
+- **La santé du serveur d'un coup d'œil.** En ligne/hors ligne, CPU, RAM, charge, disques avec alertes, uptime et latence SSH.
+- **Synchronisation de dossiers.** Gardez un dossier local synchronisé avec le serveur : comparez avec un aperçu des fichiers ajoutés, modifiés et supprimés, ou laissez chaque enregistrement partir tout seul.
+- **Services, logs, Docker, Kubernetes et bases de données.** Démarrez/arrêtez/redémarrez les services `systemctl`, lisez et lancez vos tâches cron et timers systemd, suivez en direct `journalctl`, Nginx ou vos logs applicatifs, gérez vos conteneurs Docker, parcourez Kubernetes avec le `kubectl` du serveur et ouvrez les bases de données du serveur (PostgreSQL, MySQL / MariaDB, Redis). Testez et rechargez vos configurations nginx, Apache ou sshd depuis l'éditeur.
+- **Actions rapides.** Enregistrez vos scripts bash une fois, lancez-les sur un serveur ou sur tous les serveurs ouverts. Les actions peuvent poser des questions (listes, texte, boutons), télécharger des fichiers, piloter Cyberdog et se lancer toutes seules à l'ouverture d'un serveur ou d'un terminal.
+- **Nombreux protocoles.** SFTP, FTP/FTPS, S3 et compatibles (AWS, Google Cloud Storage, Backblaze B2, Wasabi…), Azure Blob et Files, WebDAV, SMB, Dropbox, OneDrive et Google Drive, dans le même explorateur.
+- **Bastions.** Atteignez les serveurs privés par un bastion réutilisable, avec test du trajet et vérification des empreintes.
+- **Équipes gratuites.** Partagez serveurs, scripts et chemins avec des rôles, des liens d'invitation et un historique. Le compte est facultatif.
+- **Coffres de secrets.** 1Password, Bitwarden, HashiCorp Vault, AWS Secrets Manager, Azure Key Vault et cinq autres : les identifiants sont lus à la connexion.
+- **Partagez votre configuration.** Export ZIP des groupes, serveurs, actions et chemins. Import depuis Cyberduck, FileZilla, WinSCP, Transmit, WebSSH, MobaXterm, SecureCRT, PuTTY, Tabby, rclone et votre configuration SSH, mots de passe compris quand le logiciel le permet.
+- **11 thèmes et 14 langues**, et autant d'onglets de serveurs que vous voulez.
 
-## 🔌 Protocoles pris en charge
+## Protocoles pris en charge
 
 Chaque protocole s'ouvre dans le même explorateur, avec les mêmes onglets, la même vue scindée, la même recherche, le même glisser-déposer et le même gestionnaire de transferts. Le terminal, la santé, les services, les logs et Docker concernent les serveurs SSH.
 
@@ -66,18 +59,16 @@ FTP, S3, Azure, WebDAV et les drives cloud peuvent passer par un **proxy HTTP (C
 <img src="docs/screenshots/protocols.png" alt="Ajout d'un serveur S3 : fournisseur, point d'accès, région, bucket et identifiants" width="100%">
 <img src="docs/screenshots/protocols-list.png" alt="Liste de serveurs mêlant SSH, S3, WebDAV, FTPS, Azure et Google Drive" width="100%">
 
----
-
-## 🔁 Vous venez de Cyberduck, WinSCP, FileZilla ou Termius ?
+## Vous venez de Cyberduck, WinSCP, FileZilla ou Termius ?
 
 Vos serveurs vous suivent en quelques clics, et vos habitudes ont simplement un autre nom :
 
 | Vous utilisiez | Dans Cyberdog |
 |---|---|
-| Les signets de Cyberduck, *Modifier avec* | La liste des serveurs avec groupes et favoris, l'[éditeur intégré](#-éditeur-intégré), ou *Modifier avec…* qui renvoie chaque enregistrement |
+| Les signets de Cyberduck, *Modifier avec* | La liste des serveurs avec groupes et favoris, l'[éditeur intégré](#éditeur-intégré), ou *Modifier avec…* qui renvoie chaque enregistrement |
 | Les deux panneaux de WinSCP, *Garder le répertoire distant à jour* | La vue scindée et le volet local, la [synchronisation de dossiers](#synchronisation-de-dossiers) |
 | Le gestionnaire de sites et la file de transferts de FileZilla | Les groupes, et une [file de transferts](#gestionnaire-de-transferts-et-navigation-distante) qui demande quoi faire des fichiers existants et sait reprendre |
-| Les hôtes, snippets et rebonds de Termius | Les serveurs, les [actions rapides](#-actions-rapides) sur un ou tous les serveurs ouverts, les [bastions](#-bastions-rebonds-ssh) |
+| Les hôtes, snippets et rebonds de Termius | Les serveurs, les [actions rapides](#actions-rapides) sur un ou tous les serveurs ouverts, les [bastions](#bastions-rebonds-ssh) |
 
 Les comparatifs disent aussi où les autres sont meilleurs : [Cyberdog et Cyberduck](https://pickywawa.github.io/cyberdog/fr/alternative-cyberduck.html) · [Cyberdog et WinSCP](https://pickywawa.github.io/cyberdog/fr/alternative-winscp.html) · [Cyberdog et Termius](https://pickywawa.github.io/cyberdog/fr/alternative-termius.html).
 
@@ -108,9 +99,7 @@ Avant toute écriture, un **résumé** liste les nouveaux serveurs (cochés) et 
 
 Les mots de passe importés sont chiffrés avec le trousseau du système, comme ceux que vous saisissez. Le résumé explique pourquoi un serveur arrive sans son mot de passe.
 
----
-
-## 📁 Explorateur de fichiers
+## Explorateur de fichiers
 
 Dossiers d'abord, icônes colorées selon le type de fichier, colonnes redimensionnables, sélection multiple (⌘/Ctrl-clic, Maj-clic) et un menu clic droit : *Télécharger sous…, Copier, Couper, Coller, Dupliquer, Déplacer vers…, Copier le nom, Copier le chemin complet, Copier l'URL, Éditer avec…, Compresser, Désarchiver, Renommer, Supprimer, Propriétés, Nouveau dossier, Nouveau fichier*.
 
@@ -185,9 +174,7 @@ Le groupe du fichier est conservé. Les modifications utilisent les droits du co
 
 Tab passe d'un volet à l'autre, et taper le début d'un nom le sélectionne. Dans le terminal, les touches Ctrl restent au shell.
 
----
-
-## 📇 Vos serveurs
+## Vos serveurs
 
 Cliquez sur un serveur (ou appuyez sur Entrée lorsqu’il a le focus) pour l’ouvrir. Un Cyberdog animé et le texte « Ouverture… » apparaissent au centre du panneau principal pendant la connexion.
 
@@ -205,9 +192,7 @@ Le menu clic droit permet aussi de dupliquer un serveur : les champs sont prére
 
 <img src="docs/screenshots/server-menu.png" alt="Menu d'un serveur avec l'action Dupliquer" width="100%">
 
----
-
-## 📝 Éditeur intégré
+## Éditeur intégré
 
 Double-cliquez sur un fichier (ou Entrée) pour l'ouvrir dans un éditeur intégré à Cyberdog, celui de VS Code (Monaco) : coloration syntaxique pour environ 80 langages, rechercher et remplacer, curseurs multiples et raccourcis de VS Code. Plusieurs fichiers s'ouvrent en onglets, côte à côte si vous voulez, avec boutons minimap et retour à la ligne. ⌘S / Ctrl+S enregistre sur le serveur, ⌘W / Ctrl+W ferme.
 
@@ -223,17 +208,13 @@ Les fichiers gardent leur encodage (UTF-8 avec ou sans BOM, UTF-16, Windows-1252
 
 <img src="docs/screenshots/menu.png" alt="Menu contextuel avec le sous-menu Éditer avec" width="100%">
 
----
-
-## 💻 Le terminal, là où vous travaillez
+## Le terminal, là où vous travaillez
 
 Le terminal s'ouvre sous l'explorateur, démarre dans le dossier courant et reste ouvert quand vous changez de panneau. Un splitter permet de le redimensionner.
 
 **À l'ouverture d'un serveur**, Cyberdog peut faire la routine à votre place : **ouvrir le terminal automatiquement**, lancer une action rapide **à la connexion** (son résultat s'affiche dans la vue Actions rapides) et taper le script d'une action **dans chaque nouveau terminal**, par exemple pour changer de dossier ou charger un environnement. Réglez-le pour tous les serveurs dans *Paramètres → Serveurs*, ou pour un seul dans la page **Comportement** de sa fiche.
 
----
-
-## ⚡ Actions rapides
+## Actions rapides
 
 Enregistrez vos scripts bash du quotidien (redémarrer une stack, nettoyer les logs, rapport disque…) à côté de vos serveurs. Lancez-en un sur le serveur courant, ou sur **tous les serveurs ouverts en même temps**, et lisez chaque sortie dans le panneau. Exportez vos actions dans un zip pour les partager avec votre équipe.
 
@@ -254,11 +235,9 @@ fi
 echo "cyberdog:download $FILE"
 ```
 
-`cyberdog:input VAR|Libellé|défaut` demande un texte et `cyberdog:buttons VAR|Question|Oui=yes|Non=no` affiche des boutons. Une action peut être réservée à un serveur, et un clic droit sur un serveur liste ses actions pour les lancer directement. Une action peut aussi se lancer toute seule à l'ouverture d'un serveur ou d'un terminal (voir [Le terminal](#-le-terminal-là-où-vous-travaillez)).
+`cyberdog:input VAR|Libellé|défaut` demande un texte et `cyberdog:buttons VAR|Question|Oui=yes|Non=no` affiche des boutons. Une action peut être réservée à un serveur, et un clic droit sur un serveur liste ses actions pour les lancer directement. Une action peut aussi se lancer toute seule à l'ouverture d'un serveur ou d'un terminal (voir [Le terminal](#le-terminal-là-où-vous-travaillez)).
 
----
-
-## 📈 Outils serveur
+## Outils serveur
 
 Tout ce qui suit se trouve dans la barre de droite d'un serveur SSH, à côté de l'explorateur, et passe aussi par un bastion.
 
@@ -330,9 +309,7 @@ Le gestionnaire de clés SSH liste aussi les clés publiques autorisées sur le 
 
 Le bouton ⚙️ en bas de la barre de droite la passe en **mode configuration** : glissez les vues pour les mettre dans votre ordre (les autres s'écartent), cliquez sur une vue pour la masquer ou l'afficher, **Réinitialiser** revient à l'ordre d'origine. La disposition est la même pour tous les serveurs et gardée d'un lancement à l'autre.
 
----
-
-## 🔧 Paramètres
+## Paramètres
 
 Le bouton **Paramètres** à côté de la langue — ou **Cyberdog → Paramètres…** sur macOS — regroupe la langue, le thème, l'éditeur par défaut et les mises à jour, avec une page par sujet (Général, Serveurs, Actions rapides, Explorateur, Transferts, Éditeur…). Vous pouvez aussi choisir un dossier de configuration externe pour partager serveurs, groupes, actions rapides, chemins enregistrés et recherches favorites, tout en gardant les préférences personnelles sur chaque poste.
 
@@ -364,9 +341,7 @@ Le ZIP contient un `manifest.json` et les dossiers `groups/`, `servers/`, `actio
 
 Les chemins enregistrés sont conservés dans le dossier de données utilisateur, indépendant de la version de l’app. Les écritures sont atomiques et une copie `paths.json.bak` permet de récupérer le dernier état valide si le fichier principal devient illisible. Un dossier externe indisponible reste configuré et déclenche un message, sans basculer silencieusement vers un autre dossier.
 
----
-
-## 👥 Équipes, partage et coffres de secrets
+## Équipes, partage et coffres de secrets
 
 Cyberdog fonctionne sans compte. Un compte facultatif et gratuit ajoute les équipes :
 
@@ -395,9 +370,7 @@ L’onglet **Paramètres → Coffres de secrets** permet d’intégrer **1Passwo
 
 Voir le [guide de configuration et les fournisseurs étudiés](./docs/secret-vaults.md) pour les prérequis CLI, sessions, droits Vault et champs personnalisés.
 
----
-
-## 🏰 Bastions (rebonds SSH)
+## Bastions (rebonds SSH)
 Atteignez les serveurs visibles uniquement depuis un bastion, sans ouvrir d'abord un terminal sur le bastion. Dans la section **Bastion** de la fiche d'un serveur, choisissez le bastion parmi vos serveurs dans **Accès réseau** (sinon il reste *Direct*).
 
 <img src="docs/screenshots/bastion.png" alt="Fiche serveur avec Via un bastion : ce poste, bastion, cible" width="100%">
@@ -411,9 +384,7 @@ Atteignez les serveurs visibles uniquement depuis un bastion, sans ouvrir d'abor
 
 <img src="docs/screenshots/bastion-test.png" alt="Test du trajet : connexion au bastion, canal vers la cible, authentification de la cible et SFTP vérifiés" width="100%">
 
----
-
-## 📦 Installation
+## Installation
 
 Téléchargez le dernier installeur depuis la **[page des Releases](https://github.com/pickywawa/cyberdog/releases/latest)**.
 
@@ -441,16 +412,19 @@ Ou à la main :
 
 > Au premier lancement, Windows SmartScreen peut signaler un éditeur inconnu (l'app n'est pas encore signée) : cliquez sur **Informations complémentaires → Exécuter quand même**.
 
-Chaque release contient aussi un fichier `SHA256SUMS.txt` pour vérifier votre téléchargement.
+Chaque release contient aussi un fichier `SHA256SUMS.txt`, calculé par le workflow de release, pour vérifier votre téléchargement :
+
+```sh
+shasum -a 256 -c SHA256SUMS.txt --ignore-missing   # macOS
+sha256sum -c SHA256SUMS.txt --ignore-missing       # Linux
+```
 
 ### Linux (x64)
 
 - **AppImage :** `Cyberdog-<version>-linux-x86_64.AppImage`. Rendez-le exécutable (`chmod +x`) puis lancez-le.
 - **Debian / Ubuntu :** `Cyberdog-<version>-linux-amd64.deb`, à installer avec `sudo apt install ./Cyberdog-<version>-linux-amd64.deb`.
 
----
-
-## 🔒 Sécurité et vie privée
+## Sécurité et vie privée
 
 Cyberdog est open source (MIT) : tout le code qui touche à vos serveurs et à vos mots de passe est dans ce dépôt.
 
@@ -486,19 +460,19 @@ Cyberdog est open source (MIT) : tout le code qui touche à vos serveurs et à v
 
 **Vérifiez par vous-même.** Ne nous croyez pas sur parole : lisez le code, ou observez le trafic de l'application avec [Little Snitch](https://www.obdev.at/products/littlesnitch/) (macOS) ou Wireshark.
 
-La configuration se trouve dans :
+La configuration se trouve dans `~/Library/Application Support/Cyberdog/` sous macOS, `%APPDATA%\Cyberdog\` sous Windows et `~/.config/Cyberdog/` sous Linux (`servers/` et `actions/` contiennent un fichier JSON par élément, `settings.json` la langue et le thème).
 
-| | |
-|---|---|
-| macOS | `~/Library/Application Support/Cyberdog/` |
-| Windows | `%APPDATA%\Cyberdog\` |
-| Linux | `~/.config/Cyberdog/` |
+**Vous avez trouvé une vulnérabilité ?** Signalez-la en privé, voir [SECURITY.md](SECURITY.md).
 
-(`servers/` et `actions/` contiennent un fichier JSON par élément, `settings.json` la langue et le thème.)
+## Comment Cyberdog est fait
 
----
+Cyberdog est développé avec Claude (l'IA d'Anthropic), et conçu, relu et maintenu par moi, [@pickywawa](https://github.com/pickywawa).
 
-## 🛠️ Compiler depuis les sources
+- Chaque push lance la [CI](.github/workflows/ci.yml) : formatage, lint et vérification stricte des types, les tests unitaires sous Linux, macOS et Windows, et des scénarios de bout en bout qui pilotent la vraie application contre un serveur OpenSSH.
+- Les releases sont compilées par GitHub Actions à partir d'un tag, pas sur un poste de travail. Les builds macOS sont signés avec un certificat Developer ID et notarisés par Apple, et chaque release publie un `SHA256SUMS.txt`.
+- Les signalements de sécurité sont traités comme décrit dans [SECURITY.md](SECURITY.md).
+
+## Compiler depuis les sources
 
 Prérequis : [Node.js](https://nodejs.org) 22+.
 
@@ -519,10 +493,9 @@ Les installeurs sont produits dans `dist/`. Les icônes se régénèrent depuis 
 
 ### Releases (CI/CD)
 
-| Workflow | Déclencheur | Rôle |
-|---|---|---|
-| [`ci.yml`](.github/workflows/ci.yml) | chaque push / pull request | lance les tests sous Linux et macOS |
-| [`release.yml`](.github/workflows/release.yml) | tag `v*` (ou lancement manuel) | lance les tests, compile les installeurs macOS, Windows et Linux et publie la release GitHub avec `SHA256SUMS.txt`. Les builds macOS sont signés avec un certificat Developer ID et notarisés quand les secrets Apple sont définis ; les forks sans secrets obtiennent des builds non signés |
+[`ci.yml`](.github/workflows/ci.yml) tourne à chaque push et pull request : Prettier, ESLint, vérification des types et compilation, les tests unitaires sous Linux, macOS et Windows, et les scénarios de bout en bout sous macOS.
+
+[`release.yml`](.github/workflows/release.yml) tourne sur un tag `v*` (ou à la main) : il vérifie les notes de version, lance les tests, compile les installeurs macOS, Windows et Linux et publie la release GitHub avec `SHA256SUMS.txt`. Les builds macOS sont signés avec un certificat Developer ID et notarisés quand les secrets Apple sont définis ; les forks sans secrets obtiennent des builds non signés.
 
 Pour publier une nouvelle version :
 
@@ -533,9 +506,7 @@ git push --follow-tags   # tests, compilation, signature (macOS) et publication 
 
 Le certificat de signature, la clé de notarisation et les secrets GitHub sont décrits dans [docs/release-signing.md](docs/release-signing.md).
 
----
-
-## 🧱 Technique
+## Technique
 
 Electron · [electron-vite](https://electron-vite.org) · Vue 3 + Pinia · TypeScript (strict) · [ssh2](https://github.com/mscdex/ssh2) (SFTP, shell, exec) · [xterm.js](https://xtermjs.org) · Monaco · ESLint + Prettier · Vitest + Playwright.
 
@@ -553,14 +524,14 @@ test/unit/           Vitest (main, renderer, shared) · test/integration/ labs O
 test/e2e/            scénarios Playwright qui pilotent l'app compilée
 ```
 
-## 🌐 Site web
+## Site web
 
 Le site vitrine bilingue est hébergé sur [pickywawa.github.io/cyberdog](https://pickywawa.github.io/cyberdog/). Ses fichiers statiques sont dans [site/](site/), déployés par GitHub Actions lorsqu’ils changent sur main. Prévisualisation locale : `python3 -m http.server 8765 --directory site`. Les pages comparatives (Cyberduck, Termius, WinSCP, en anglais et en français) et le plan du site sont générés par `python3 tools/build-compare-pages.py` à partir de [tools/compare_data.py](tools/compare_data.py) : modifiez les données, puis lancez le script.
 
-## 📰 Notes de version
+## Notes de version
 
-Les notes de version sont rédigées en anglais : elles se trouvent dans le [README anglais](README.md#-release-notes), sur la page des [releases GitHub](https://github.com/pickywawa/cyberdog/releases) et dans l'onglet **Nouveautés** de l'application, qui s'ouvre après chaque mise à jour (cliquez sur le numéro de version à côté du logo pour le rouvrir).
+Les notes de version sont rédigées en anglais : elles se trouvent dans le [README anglais](README.md#release-notes), sur la page des [releases GitHub](https://github.com/pickywawa/cyberdog/releases) et dans l'onglet **Nouveautés** de l'application, qui s'ouvre après chaque mise à jour (cliquez sur le numéro de version à côté du logo pour le rouvrir).
 
-## 📄 Licence
+## Licence
 
 [MIT](LICENSE) © pickywawa

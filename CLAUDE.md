@@ -6,7 +6,7 @@ When asked to release or publish a version, every release ships its release note
 **What's new** tab after the update, and the release workflow fails without them.
 
 1. Choose the version (semver: fixes only → patch, new features → minor) unless one is given.
-2. Write the release notes **in English only**, at the top of the `## 📰 Release notes` section of `README.md`:
+2. Write the release notes **in English only**, at the top of the `## Release notes` section of `README.md`:
    a `### x.y.z` heading followed by `- ` bullets, one line each. Cover every user-visible change since the previous
    tag (`git log vPREVIOUS..HEAD`): what changed for the user and why it matters, not how it was coded. Feature names
    in **bold**, fixes as `Fixed: …`, issues as `[#n](https://github.com/pickywawa/cyberdog/issues/n)`. Mention when

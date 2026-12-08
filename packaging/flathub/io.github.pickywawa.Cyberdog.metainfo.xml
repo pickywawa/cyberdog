@@ -1,0 +1,127 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<component type="desktop-application">
+  <id>io.github.pickywawa.Cyberdog</id>
+  <metadata_license>CC0-1.0</metadata_license>
+  <project_license>MIT</project_license>
+
+  <name>Cyberdog</name>
+  <summary>SFTP explorer, SSH terminal and server dashboard</summary>
+
+  <developer id="io.github.pickywawa">
+    <name>pickywawa</name>
+  </developer>
+
+  <description>
+    <p>
+      Cyberdog puts your servers in one window: an SFTP file explorer, an SSH terminal opened in the folder you are
+      browsing and a built-in code editor, next to the tools you use to look after a server.
+    </p>
+    <ul>
+      <li>File explorer with drag and drop, copies between servers, split view, remote search and resumable transfers</li>
+      <li>Code editor that keeps encodings and line endings, and tests nginx, Apache or sshd configs before reloading them</li>
+      <li>Server health: CPU, memory, load, disks, uptime and pending system updates, with nothing installed on the server</li>
+      <li>systemd services, cron jobs and timers, live logs, Docker containers, processes and Kubernetes</li>
+      <li>SSH key manager and TLS certificates with expiry alerts</li>
+      <li>Quick actions: your scripts, run on one server or on all open ones</li>
+      <li>Jump hosts, verified host keys, and passwords kept in the system keyring or read from a secret vault</li>
+    </ul>
+    <p>
+      Cyberdog also speaks FTP/FTPS, S3 and compatible storage, Azure Blob and Files, WebDAV, Dropbox, OneDrive and
+      Google Drive. It imports your servers from FileZilla, WinSCP, Cyberduck, MobaXterm, PuTTY, Tabby, rclone and
+      your SSH config.
+    </p>
+  </description>
+
+  <launchable type="desktop-id">io.github.pickywawa.Cyberdog.desktop</launchable>
+  <provides>
+    <binary>cyberdog</binary>
+  </provides>
+
+  <url type="homepage">https://pickywawa.github.io/cyberdog/</url>
+  <url type="bugtracker">https://github.com/pickywawa/cyberdog/issues</url>
+  <url type="vcs-browser">https://github.com/pickywawa/cyberdog</url>
+
+  <categories>
+    <category>Network</category>
+    <category>FileTransfer</category>
+  </categories>
+  <keywords>
+    <keyword>sftp</keyword>
+    <keyword>ssh</keyword>
+    <keyword>ftp</keyword>
+    <keyword>s3</keyword>
+    <keyword>webdav</keyword>
+    <keyword>terminal</keyword>
+    <keyword>server</keyword>
+    <keyword>docker</keyword>
+  </keywords>
+
+  <screenshots>
+    <screenshot type="default">
+      <caption>Browse the files of a server</caption>
+      <image>https://raw.githubusercontent.com/pickywawa/cyberdog/main/packaging/flathub/screenshots/explorer.png</image>
+    </screenshot>
+    <screenshot>
+      <caption>An SSH terminal under the file explorer</caption>
+      <image>https://raw.githubusercontent.com/pickywawa/cyberdog/main/packaging/flathub/screenshots/terminal.png</image>
+    </screenshot>
+    <screenshot>
+      <caption>Edit files on the server</caption>
+      <image>https://raw.githubusercontent.com/pickywawa/cyberdog/main/packaging/flathub/screenshots/editor.png</image>
+    </screenshot>
+    <screenshot>
+      <caption>Server health at a glance</caption>
+      <image>https://raw.githubusercontent.com/pickywawa/cyberdog/main/packaging/flathub/screenshots/dashboard.png</image>
+    </screenshot>
+    <screenshot>
+      <caption>Docker containers with their logs and usage</caption>
+      <image>https://raw.githubusercontent.com/pickywawa/cyberdog/main/packaging/flathub/screenshots/docker.png</image>
+    </screenshot>
+    <screenshot>
+      <caption>Live logs with errors highlighted</caption>
+      <image>https://raw.githubusercontent.com/pickywawa/cyberdog/main/packaging/flathub/screenshots/logs.png</image>
+    </screenshot>
+  </screenshots>
+
+  <branding>
+    <color type="primary" scheme_preference="light">#c9d2ff</color>
+    <color type="primary" scheme_preference="dark">#2a2f5c</color>
+  </branding>
+
+  <content_rating type="oars-1.1">
+    <content_attribute id="social-info">mild</content_attribute>
+  </content_rating>
+
+  <requires>
+    <display_length compare="ge">768</display_length>
+  </requires>
+  <supports>
+    <control>keyboard</control>
+    <control>pointing</control>
+  </supports>
+
+  <releases>
+    <release version="2.2.0" date="2026-12-07">
+      <description>
+        <ul>
+          <li>Search in the terminal, and terminal logs written to a file</li>
+          <li>Command palette with the quick actions and past commands of a server</li>
+          <li>Compare two files side by side</li>
+          <li>Pending system updates in the health panel, with a button to install them</li>
+          <li>System notifications when a long task ends in the background</li>
+          <li>SSH agent forwarding</li>
+        </ul>
+      </description>
+    </release>
+    <release version="2.1.0" date="2026-12-07">
+      <description>
+        <p>Post-quantum SSH key exchange (mlkem768x25519-sha256) and ML-DSA-44 + Ed25519 keys.</p>
+      </description>
+    </release>
+    <release version="2.0.0" date="2026-12-07">
+      <description>
+        <p>The interface was rewritten with Vue 3 and TypeScript. Servers, settings and data are kept as they are.</p>
+      </description>
+    </release>
+  </releases>
+</component>

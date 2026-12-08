@@ -1,0 +1,33 @@
+{
+    "version": "2.2.0",
+    "description": "SFTP explorer, SSH terminal and server dashboard in one window. Also speaks FTP, S3, Azure, WebDAV and cloud drives.",
+    "homepage": "https://pickywawa.github.io/cyberdog/",
+    "license": "MIT",
+    "notes": "Cyberdog keeps its settings in %APPDATA%\\Cyberdog. Update it with 'scoop update cyberdog'.",
+    "architecture": {
+        "64bit": {
+            "url": "https://github.com/pickywawa/cyberdog/releases/download/v2.2.0/Cyberdog-2.2.0-portable-x64.exe#/Cyberdog.exe",
+            "hash": "cd7f5837a2cef716830d4bcc47ccf9b4a9132795e32e90211cc7fd084a1ed3c0"
+        }
+    },
+    "shortcuts": [
+        [
+            "Cyberdog.exe",
+            "Cyberdog"
+        ]
+    ],
+    "checkver": {
+        "github": "https://github.com/pickywawa/cyberdog"
+    },
+    "autoupdate": {
+        "architecture": {
+            "64bit": {
+                "url": "https://github.com/pickywawa/cyberdog/releases/download/v$version/Cyberdog-$version-portable-x64.exe#/Cyberdog.exe",
+                "hash": {
+                    "url": "$baseurl/SHA256SUMS.txt",
+                    "regex": "$sha256\\s+$basename"
+                }
+            }
+        }
+    }
+}

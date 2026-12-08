@@ -1,0 +1,63 @@
+app-id: io.github.pickywawa.Cyberdog
+runtime: org.freedesktop.Platform
+runtime-version: '26.08'
+sdk: org.freedesktop.Sdk
+base: org.electronjs.Electron2.BaseApp
+base-version: '26.08'
+command: cyberdog
+separate-locales: false
+
+finish-args:
+  - --share=ipc
+  - --share=network
+  - --socket=wayland
+  - --socket=fallback-x11
+  - --device=dri
+  # ssh-agent, for keys held by the agent
+  - --socket=ssh-auth
+  # ~/.ssh (config, known keys, generated keys), downloads, synced folders and the configs imported from
+  # FileZilla, WinSCP, rclone and others
+  - --filesystem=home
+  # Saved passwords are encrypted with the system keyring (Electron safeStorage)
+  - --talk-name=org.freedesktop.secrets
+  - --talk-name=org.kde.kwalletd5
+  - --talk-name=org.kde.kwalletd6
+  - --talk-name=org.freedesktop.Notifications
+  - --talk-name=org.kde.StatusNotifierWatcher
+
+modules:
+  - name: cyberdog
+    buildsystem: simple
+    sources:
+      - type: file
+        dest-filename: cyberdog.deb
+        url: https://github.com/pickywawa/cyberdog/releases/download/v2.2.0/Cyberdog-2.2.0-linux-amd64.deb
+        sha256: 9346cf88be4bd9b1188ebaf4bc3ca0efe65a273046e624433d06bfa35abace8d
+        only-arches:
+          - x86_64
+        x-checker-data:
+          type: json
+          url: https://api.github.com/repos/pickywawa/cyberdog/releases/latest
+          version-query: .tag_name | sub("^v"; "")
+          url-query: .assets[] | select(.name=="Cyberdog-" + $version + "-linux-amd64.deb") | .browser_download_url
+          is-main-source: true
+      - type: file
+        path: cyberdog.sh
+      - type: file
+        path: io.github.pickywawa.Cyberdog.desktop
+      - type: file
+        path: io.github.pickywawa.Cyberdog.metainfo.xml
+      - type: file
+        path: io.github.pickywawa.Cyberdog.png
+    build-commands:
+      - ar x cyberdog.deb
+      - tar -xf data.tar.xz
+      - cp -a opt/Cyberdog "${FLATPAK_DEST}/cyberdog"
+      # Flathub ships the updates: without the .deb marker the app only links to the release page
+      - rm -f "${FLATPAK_DEST}/cyberdog/resources/package-type" "${FLATPAK_DEST}/cyberdog/resources/apparmor-profile"
+      # zypak replaces Chromium's setuid sandbox
+      - rm -f "${FLATPAK_DEST}/cyberdog/chrome-sandbox"
+      - install -Dm755 cyberdog.sh "${FLATPAK_DEST}/bin/cyberdog"
+      - install -Dm644 io.github.pickywawa.Cyberdog.desktop "${FLATPAK_DEST}/share/applications/${FLATPAK_ID}.desktop"
+      - install -Dm644 io.github.pickywawa.Cyberdog.metainfo.xml "${FLATPAK_DEST}/share/metainfo/${FLATPAK_ID}.metainfo.xml"
+      - install -Dm644 io.github.pickywawa.Cyberdog.png "${FLATPAK_DEST}/share/icons/hicolor/512x512/apps/${FLATPAK_ID}.png"

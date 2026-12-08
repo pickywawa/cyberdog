@@ -1,0 +1,49 @@
+# Maintainer: pickywawa <44199439+pickywawa@users.noreply.github.com>
+
+pkgname=cyberdog-bin
+_pkgname=cyberdog
+pkgver=2.2.0
+pkgrel=1
+pkgdesc='SFTP explorer, SSH terminal and server dashboard in one window (FTP, S3, Azure, WebDAV too)'
+arch=('x86_64')
+url='https://github.com/pickywawa/cyberdog'
+license=('MIT')
+depends=('gtk3' 'nss' 'libxss' 'libxtst' 'alsa-lib' 'at-spi2-core' 'util-linux-libs' 'libsecret' 'libnotify' 'xdg-utils')
+optdepends=('libayatana-appindicator: tray icon support')
+provides=("$_pkgname")
+conflicts=("$_pkgname")
+options=('!strip' '!debug')
+source=("$_pkgname-$pkgver.deb::$url/releases/download/v$pkgver/Cyberdog-$pkgver-linux-amd64.deb"
+        "LICENSE-$pkgver::https://raw.githubusercontent.com/pickywawa/cyberdog/v$pkgver/LICENSE")
+noextract=("$_pkgname-$pkgver.deb")
+sha256sums=('9346cf88be4bd9b1188ebaf4bc3ca0efe65a273046e624433d06bfa35abace8d'
+            '6fb2a4ba14ccdf8691158f5dae6eb13e4381be8070f2d78182efbd4239cc4f68')
+
+prepare() {
+  mkdir -p deb
+  bsdtar -xf "$_pkgname-$pkgver.deb" -C deb
+  bsdtar -xf deb/data.tar.xz -C deb
+}
+
+package() {
+  cd deb
+
+  install -d "$pkgdir/opt"
+  cp -a opt/Cyberdog "$pkgdir/opt/Cyberdog"
+
+  # Updates come from pacman: without the .deb marker the app only links to the release page
+  rm -f "$pkgdir/opt/Cyberdog/resources/package-type" "$pkgdir/opt/Cyberdog/resources/apparmor-profile"
+
+  # Chromium's setuid sandbox
+  chmod 4755 "$pkgdir/opt/Cyberdog/chrome-sandbox"
+
+  install -d "$pkgdir/usr/bin"
+  ln -s /opt/Cyberdog/cyberdog "$pkgdir/usr/bin/$_pkgname"
+
+  install -Dm644 usr/share/applications/cyberdog.desktop "$pkgdir/usr/share/applications/cyberdog.desktop"
+  sed -i 's|^Exec=.*|Exec=cyberdog %U|' "$pkgdir/usr/share/applications/cyberdog.desktop"
+  install -Dm644 usr/share/icons/hicolor/1024x1024/apps/cyberdog.png \
+    "$pkgdir/usr/share/icons/hicolor/1024x1024/apps/cyberdog.png"
+
+  install -Dm644 "$srcdir/LICENSE-$pkgver" "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
+}

@@ -1,0 +1,12 @@
+[Desktop Entry]
+Type=Application
+Name=Cyberdog
+GenericName=SFTP Client
+Comment=SFTP explorer, SSH terminal and server dashboard
+Exec=cyberdog %U
+Icon=io.github.pickywawa.Cyberdog
+Terminal=false
+StartupWMClass=Cyberdog
+Categories=Network;FileTransfer;
+Keywords=sftp;ssh;ftp;s3;webdav;terminal;server;docker;
+MimeType=x-scheme-handler/cyberdog;

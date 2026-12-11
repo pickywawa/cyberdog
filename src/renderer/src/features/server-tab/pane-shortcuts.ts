@@ -95,10 +95,20 @@ function typeToSelect(event: KeyboardEvent): boolean {
   return true
 }
 
+/** text selected outside the file lists (a log, a command output): ⌘C / ⌘X keep their usual role and copy it */
+function textSelected(): boolean {
+  const selection = getSelection()
+  if (!selection || selection.isCollapsed || !selection.toString().trim()) return false
+  const node = selection.anchorNode
+  const element = node instanceof Element ? node : node?.parentElement
+  return !element?.closest('.explorer .table')
+}
+
 export function installPaneShortcuts(): void {
   onShortcut(Object.keys(FOLDER_ACTIONS), hit => {
     const pane = activePane()
     if (!pane) return false
+    if ((hit.action === 'copy' || hit.action === 'cut') && textSelected()) return false
     void FOLDER_ACTIONS[hit.action]?.(pane)
   })
   onShortcut(['down', 'up'], hit => {

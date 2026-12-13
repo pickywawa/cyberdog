@@ -193,7 +193,9 @@ test.describe('with an SSH server', () => {
     const editor = cyberdog.page.locator('.editor-panel')
     await expect(editor.locator('.ed-tab.active')).toContainText('a.conf ↔ b.conf')
     await expect(editor.locator('.monaco-diff-editor')).toBeVisible()
-    await expect(editor.locator('.monaco-diff-editor .editor.modified .view-lines')).toContainText('port=8080')
+    // in a narrow window the diff is inline: the deleted lines show in the modified editor as their own .view-lines
+    const modified = editor.locator('.monaco-diff-editor .editor.modified .view-lines:not(.line-delete)')
+    await expect(modified).toContainText('port=8080')
   })
 
   test('the health panel says whether the system has updates', async () => {

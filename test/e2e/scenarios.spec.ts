@@ -59,6 +59,33 @@ test.describe('with an SSH server', () => {
     expect(fs.statSync(path.join(cyberdog.remote, 'backups')).isDirectory()).toBe(true)
   })
 
+  test('a file of the server opens in the built-in editor on double-click', async () => {
+    cyberdog = await launchCyberdog({ ssh: true })
+    // like a server's readme: no extension, read-only
+    fs.writeFileSync(path.join(cyberdog.remote, 'readme'), 'first steps\n')
+    fs.chmodSync(path.join(cyberdog.remote, 'readme'), 0o444)
+    const ui = new CyberdogUi(cyberdog.page)
+    await ui.openServer(SEED_SERVER.name)
+    await ui.goToPath(cyberdog.remote)
+    await ui.fileRow('readme').dblclick()
+    const editor = cyberdog.page.locator('.editor-panel')
+    await expect(editor.locator('.ed-tab.active')).toContainText('readme')
+    await expect(editor.locator('.view-lines')).toContainText('first steps')
+  })
+
+  test('the Edit with menu offers the built-in editor first', async () => {
+    cyberdog = await launchCyberdog({ ssh: true })
+    fs.writeFileSync(path.join(cyberdog.remote, 'notes.txt'), 'hello')
+    const ui = new CyberdogUi(cyberdog.page)
+    await ui.openServer(SEED_SERVER.name)
+    await ui.goToPath(cyberdog.remote)
+    await ui.fileRow('notes.txt').click({ button: 'right' })
+    await cyberdog.page.locator('#menu .mi', { hasText: ui.t('ctx.edit_with') }).hover()
+    const entries = cyberdog.page.locator('#menu .mi:not(.sub)')
+    await expect(entries.filter({ hasText: ui.t('editor.internal') })).toBeVisible()
+    await expect(entries.filter({ hasText: ui.t('ctx.default_app') })).toBeVisible()
+  })
+
   test('the connection test of the server form reaches the server', async () => {
     cyberdog = await launchCyberdog({ ssh: true })
     const ui = new CyberdogUi(cyberdog.page)

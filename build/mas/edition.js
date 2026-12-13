@@ -1,5 +1,6 @@
 // The Mac App Store edition: what the App Sandbox does not allow (self-update, release notes, account and teams,
-// invitation links, secret vaults, SMB and OAuth cloud drives, local terminal, SSH tunnels) stays out of its package,
+// invitation links, secret vaults, SMB and OAuth cloud drives, local terminal, SSH tunnels,
+// opening a server in the Finder) stays out of its package,
 // code and texts alike. Used by build-tools/mas-edition.ts (the bundles) and build/mas-check.js (the result).
 
 /** source modules (from the repository root) replaced by build/mas/stubs/<stub> */
@@ -15,6 +16,7 @@ const STUBS = {
   'src/main/features/workspace/vaults/secret-vaults.ts': 'secret-vaults.ts',
   'src/main/features/terminal/local-terminal.ts': 'local-terminal.ts',
   'src/main/features/tunnels/tunnel-service.ts': 'tunnel-service.ts',
+  'src/main/features/files/system-open.ts': 'system-open.ts',
 }
 
 /** folders of assets of those features (the logos of the vaults) */
@@ -32,6 +34,7 @@ const REMOVED_KEYS = [
   /^(tun|tunnel|lterm)\./,
   /^bar\.tunnels$/,
   /^launch\.agent_forward/,
+  /^sysopen\./,
 ]
 
 const isRemovedKey = key => REMOVED_KEYS.some(pattern => pattern.test(key))

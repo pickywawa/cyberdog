@@ -125,6 +125,8 @@ Folders first, colored icons by file type, resizable columns, multi-selection (â
 
 **Drag & drop** files from your desktop to upload them (folders included), or drag files from Cyberdog to your desktop to download them.
 
+**Open in Finder / File Explorer**: when this computer's file manager can mount the server itself, a right-click on the server or on a folder hands it over, and every application can then open its files. It covers SMB and WebDAV on macOS and Windows, and also SFTP and FTP on Linux (GNOME, KDE). The system asks for the password and can keep it in its keychain. Servers reached through a bastion or a proxy, or using a bearer token or an untrusted certificate, are not offered. Windows' WebDAV client limits files to 50 MB unless its `FileSizeLimitInBytes` setting is raised. Not in the Mac App Store edition.
+
 **Everything is resizable**: drag the edge of the server list, of the right-hand panel, of the terminal or between the two explorers. Sizes are remembered.
 
 ### Transfer manager and remote navigation

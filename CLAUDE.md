@@ -22,7 +22,7 @@ When asked to release or publish a version, every release ships its release note
 ## Mac App Store edition
 
 `npm run build:mas` bundles the edition without what the App Sandbox does not allow (self-update, release notes,
-local terminal, tunnels, accounts, vaults, SMB and cloud drives), code and texts alike, as `build/mas/edition.js`
+local terminal, tunnels, accounts, vaults, SMB, cloud drives and opening a server in the Finder), code and texts alike, as `build/mas/edition.js`
 lists it: main-process modules are replaced by `build/mas/stubs`, the interface registers those features under
 `if (!__MAS__)` (a build constant, so their code is left out), `// <mas-omit>` blocks are dropped and the texts of
 removed keys pruned (`build-tools/mas-edition.ts`). A new GitHub-only feature is registered under `!__MAS__` and its

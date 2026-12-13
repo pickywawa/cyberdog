@@ -12,6 +12,8 @@ export interface ExplorerHooks {
   syncItems(pane: Pane, dir: string, options?: { panes?: boolean }): MenuEntry[]
   /** the comparisons of the selected files (the code editor) */
   compareItems(pane: Pane, selection: FileEntry[]): MenuEntry[]
+  /** open a folder of the pane's server in this computer's file manager, when it can mount it */
+  systemItems(pane: Pane, dir: string): MenuEntry[]
   /** a new tab of the server at that folder */
   openTab(server: PaneServer, path: string): void
   /** the panel of the saved folders, beside the explorer; null while there is none */
@@ -26,6 +28,7 @@ export const explorerHooks: ExplorerHooks = {
   openInEditor: null,
   syncItems: () => [],
   compareItems: () => [],
+  systemItems: () => [],
   openTab: () => {},
   managePaths: null,
   statusWidget: null,

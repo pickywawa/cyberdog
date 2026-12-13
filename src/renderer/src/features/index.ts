@@ -19,6 +19,7 @@ import { registerServerEditor } from './server-editor'
 import { registerServerTab } from './server-tab'
 import { registerServerViews } from './server-views'
 import { registerSync } from './sync'
+import { registerSystemOpen } from './system-open'
 import { registerTerminal } from './terminal'
 import { registerTransfers } from './transfers'
 import { registerTunnels } from './tunnels'
@@ -58,6 +59,7 @@ export function registerFeatures(): void {
   // what the Mac App Store edition leaves out of its package (__MAS__ is a constant of the build)
   if (!__MAS__) {
     registerTunnels()
+    registerSystemOpen()
     registerWhatsNew()
     registerUpdates()
     registerAccount()

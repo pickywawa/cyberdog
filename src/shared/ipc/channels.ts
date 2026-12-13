@@ -61,6 +61,7 @@ export const INVOKE_CHANNELS = [
   'storage:link',
   'files:kind',
   'files:reveal',
+  'files:openInSystem',
   'files:fetch',
   'files:pick',
   'files:paste',

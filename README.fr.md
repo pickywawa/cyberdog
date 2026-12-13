@@ -125,6 +125,8 @@ Dossiers d'abord, icônes colorées selon le type de fichier, colonnes redimensi
 
 **Glisser-déposer** : déposez des fichiers du bureau pour les envoyer (dossiers compris), ou glissez des fichiers de Cyberdog vers votre bureau pour les télécharger.
 
+**Ouvrir dans le Finder / l’Explorateur** : quand le gestionnaire de fichiers de l’ordinateur sait monter le serveur lui-même, un clic droit sur le serveur ou sur un dossier le lui confie, et toutes les applications peuvent alors ouvrir ses fichiers. C’est le cas de SMB et WebDAV sur macOS et Windows, et aussi de SFTP et FTP sous Linux (GNOME, KDE). Le système demande le mot de passe et peut le garder dans son trousseau. Les serveurs joints par un bastion ou un proxy, ou qui utilisent un jeton bearer ou un certificat non reconnu, ne sont pas proposés. Le client WebDAV de Windows limite les fichiers à 50 Mo tant que son réglage `FileSizeLimitInBytes` n’est pas augmenté. Absent de l’édition Mac App Store.
+
 **Tout est redimensionnable** : tirez le bord de la liste des serveurs, du panneau de droite, du terminal ou la séparation entre les deux explorateurs. Les tailles sont mémorisées.
 
 ### Gestionnaire de transferts et navigation distante

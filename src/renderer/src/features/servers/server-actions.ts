@@ -80,6 +80,7 @@ export function serverMenu(server: PublicServer): MenuEntry[] {
   return [
     { label: t('srv.open'), icon: 'folder', run: () => serverHooks.open(server) },
     ...shell,
+    ...serverHooks.systemEntries(server),
     '-',
     ...(local
       ? [

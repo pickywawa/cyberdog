@@ -8,6 +8,7 @@ import { FileConnections } from './file-connections'
 import { removePaths } from './remove'
 import { registerSelectionInfo } from './selection-info'
 import { registerServerCommands } from './server-commands'
+import { registerSystemOpen } from './system-open'
 
 export interface FilesFeature {
   connections: FileConnections
@@ -23,6 +24,7 @@ export function registerFiles(ctx: AppContext, onServerOpened: (serverId: string
     return opened
   })
   handle('files:openLocal', () => fileConnections.openLocal())
+  registerSystemOpen(ctx)
   handle('conn:close', connId => {
     const connection = ctx.connections.get(connId)
     if (!connection) return

@@ -169,6 +169,7 @@ export interface InvokeContract {
   'storage:link': (connId: string, path: string, seconds: number) => string
   'files:kind': (connId: string, path: string) => 'dir' | 'file' | null
   'files:reveal': (path: string) => void
+  'files:openInSystem': (serverId: string, path?: string) => void
   'files:fetch': (connId: string, paths: string[]) => string[]
   'files:pick': (kind?: 'dir' | 'file' | 'any') => string[]
   'files:paste': (from: string, paths: string[], to: string, dir: string, mode: PasteMode) => PasteResult

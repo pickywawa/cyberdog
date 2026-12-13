@@ -66,6 +66,7 @@ export function folderItems(pane: Pane, x: number, y: number): MenuEntry[] {
       ? [{ label: t('ctx.new_tab'), icon: 'plus', run: () => explorerHooks.openTab(pane.server, pane.path) }]
       : []),
     ...explorerHooks.syncItems(pane, pane.path),
+    ...explorerHooks.systemItems(pane, pane.path),
     { label: t('tb.refresh'), icon: 'refresh', run: () => void refreshPane(pane) },
   ]
 }
@@ -174,6 +175,7 @@ function oneFileItems(pane: Pane, one: FileEntry): MenuEntry[] {
   return [
     ...items.filter(item => item !== false),
     ...(one.isDir ? explorerHooks.syncItems(pane, path, { panes: false }) : []),
+    ...(one.isDir ? explorerHooks.systemItems(pane, path) : []),
   ]
 }
 

@@ -28,6 +28,8 @@ export interface ServerHooks {
   connectionLabel(server: PublicServer): string
   /** the logo of a secret vault, beside the servers pinned from it */
   vaultLogo(provider: string | undefined): string | undefined
+  /** open the server in this computer's file manager, when it can mount it */
+  systemEntries(server: PublicServer): MenuEntry[]
 }
 
 export const serverHooks: ServerHooks = {
@@ -40,6 +42,7 @@ export const serverHooks: ServerHooks = {
   activeTunnels: () => 0,
   connectionLabel: () => '',
   vaultLogo: () => undefined,
+  systemEntries: () => [],
 }
 
 export function provideServerHooks(hooks: Partial<ServerHooks>): void {

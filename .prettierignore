@@ -23,5 +23,7 @@ node_modules/
 test-results/
 playwright-report/
 package-lock.json
+# the manifests of the package managers keep their own format (Scoop's indentation)
+packaging/
 # the answers of the lab's kubectl, written by test/db-lab/kube-fixtures.py
 test/db-lab/

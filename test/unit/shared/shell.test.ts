@@ -3,11 +3,12 @@ import cp from 'node:child_process'
 import { cdCommand, cdKeystrokes, shellQuote } from '../../../src/shared/shell'
 import { fail, messageOf } from '../../../src/shared/errors'
 
-// what /bin/sh receives as its first argument once the quoted word is parsed
+// what /bin/sh receives as its first argument once the quoted word is parsed (no /bin/sh on Windows: the servers
+// these words are for are POSIX)
 const echoed = (word: string): string => cp.execFileSync('/bin/sh', ['-c', `printf %s ${word}`]).toString()
 
 describe('shellQuote', () => {
-  it.each([
+  it.skipIf(process.platform === 'win32').each([
     ['plain', 'nginx.service'],
     ['spaces', 'my file.txt'],
     ['single quotes', "it's"],

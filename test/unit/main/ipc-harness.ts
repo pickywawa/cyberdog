@@ -7,11 +7,18 @@ import { EventEmitter } from 'node:events'
 import fs from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
+import { it } from 'vitest'
 import type { AppContext } from '../../../src/main/core/app-context'
 import type { Connection } from '../../../src/main/core/connections'
 
 type Handler = (event: unknown, ...args: unknown[]) => unknown
 type Listener = (event: unknown, ...args: unknown[]) => void
+
+/**
+ * A case whose commands run in the /bin/sh of the bench: a POSIX shell and shell-script stubs, which a Windows
+ * runner does not have (the servers Cyberdog sends these commands to are POSIX, whatever this computer is).
+ */
+export const itRunsCommands = it.skipIf(process.platform === 'win32')
 
 export const handlers = new Map<string, Handler>()
 export const listeners = new Map<string, Listener>()

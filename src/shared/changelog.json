@@ -1,5 +1,12 @@
 [
   {
+    "version": "2.2.2",
+    "date": "2026-12-13",
+    "notes": [
+      "Maintenance release: the automated tests now pass on Windows and in narrow windows. Nothing changes in the app since 2.2.1."
+    ]
+  },
+  {
     "version": "2.2.1",
     "date": "2026-12-13",
     "notes": [

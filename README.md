@@ -532,6 +532,10 @@ The bilingual showcase is hosted at [pickywawa.github.io/cyberdog](https://picky
 
 Every version is on the [GitHub releases](https://github.com/pickywawa/cyberdog/releases) page. Cyberdog also shows these notes in its **What's new** tab, which opens after each update (click the version number beside the logo to open it again).
 
+### 2.2.2
+
+- Maintenance release: the automated tests now pass on Windows and in narrow windows. Nothing changes in the app since 2.2.1.
+
 ### 2.2.1
 
 - Fixed: on a Windows server, the terminal opens in the folder of the explorer again: the `cd` was typed at the prompt but never run ([#5](https://github.com/pickywawa/cyberdog/issues/5)).

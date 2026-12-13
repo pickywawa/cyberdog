@@ -38,6 +38,12 @@ describe('cdCommand', () => {
   it('keeps the root of a Windows drive', () => {
     expect(cdCommand('/D:')).toBe('cd "D:/"')
   })
+
+  it('single-quotes a /C:/ folder of a Unix server that would run a command in double quotes', () => {
+    expect(cdCommand('/C:/$(touch x)')).toBe(`cd '/C:/$(touch x)'`)
+    expect(cdCommand('/C:/`id`')).toBe("cd '/C:/`id`'")
+    expect(cdCommand('/C:/a"; id; "')).toBe(`cd '/C:/a"; id; "'`)
+  })
 })
 
 describe('cdKeystrokes', () => {

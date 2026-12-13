@@ -1,5 +1,6 @@
 // A side is one end of a copy: the local disk (OS paths) or an SFTP-like session (SFTP, FTP, S3, … or the local pane).
 // canRead / canWrite tell whether a transfer can continue in the middle of a file on that end.
+import { isSafeName } from '@shared/files/file-tools'
 import fs from 'node:fs'
 import path from 'node:path'
 import type { Readable, Writable } from 'node:stream'
@@ -45,6 +46,16 @@ export interface Side {
   setTime?(p: string, ms: number): Promise<unknown>
 }
 
+const WINDOWS = process.platform === 'win32'
+
+/** A path on this computer under `dir`: each name must stay one component (no `..`, no separator), otherwise the
+ * copy stops instead of writing outside the folder the user chose. */
+export function localJoin(dir: string, ...names: string[]): string {
+  const unsafe = names.find(name => !isSafeName(name, WINDOWS))
+  if (unsafe !== undefined) throw new Error(`Unsafe file name: ${JSON.stringify(unsafe)}`)
+  return path.join(dir, ...names)
+}
+
 /** SFTP gives seconds, fs a Date */
 const msOf = (t: unknown): number => (typeof t === 'number' ? t * 1000 : Number(t) || 0)
 
@@ -60,7 +71,7 @@ async function diskEntry(dir: string, entry: fs.Dirent): Promise<SideEntry> {
 }
 
 export const diskSide: Side = {
-  join: path.join,
+  join: localJoin,
   name: path.basename,
   parent: path.dirname,
   canRead: true,
@@ -103,7 +114,8 @@ type Session = Omit<FileAccess, 'createReadStream'> & {
   createWriteStream?(path: string, options?: object): Writable
 }
 
-const realEntries = (list: RemoteEntry[]) => list.filter(e => e.filename !== '.' && e.filename !== '..')
+/** without . and .., nor a name no server can really hold (a `/` in it: a malicious server's path traversal) */
+const realEntries = (list: RemoteEntry[]) => list.filter(e => isSafeName(e.filename, false))
 
 /** an SFTP-like session as a side */
 export class SftpSide implements Side {

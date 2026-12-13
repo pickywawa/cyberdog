@@ -9,6 +9,7 @@ import type { FileConnections } from '../files/file-connections'
 import { stat } from '../files/sftp'
 import { registerPaste } from './paste'
 import { TransferQueue } from './queue'
+import { localJoin } from './transfer-sides'
 
 const MAX_FETCH = 20
 
@@ -84,7 +85,7 @@ class Transfer {
       policy: single ? 'overwrite' : undefined,
       refs: { src: { connId, serverId }, dst: { disk: true } },
       serverIds: [serverId],
-      top: paths.map(p => ({ source: p, target: single ? folder : path.join(folder, posix.basename(p)) })),
+      top: paths.map(p => ({ source: p, target: single ? folder : localJoin(folder, posix.basename(p)) })),
     })
     return ok ? target : null
   }
@@ -97,7 +98,7 @@ class Transfer {
       .slice(0, MAX_FETCH)
     if (!list.length) return []
     const dir = this.downloadsDir(connId)
-    const top = list.map(p => ({ source: p, target: path.join(dir, posix.basename(p)) }))
+    const top = list.map(p => ({ source: p, target: localJoin(dir, posix.basename(p)) }))
     const running = this.queue.transfers.run(connId, 'download', posix.basename(list[0] ?? ''), {
       refs: { src: { connId, serverId }, dst: { disk: true } },
       serverIds: [serverId],

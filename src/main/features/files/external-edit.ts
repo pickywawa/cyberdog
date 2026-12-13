@@ -9,6 +9,7 @@ import type { AppContext } from '../../core/app-context'
 import type { Connection } from '../../core/connections'
 import { handle } from '../../core/ipc'
 import { call } from '../../core/shell'
+import { localJoin } from '../transfers/transfer-sides'
 
 const WATCH_INTERVAL = 700
 
@@ -48,7 +49,7 @@ export function registerExternalEdit(ctx: AppContext): void {
     if (!connection) throw new Error(ctx.t('err.lost'))
     if (connection.local) return openWith(connection.local.nativePath(remote), appPath, isMac)
     const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'cyberdog-'))
-    const local = path.join(dir, posix.basename(remote))
+    const local = localJoin(dir, posix.basename(remote))
     connection.tmp.push(dir)
     await call(ctx.connections.files(connId), 'fastGet', remote, local)
     watchCopy(ctx, { connId, connection, local, remote })

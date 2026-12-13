@@ -11,7 +11,7 @@
 import type { SyncChange, SyncSide } from '@shared/transfers/types'
 import path from 'node:path'
 import type { PlanItem } from '../transfers/transfer-job'
-import type { Side } from '../transfers/transfer-sides'
+import { localJoin, type Side } from '../transfers/transfer-sides'
 
 const posix = path.posix
 
@@ -84,7 +84,7 @@ export function excluder(text: unknown): Exclude {
 }
 
 const relJoin = (a: string, b: string): string => (a ? `${a}/${b}` : b)
-export const localPath = (root: string, rel: string): string => (rel ? path.join(root, ...rel.split('/')) : root)
+export const localPath = (root: string, rel: string): string => (rel ? localJoin(root, ...rel.split('/')) : root)
 export const remotePath = (root: string, rel: string): string => (rel ? posix.join(root, rel) : root)
 /** a side joins its own way (OS paths on the disk, POSIX on a server) */
 const join = (side: ScanSide, root: string, rel: string): string => (rel ? side.join(root, ...rel.split('/')) : root)

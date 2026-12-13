@@ -101,3 +101,14 @@ export function typeAhead(names: string[], query: string, current: number | null
   }
   return -1
 }
+
+/**
+ * A name a server or a storage lists, usable as one component of a path: never empty, `.` or `..`, without `/` or
+ * NUL, and on Windows without `\` nor only dots and spaces (Windows drops trailing ones, so `.. ` would be `..`).
+ * A malicious server could otherwise list `../../.zshrc` and have a download write outside the chosen folder.
+ */
+export function isSafeName(name: unknown, windows: boolean): name is string {
+  if (typeof name !== 'string' || name === '' || name === '.' || name === '..') return false
+  if (name.includes('/') || name.includes('\0')) return false
+  return !windows || (!name.includes('\\') && !/^[. ]+$/.test(name))
+}

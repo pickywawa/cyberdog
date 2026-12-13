@@ -5,6 +5,7 @@ import { reactive } from 'vue'
 import { t } from '../../i18n'
 import { api } from '../../services/api'
 import * as actionCommands from '@shared/actions/action-commands'
+import { cdKeystrokes } from '@shared/shell'
 import type { ActionCommand, ActionForm } from '@shared/actions/action-commands'
 import { confirmChoice } from '../../ui/dialogs/ask'
 import { openDialog } from '../../ui/dialogs/dialogs'
@@ -79,10 +80,6 @@ function askForm(target: ServerSession, action: QuickAction, form: ActionForm): 
 }
 
 const absolute = (path: string): boolean => path.startsWith('/') && !path.includes('\0')
-const quoteShell = (path: string): string => `'${path.replace(/'/g, `'\\''`)}'`
-/** Windows servers (/C:/…) need cd "C:/…" */
-const cdCommand = (path: string): string =>
-  /^\/[A-Za-z]:(\/|$)/.test(path) ? `cd "${path.slice(1).padEnd(3, '/')}"` : `cd ${quoteShell(path)}`
 
 /** every download of the run goes in one transfer */
 async function runDownloads(target: ServerSession, result: ActionResult, commands: ActionCommand[]): Promise<void> {
@@ -115,7 +112,7 @@ async function runCommand(target: ServerSession, { name, arg }: ActionCommand): 
   else if (name === 'terminal') {
     if (absolute(arg)) await loadPane(target.active, arg)
     if (!target.terminalOpen) openServerTerminal(target)
-    else if (absolute(arg)) runInServerTerminal(target, `${cdCommand(arg)}\r`)
+    else if (absolute(arg)) runInServerTerminal(target, cdKeystrokes(arg))
   }
 }
 

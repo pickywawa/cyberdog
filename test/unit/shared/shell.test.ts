@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import cp from 'node:child_process'
-import { shellQuote } from '../../../src/shared/shell'
+import { cdCommand, cdKeystrokes, shellQuote } from '../../../src/shared/shell'
 import { fail, messageOf } from '../../../src/shared/errors'
 
 // what /bin/sh receives as its first argument once the quoted word is parsed
@@ -22,6 +22,27 @@ describe('shellQuote', () => {
 
   it('quotes values that are not strings', () => {
     expect(shellQuote(42)).toBe("'42'")
+  })
+})
+
+describe('cdCommand', () => {
+  it('single-quotes a Unix path', () => {
+    expect(cdCommand("/var/www/it's")).toBe(`cd '/var/www/it'\\''s'`)
+  })
+
+  it('turns a Windows SFTP path into a double-quoted drive path', () => {
+    expect(cdCommand('/C:/Users/My User Name')).toBe('cd "C:/Users/My User Name"')
+  })
+
+  it('keeps the root of a Windows drive', () => {
+    expect(cdCommand('/D:')).toBe('cd "D:/"')
+  })
+})
+
+describe('cdKeystrokes', () => {
+  it('ends with a carriage return, the Enter a Windows console runs a line on', () => {
+    expect(cdKeystrokes('/C:/Users/me')).toBe('cd "C:/Users/me"\r')
+    expect(cdKeystrokes('/home/me')).toBe("cd '/home/me'\r")
   })
 })
 

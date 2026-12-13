@@ -2,7 +2,8 @@
 import type { AppContext } from '../../core/app-context'
 import type { ShellStream, SshClient } from '../../core/connections'
 import { handle, listen } from '../../core/ipc'
-import { call, cdCommand } from '../../core/shell'
+import { cdKeystrokes } from '@shared/shell'
+import { call } from '../../core/shell'
 import { registerLocalTerminal } from './local-terminal'
 import { TerminalLogs } from './session-logs'
 
@@ -35,7 +36,7 @@ async function openShell(ctx: AppContext, logs: TerminalLogs, { id, serverId, co
       opened.end()
     })
     opened.on('close', () => connections.drop(id))
-    if (cwd) stream.write(`${cdCommand(cwd)}\n`)
+    if (cwd) stream.write(cdKeystrokes(cwd))
   } catch (error) {
     client?.end()
     throw error

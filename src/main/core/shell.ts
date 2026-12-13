@@ -13,13 +13,6 @@ export function call<T = unknown>(target: object, method: string, ...args: unkno
 /** A single-quoted shell word. */
 export const quote = shellQuote
 
-/**
- * `cd` for an interactive shell: OpenSSH for Windows reports SFTP paths as /C:/..., which cmd.exe and PowerShell
- * only accept without the leading slash and in double quotes (cmd.exe has no single quotes).
- */
-export const cdCommand = (dir: string): string =>
-  /^\/[A-Za-z]:(\/|$)/.test(dir) ? `cd "${dir.slice(1).padEnd(3, '/')}"` : `cd ${quote(dir)}`
-
 /** The part of ssh2's Client the commands need. */
 export interface CommandClient {
   exec(command: string, callback: (error: Error | undefined, stream: CommandStream) => void): unknown

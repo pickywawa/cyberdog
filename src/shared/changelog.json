@@ -1,5 +1,13 @@
 [
   {
+    "version": "2.2.1",
+    "date": "2026-12-13",
+    "notes": [
+      "Fixed: on a Windows server, the terminal opens in the folder of the explorer again: the `cd` was typed at the prompt but never run ([#5](https://github.com/pickywawa/cyberdog/issues/5)).",
+      "Fixed: copying text selected in the system, container and pod logs (⌘C, Ctrl+C on Windows and Linux) copies that text, not the files selected in the explorer."
+    ]
+  },
+  {
     "version": "2.2.0",
     "date": "2026-12-07",
     "notes": [

@@ -532,6 +532,11 @@ The bilingual showcase is hosted at [pickywawa.github.io/cyberdog](https://picky
 
 Every version is on the [GitHub releases](https://github.com/pickywawa/cyberdog/releases) page. Cyberdog also shows these notes in its **What's new** tab, which opens after each update (click the version number beside the logo to open it again).
 
+### 2.2.1
+
+- Fixed: on a Windows server, the terminal opens in the folder of the explorer again: the `cd` was typed at the prompt but never run ([#5](https://github.com/pickywawa/cyberdog/issues/5)).
+- Fixed: copying text selected in the system, container and pod logs (⌘C, Ctrl+C on Windows and Linux) copies that text, not the files selected in the explorer.
+
 ### 2.2.0
 
 - **Search in the terminal**: ⌘F (Ctrl+Shift+F on Windows and Linux) searches what a terminal displayed, every match highlighted as you type. The number of lines each terminal keeps is set in Settings › Terminal.

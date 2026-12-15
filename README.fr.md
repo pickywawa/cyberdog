@@ -6,7 +6,9 @@
 
 **Vos serveurs SSH dans une seule fenêtre : fichiers, terminal et outils serveur côte à côte.**
 
-<a href="https://pickywawa.github.io/cyberdog/"><img src="docs/demo.gif" alt="Tour de Cyberdog : régler un serveur pour ouvrir son terminal et lancer une action tout seul, l'ouvrir, vue scindée, modifier et enregistrer un fichier dans l'éditeur intégré, terminal, conteneurs Docker et logs en direct, action personnalisée avec formulaire, certificats TLS et clés SSH" width="100%"></a>
+<a href="docs/demo.mp4"><img src="docs/demo.gif" alt="Cyberdog avec le thème Nebula, deux terminaux SSH et deux explorateurs. Comparaison de fichiers entre serveurs, transfert du catalogue en préproduction, consultation de PostgreSQL et vérification du cache Redis après redémarrage." width="100%"></a>
+
+[Voir la mise à jour du catalogue dans Cyberdog (1 min 16 s, MP4 en anglais)](docs/demo.mp4)
 
 [![CI](https://github.com/pickywawa/cyberdog/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/pickywawa/cyberdog/actions/workflows/ci.yml)
 [![Dernière version](https://img.shields.io/github/v/release/pickywawa/cyberdog)](https://github.com/pickywawa/cyberdog/releases/latest)

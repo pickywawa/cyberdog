@@ -6,7 +6,9 @@
 
 **Your SSH servers, one window: files, terminal and server tools side by side.**
 
-<a href="https://pickywawa.github.io/cyberdog/"><img src="docs/demo.gif" alt="Cyberdog tour: set a server to open its terminal and run an action on its own, open it, split view, edit and save a file in the built-in editor, terminal, Docker containers and live logs, a custom action with a form, TLS certificates and SSH keys" width="100%"></a>
+<a href="docs/demo.mp4"><img src="docs/demo.gif" alt="Cyberdog in the Nebula theme with split SSH terminals and file explorers. Compare files across servers, transfer a catalog to staging, browse PostgreSQL and verify the Redis cache after a restart." width="100%"></a>
+
+[Watch the catalog update in Cyberdog (1 min 16 s, MP4)](docs/demo.mp4)
 
 [![CI](https://github.com/pickywawa/cyberdog/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/pickywawa/cyberdog/actions/workflows/ci.yml)
 [![Latest release](https://img.shields.io/github/v/release/pickywawa/cyberdog)](https://github.com/pickywawa/cyberdog/releases/latest)

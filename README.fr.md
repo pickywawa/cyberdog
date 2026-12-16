@@ -6,9 +6,14 @@
 
 **Vos serveurs SSH dans une seule fenêtre : fichiers, terminal et outils serveur côte à côte.**
 
-<a href="docs/demo.mp4"><img src="docs/demo.gif" alt="Cyberdog avec le thème Nebula, deux terminaux SSH et deux explorateurs. Comparaison de fichiers entre serveurs, transfert du catalogue en préproduction, consultation de PostgreSQL et vérification du cache Redis après redémarrage." width="100%"></a>
+<a href="https://pickywawa.github.io/cyberdog/assets/demo-mobile.mp4">
+  <picture>
+    <source media="(max-width: 900px)" srcset="docs/demo-mobile.gif">
+    <img src="docs/demo.gif" alt="Cyberdog en thème Nebula avec les terminaux, les explorateurs et la comparaison entre serveurs." width="100%">
+  </picture>
+</a>
 
-[Voir la mise à jour du catalogue dans Cyberdog (1 min 16 s, MP4 en anglais)](docs/demo.mp4)
+[Voir la démo complète en anglais (1 min 16 s, 957 ko)](https://pickywawa.github.io/cyberdog/assets/demo-mobile.mp4) · [Haute résolution](https://pickywawa.github.io/cyberdog/assets/demo.mp4)
 
 [![CI](https://github.com/pickywawa/cyberdog/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/pickywawa/cyberdog/actions/workflows/ci.yml)
 [![Dernière version](https://img.shields.io/github/v/release/pickywawa/cyberdog)](https://github.com/pickywawa/cyberdog/releases/latest)

@@ -6,9 +6,14 @@
 
 **Your SSH servers, one window: files, terminal and server tools side by side.**
 
-<a href="docs/demo.mp4"><img src="docs/demo.gif" alt="Cyberdog in the Nebula theme with split SSH terminals and file explorers. Compare files across servers, transfer a catalog to staging, browse PostgreSQL and verify the Redis cache after a restart." width="100%"></a>
+<a href="https://pickywawa.github.io/cyberdog/assets/demo-mobile.mp4">
+  <picture>
+    <source media="(max-width: 900px)" srcset="docs/demo-mobile.gif">
+    <img src="docs/demo.gif" alt="Cyberdog in Nebula with split terminals, file explorers and a comparison across servers." width="100%">
+  </picture>
+</a>
 
-[Watch the catalog update in Cyberdog (1 min 16 s, MP4)](docs/demo.mp4)
+[Watch the full demo (1 min 16 s, 957 KB)](https://pickywawa.github.io/cyberdog/assets/demo-mobile.mp4) · [Full resolution](https://pickywawa.github.io/cyberdog/assets/demo.mp4)
 
 [![CI](https://github.com/pickywawa/cyberdog/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/pickywawa/cyberdog/actions/workflows/ci.yml)
 [![Latest release](https://img.shields.io/github/v/release/pickywawa/cyberdog)](https://github.com/pickywawa/cyberdog/releases/latest)

@@ -191,8 +191,8 @@ export class TransferEngine {
     item.started = true
     job.name = src.name(item.source)
     job.done = finishedBytes(job) + offset
+    const writer = await dst.write(item.target, offset)
     const reader = src.read(item.source, offset)
-    const writer = dst.write(item.target, offset)
     job.stream = writer
     reader.on('data', (chunk: Buffer) => {
       job.done += chunk.length

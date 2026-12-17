@@ -39,7 +39,8 @@ export interface Side {
   mkdir(p: string): Promise<unknown>
   size(p: string): Promise<number | null>
   read(p: string, start?: number): Readable
-  write(p: string, start?: number): Writable
+  /** may first look at what is there (SFTP keeps the mode of the file it overwrites) */
+  write(p: string, start?: number): Writable | Promise<Writable>
   entries(p: string): Promise<SideEntry[]>
   remove(p: string): Promise<unknown>
   /** carries a date over (the local disk, SFTP) */
@@ -100,6 +101,7 @@ interface RemoteStats {
   isDirectory(): boolean
   isSymbolicLink?(): boolean
   size: number
+  mode?: number
   mtime: unknown
 }
 
@@ -113,6 +115,9 @@ type Session = Omit<FileAccess, 'createReadStream'> & {
   createReadStream(path: string, options?: object): Readable
   createWriteStream?(path: string, options?: object): Writable
 }
+
+/** a new file is rw-r--r--, as scp and sftp leave it */
+const NEW_FILE_MODE = 0o644
 
 /** without . and .., nor a name no server can really hold (a `/` in it: a malicious server's path traversal) */
 const realEntries = (list: RemoteEntry[]) => list.filter(e => isSafeName(e.filename, false))
@@ -180,9 +185,13 @@ export class SftpSide implements Side {
     return this.s.createReadStream(p, start ? { start } : {})
   }
 
-  write(p: string, start?: number): Writable {
+  /** ssh2 fchmods every file it writes to the mode it is given (666 by default, past the server's umask, issue #8):
+   * a file that is overwritten or resumed keeps its own mode, as with scp and sftp, a new one gets rw-r--r-- */
+  async write(p: string, start?: number): Promise<Writable> {
     if (!this.s.createWriteStream) throw new Error('Cannot write here')
-    return this.s.createWriteStream(p, start ? { flags: 'r+', start } : {})
+    const there = await this.call<RemoteStats>('stat', p).catch(() => null)
+    const mode = there?.mode === undefined ? NEW_FILE_MODE : there.mode & 0o7777
+    return this.s.createWriteStream(p, start ? { flags: 'r+', start, mode } : { mode })
   }
 
   async entries(p: string): Promise<SideEntry[]> {

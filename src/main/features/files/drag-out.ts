@@ -43,21 +43,32 @@ export class DragCache {
     if (cached && fs.existsSync(cached)) return cached
     this.root ??= fs.mkdtempSync(path.join(os.tmpdir(), 'cyberdog-drag-'))
     const local = localJoin(fs.mkdtempSync(path.join(this.root, 'd-')), posix.basename(remote))
-    await this.download(files, remote, local, budget)
+    await this.download(files, remote, local, { budget })
     this.copies.set(key, local)
     return local
   }
 
-  private async download(files: FileAccess, remote: string, local: string, budget: { left: number }): Promise<void> {
+  /** links are followed, but a folder that leads back to one of its parents stops the copy */
+  private async download(
+    files: FileAccess,
+    remote: string,
+    local: string,
+    walk: { budget: { left: number }; ancestors?: Set<string> },
+  ): Promise<void> {
     const st = await stat(files, remote)
     if (!st.isDirectory()) {
-      budget.left -= st.size
-      if (budget.left < 0) throw new Error(this.ctx.t('err.drag_too_big', { size: '300 MB' }))
+      walk.budget.left -= st.size
+      if (walk.budget.left < 0) throw new Error(this.ctx.t('err.drag_too_big', { size: '300 MB' }))
       return call(files, 'fastGet', remote, local)
     }
+    const canonical = await call<string>(files, 'realpath', remote)
+    if (walk.ancestors?.has(canonical)) throw new Error('Directory symlink cycle: ' + remote)
+    const ancestors = new Set([...(walk.ancestors ?? []), canonical])
     fs.mkdirSync(local, { recursive: true })
-    for (const entry of await readdir(files, remote))
-      await this.download(files, posix.join(remote, entry.filename), localJoin(local, entry.filename), budget)
+    for (const entry of await readdir(files, remote)) {
+      const next = { budget: walk.budget, ancestors }
+      await this.download(files, posix.join(remote, entry.filename), localJoin(local, entry.filename), next)
+    }
   }
 }
 

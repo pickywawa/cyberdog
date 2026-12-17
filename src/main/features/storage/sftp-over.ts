@@ -65,10 +65,11 @@ function streamingWriter(be: Backend & Required<Pick<Backend, 'putStream'>>, p: 
   return writer
 }
 
-/** the others need a known size: the stream is staged in a temporary file and sent on finish */
+/** the others need a known size: the stream is staged in a temporary file and sent on finish; the file is the
+ * user's alone, since the temporary folder is shared by every account on Linux */
 function stagedWriter(be: Backend, p: string): Writable {
   const tmp = path.join(os.tmpdir(), 'cyberdog-up-' + crypto.randomUUID())
-  const file = fs.createWriteStream(tmp)
+  const file = fs.createWriteStream(tmp, { mode: 0o600, flags: 'wx' })
   const cleanup = () => fs.rm(tmp, { force: true }, () => {})
   const send = async (cb: (error?: Error | null) => void) => {
     try {

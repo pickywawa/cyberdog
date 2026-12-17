@@ -541,6 +541,14 @@ The bilingual showcase is hosted at [pickywawa.github.io/cyberdog](https://picky
 
 Every version is on the [GitHub releases](https://github.com/pickywawa/cyberdog/releases) page. Cyberdog also shows these notes in its **What's new** tab, which opens after each update (click the version number beside the logo to open it again).
 
+### 2.3.0
+
+- **Open in Finder / File Explorer**: a right-click on a server or a folder hands it to this computer's file manager, which mounts it itself (SMB and WebDAV on macOS and Windows, also SFTP and FTP on Linux), so every application can open its files. Not in the Mac App Store edition.
+- Fixed: files uploaded over SFTP are no longer writable by everyone: a new file is rw-r--r--, an overwritten one keeps its permissions ([#8](https://github.com/pickywawa/cyberdog/issues/8)).
+- Fixed: a malicious server can no longer write outside the chosen folder by listing names such as `../../.zshrc` during a download, a synchronization, a drag to the Finder or "Edit with…".
+- Fixed: files waiting to be sent to S3, Azure, WebDAV or a cloud drive are readable by you alone, even on a Linux computer shared with other users.
+- Fixed: dragging a server folder that holds a symbolic link back to one of its parents stops with an error instead of copying endlessly.
+
 ### 2.2.2
 
 - Maintenance release: the automated tests now pass on Windows and in narrow windows. Nothing changes in the app since 2.2.1.

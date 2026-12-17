@@ -1,5 +1,16 @@
 [
   {
+    "version": "2.3.0",
+    "date": "2026-12-17",
+    "notes": [
+      "**Open in Finder / File Explorer**: a right-click on a server or a folder hands it to this computer's file manager, which mounts it itself (SMB and WebDAV on macOS and Windows, also SFTP and FTP on Linux), so every application can open its files. Not in the Mac App Store edition.",
+      "Fixed: files uploaded over SFTP are no longer writable by everyone: a new file is rw-r--r--, an overwritten one keeps its permissions ([#8](https://github.com/pickywawa/cyberdog/issues/8)).",
+      "Fixed: a malicious server can no longer write outside the chosen folder by listing names such as `../../.zshrc` during a download, a synchronization, a drag to the Finder or \"Edit with…\".",
+      "Fixed: files waiting to be sent to S3, Azure, WebDAV or a cloud drive are readable by you alone, even on a Linux computer shared with other users.",
+      "Fixed: dragging a server folder that holds a symbolic link back to one of its parents stops with an error instead of copying endlessly."
+    ]
+  },
+  {
     "version": "2.2.2",
     "date": "2026-12-13",
     "notes": [

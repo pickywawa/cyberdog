@@ -59,6 +59,75 @@ test.describe('with an SSH server', () => {
     expect(fs.statSync(path.join(cyberdog.remote, 'backups')).isDirectory()).toBe(true)
   })
 
+  test('a folder of thousands of files renders only the rows in view (issue #10)', async () => {
+    cyberdog = await launchCyberdog({ ssh: true })
+    const { page, remote } = cyberdog
+    const count = 5000
+    const name = (index: number) => `file-${String(index).padStart(5, '0')}.txt`
+    fs.mkdirSync(path.join(remote, 'archive'))
+    for (let index = 0; index < count; index++) fs.writeFileSync(path.join(remote, name(index)), '')
+    const ui = new CyberdogUi(page)
+    await ui.openServer(SEED_SERVER.name)
+    await ui.goToPath(remote)
+    const status = ui.explorer().locator('.status')
+    await expect(status).toContainText(ui.t('ex.items', { n: count + 1 }))
+    expect(await ui.explorer().getByTestId('file-row').count()).toBeLessThan(200)
+
+    // a row cut by a pixel in height is under 0.97; the columns may be a little wider than the window
+    const whole = { ratio: 0.97 }
+    // the keyboard reaches rows that were not rendered, and shows them whole
+    await ui.fileRow(name(2)).click()
+    await page.keyboard.press('End')
+    await expect(ui.fileRow(name(count - 1))).toBeInViewport(whole)
+    await page.keyboard.press('Home')
+    await expect(ui.fileRow('archive')).toBeInViewport(whole)
+
+    // a range between two rows that are never rendered together
+    const table = ui.explorer().locator('.table')
+    await ui.fileRow('archive').click()
+    await table.evaluate(element => (element.scrollTop = element.scrollHeight))
+    await ui.fileRow(name(count - 1)).click({ modifiers: ['Shift'] })
+    await expect(status).toContainText(ui.t('ex.selected', { n: count + 1 }))
+
+    // scrolled by hand: the rows are where they should be, and a click selects the right one
+    await table.evaluate(element => (element.scrollTop = 2500 * 28))
+    await expect(ui.fileRow(name(2502))).toBeInViewport(whole)
+    await ui.fileRow(name(2502)).click()
+    await expect(status).toContainText(ui.t('ex.selected', { n: 1 }))
+    expect(await table.evaluate(element => element.scrollTop)).toBe(2500 * 28)
+
+    // the path of a file opens its folder with the file selected, in view
+    await ui
+      .explorer()
+      .getByTestId('path-crumbs')
+      .click({ position: { x: 4, y: 4 } })
+    await ui
+      .explorer()
+      .getByTestId('path-input')
+      .fill(path.join(remote, name(4000)))
+    await ui.explorer().getByTestId('path-input').press('Enter')
+    await expect(ui.fileRow(name(4000))).toBeInViewport(whole)
+    await expect(ui.fileRow(name(4000))).toHaveClass(/sel/)
+
+    // a file dragged while the list scrolls: its row is no longer rendered when it is dropped
+    await table.evaluate(element => (element.scrollTop = 2500 * 28))
+    await ui.fileRow(name(2502)).hover()
+    await page.mouse.down()
+    const box = await table.boundingBox()
+    await page.mouse.move((box?.x ?? 0) + 100, (box?.y ?? 0) + 100, { steps: 5 })
+    await table.evaluate(element => (element.scrollTop = 0))
+    await expect(ui.fileRow(name(2502))).toHaveCount(0)
+    await ui.fileRow('archive').hover()
+    await ui.fileRow('archive').hover()
+    await page.mouse.up()
+    await ui
+      .dialog()
+      .or(page.getByRole('alertdialog'))
+      .getByRole('button', { name: ui.t('btn.move'), exact: true })
+      .click()
+    await expect.poll(() => fs.existsSync(path.join(remote, 'archive', name(2502)))).toBe(true)
+  })
+
   test('a file of the server opens in the built-in editor on double-click', async () => {
     cyberdog = await launchCyberdog({ ssh: true })
     // like a server's readme: no extension, read-only

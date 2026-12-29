@@ -66,9 +66,18 @@ export function sizeOf(bytes: number): string {
 export const dateOf = (ms: number, style: Intl.DateTimeFormatOptions = { dateStyle: 'short', timeStyle: 'short' }) =>
   new Date(ms).toLocaleString(language(), style)
 
+/** made once per language: without it, sorting 15,000 names takes half a second */
+const collators = new Map<string, Intl.Collator>()
+function collator(): Intl.Collator {
+  const lang = language()
+  let found = collators.get(lang)
+  if (!found) collators.set(lang, (found = new Intl.Collator(lang, { numeric: true, sensitivity: 'base' })))
+  return found
+}
+
 export function compareValues(a: unknown, b: unknown): number {
   if (typeof a === 'number' && typeof b === 'number') return a - b
-  return String(a).localeCompare(String(b), language(), { numeric: true, sensitivity: 'base' })
+  return collator().compare(String(a), String(b))
 }
 
 function sortValue(entry: FileEntry, key: ColumnKey): unknown {

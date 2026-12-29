@@ -2,7 +2,7 @@
 // has one pane, or two side by side (the second may be this computer: the local pane).
 import type { FileEntry } from '@shared/files/types'
 import type { PublicServer } from '@shared/servers/types'
-import { computed, reactive, type ComputedRef } from 'vue'
+import { computed, markRaw, reactive, type ComputedRef } from 'vue'
 import { api } from '../../services/api'
 import { errorText } from '../../ui/errors'
 import { toast, toastError } from '../../ui/toast'
@@ -107,7 +107,9 @@ export interface LoadOptions {
 function showListing(pane: Pane, listing: { path: string; entries: FileEntry[]; selected?: string }, push: boolean) {
   if (push && pane.path && pane.path !== listing.path) pane.history.push(pane.path)
   if (listing.selected) pane.pendingSelect = listing.selected
-  Object.assign(pane, { path: listing.path, entries: listing.entries, anchor: null, cursor: null, error: '' })
+  // replaced as a whole, never changed in place: following every file of a big folder would be slow
+  const entries = markRaw(listing.entries)
+  Object.assign(pane, { path: listing.path, entries, anchor: null, cursor: null, error: '' })
   pane.selection = new Set()
   loadedListeners.forEach(listener => listener(pane))
 }

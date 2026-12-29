@@ -2,7 +2,7 @@
 // The rows of a pane (the owner, group and permissions columns are hidden by CSS where a storage has none): sortable and resizable columns, "..", the selection, a second click on the name of the selected
 // row to rename it, a double-click to open, drag and drop, and the context menu.
 import type { FileEntry } from '@shared/files/types'
-import { computed, nextTick, ref, watch } from 'vue'
+import { computed, nextTick, onBeforeUnmount, onMounted, reactive, ref, watch } from 'vue'
 import { t } from '../../i18n'
 import AppIcon from '../../ui/AppIcon.vue'
 import { fileIcon } from '../../ui/icons'
@@ -23,13 +23,43 @@ import { COLUMNS, dateOf, extOf, joinPath, parentOf, permsOf, sizeOf, typeOf } f
 import { folderItems, selectionMenu } from './file-menu'
 import { openEntry, renameItem } from './file-operations'
 import { fullPath, loadPane, shownEntries, sortBy, type Pane } from './pane'
+import { ROW_HEIGHT, rowWindow, scrollToRow, type View } from './row-window'
 import { applyPendingSelection, clearSelection, clickRow, dropHiddenFromSelection, selectOnly } from './selection'
 
 const props = defineProps<{ pane: Pane }>()
 
-const body = ref<HTMLElement>()
+const table = ref<HTMLElement>()
+const list = ref<HTMLElement>()
 const rows = computed(() => shownEntries(props.pane))
 const parent = computed(() => (props.pane.path && props.pane.path !== '/' ? parentOf(props.pane.path) : null))
+
+/** only the rows in view are rendered: a folder may hold thousands of files */
+const view = reactive<View>({ top: 0, height: 0 })
+const rendered = computed(() => rowWindow(view, rows.value.length))
+const visibleRows = computed(() => {
+  const { start, end } = rendered.value
+  return rows.value.slice(start, end).map((entry, offset) => ({ entry, index: start + offset }))
+})
+
+/** what the list shows now, under its sticky head */
+function measure(): View {
+  const box = table.value
+  const head = box?.firstElementChild as HTMLElement | null | undefined
+  if (!box || !head || !list.value) return { top: 0, height: 0 }
+  return {
+    top: box.scrollTop + head.offsetHeight - list.value.offsetTop,
+    height: box.clientHeight - head.offsetHeight,
+  }
+}
+const follow = () => void Object.assign(view, measure())
+
+let observer: ResizeObserver | undefined
+onMounted(() => {
+  observer = new ResizeObserver(follow)
+  if (table.value) observer.observe(table.value)
+  follow()
+})
+onBeforeUnmount(() => observer?.disconnect())
 
 /** the name pressed while it was the only one selected: the click may rename it */
 let renameArmed: string | null = null
@@ -91,22 +121,35 @@ function clickOutsideRows(event: MouseEvent): void {
 const folderDrop = (entry: FileEntry) =>
   entry.isDir && dropTarget.value === dropKey(props.pane, joinPath(props.pane.path, entry.name))
 
-function scrollTo(index: number | null): void {
+async function scrollTo(index: number | null, block: 'nearest' | 'center' = 'nearest'): Promise<void> {
   if (index === null) return
-  void nextTick(() => body.value?.querySelectorAll('[data-name]')[index]?.scrollIntoView({ block: 'nearest' }))
+  await nextTick()
+  const by = scrollToRow(measure(), index, block)
+  if (by && table.value) table.value.scrollTop += by
 }
 
 watch(rows, () => {
   dropHiddenFromSelection(props.pane)
   const index = applyPendingSelection(props.pane)
-  if (index !== null)
-    void nextTick(() => body.value?.querySelectorAll('[data-name]')[index]?.scrollIntoView({ block: 'center' }))
+  void scrollTo(index, 'center')
+  // the list may have moved in the page ("..", an error)
+  void nextTick(follow)
 })
-watch(() => props.pane.cursor, scrollTo)
+watch(
+  () => props.pane.cursor,
+  index => void scrollTo(index),
+)
 </script>
 
 <template>
-  <div class="table" tabindex="-1" @contextmenu.prevent="contextMenu" @click="clickOutsideRows">
+  <div
+    ref="table"
+    class="table"
+    tabindex="-1"
+    @contextmenu.prevent="contextMenu"
+    @click="clickOutsideRows"
+    @scroll.passive="follow"
+  >
     <div class="row head">
       <div v-for="[key, label] in COLUMNS" :key="key" @click="sortBy(pane, key)">
         <span class="hl">{{ t(label) }}</span>
@@ -121,7 +164,7 @@ watch(() => props.pane.cursor, scrollTo)
         ></span>
       </div>
     </div>
-    <div ref="body">
+    <div>
       <div v-if="pane.error" class="msg err">
         {{ pane.error }}<br /><br />
         <button @click="loadPane(pane, null, { push: false })">{{ t('btn.retry') }}</button>
@@ -140,8 +183,9 @@ watch(() => props.pane.cursor, scrollTo)
             <span class="fi ic-up"><AppIcon name="up" /></span><span class="nt">..</span>
           </div>
         </div>
+        <div ref="list" :style="{ height: rendered.start * ROW_HEIGHT + 'px' }"></div>
         <div
-          v-for="(entry, index) in rows"
+          v-for="{ entry, index } in visibleRows"
           :key="entry.name"
           class="row"
           :class="{ sel: pane.selection.has(entry.name), cut: isCut(pane, entry.name), 'drop-into': folderDrop(entry) }"
@@ -169,6 +213,7 @@ watch(() => props.pane.cursor, scrollTo)
           <div class="dim">{{ typeOf(entry) }}</div>
           <div class="dim">{{ extOf(entry) }}</div>
         </div>
+        <div :style="{ height: (rows.length - rendered.end) * ROW_HEIGHT + 'px' }"></div>
         <div v-if="!pane.entries.length && pane.path" class="msg" data-testid="explorer-empty">{{ t('ex.empty') }}</div>
         <div v-else-if="!rows.length && pane.path" class="msg">{{ t('filter.all_hidden') }}</div>
       </template>

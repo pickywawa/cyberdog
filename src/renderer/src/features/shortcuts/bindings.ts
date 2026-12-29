@@ -32,7 +32,10 @@ export const BINDINGS: ReadonlyArray<readonly [string, readonly string[], Shortc
   ['first', ['Home'], 'files'],
   ['last', ['End'], 'files'],
   ['terminal', ['Ctrl+[Backquote]'], 'global'],
-  // in a terminal: [the keys on macOS, elsewhere] (Ctrl+F and Ctrl+K belong to the shell outside macOS)
+  // in a terminal: [the keys on macOS, elsewhere] (Ctrl+C, Ctrl+F and Ctrl+K belong to the shell outside macOS)
+  ['termCopy', ['Mod+C', 'Ctrl+Shift+C'], 'terminal'],
+  // no handler: the page pastes by itself with these keys, xterm receives it
+  ['termPaste', ['Mod+V', 'Ctrl+Shift+V'], 'terminal'],
   ['termSearch', ['Mod+F', 'Ctrl+Shift+F'], 'terminal'],
   ['termPalette', ['Mod+K', 'Ctrl+Shift+K'], 'terminal'],
   ['closeTab', ['Mod+W'], 'global'],
@@ -44,7 +47,10 @@ export const BINDINGS: ReadonlyArray<readonly [string, readonly string[], Shortc
 ]
 
 /** in a terminal outside macOS, Ctrl belongs to the shell (Ctrl+W, Ctrl+R, Ctrl+A…): only these go through */
-const TERMINAL_OTHER = new Set(['terminal', 'nextTab', 'prevTab', 'termSearch', 'termPalette'])
+const TERMINAL_OTHER = new Set([
+  ...['terminal', 'nextTab', 'prevTab'],
+  ...['termCopy', 'termPaste', 'termSearch', 'termPalette'],
+])
 
 /** the combo of an action of the terminals on this computer: the first one on macOS, the second elsewhere */
 export function terminalCombo(action: string, mac: boolean): string {

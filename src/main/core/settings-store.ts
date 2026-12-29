@@ -163,6 +163,7 @@ export class SettingsStore {
       'restoreConnections',
       'showLocalPane',
       'autoTerminal',
+      'termRightClickPaste',
       'termLog',
       'notifyLongTasks',
     ] as const

@@ -179,6 +179,7 @@ Le groupe du fichier est conservé. Les modifications utilisent les droits du co
 | Rechercher sur le serveur | ⌘F | Ctrl+F |
 | Onglets | ⌘1…9, Ctrl+Tab, ⌘W | Ctrl+1…9, Ctrl+Tab, Ctrl+W |
 | Afficher / masquer le terminal | Ctrl+` | Ctrl+` |
+| Copier, coller dans le terminal | ⌘C, ⌘V | Ctrl+Maj+C, Ctrl+Maj+V |
 | Tous les raccourcis | ⌘/ | Ctrl+/ |
 
 Tab passe d'un volet à l'autre, et taper le début d'un nom le sélectionne. Dans le terminal, les touches Ctrl restent au shell.
@@ -220,6 +221,8 @@ Les fichiers gardent leur encodage (UTF-8 avec ou sans BOM, UTF-16, Windows-1252
 ## Le terminal, là où vous travaillez
 
 Le terminal s'ouvre sous l'explorateur, démarre dans le dossier courant et reste ouvert quand vous changez de panneau. Un splitter permet de le redimensionner.
+
+**Copiez et collez** avec les touches ou le menu clic droit. Dans *Paramètres › Terminal*, le clic droit peut à la place copier la sélection, ou coller si rien n'est sélectionné, directement. Dans un programme qui suit la souris (tmux, vim…), maintenez Maj pendant le clic droit.
 
 **À l'ouverture d'un serveur**, Cyberdog peut faire la routine à votre place : **ouvrir le terminal automatiquement**, lancer une action rapide **à la connexion** (son résultat s'affiche dans la vue Actions rapides) et taper le script d'une action **dans chaque nouveau terminal**, par exemple pour changer de dossier ou charger un environnement. Réglez-le pour tous les serveurs dans *Paramètres → Serveurs*, ou pour un seul dans la page **Comportement** de sa fiche.
 

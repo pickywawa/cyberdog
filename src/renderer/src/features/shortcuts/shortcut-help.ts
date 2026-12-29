@@ -24,6 +24,8 @@ export const HELP_ROWS: ReadonlyArray<readonly [string, string]> = [
   ['tb.new_folder', 'newFolder'],
   ['tb.new_file', 'newFile'],
   ['bar.terminal', 'terminal'],
+  ['kb.term_copy', 'termCopy'],
+  ['kb.term_paste', 'termPaste'],
   ['term.search', 'termSearch'],
   ['palette.title', 'termPalette'],
   ['kb.next_tab', 'nextTab'],
@@ -43,6 +45,8 @@ export function keysOf(action: string, mac: boolean): string[] {
     help: () => [label('Mod+/')],
     switchPane: () => ['Tab'],
     typeSelect: () => ['a…z'],
+    termCopy: () => [label(shortcuts.terminalCombo('termCopy', mac))],
+    termPaste: () => [label(shortcuts.terminalCombo('termPaste', mac))],
     termSearch: () => [label(shortcuts.terminalCombo('termSearch', mac))],
     termPalette: () => [label(shortcuts.terminalCombo('termPalette', mac))],
   }

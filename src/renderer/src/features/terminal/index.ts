@@ -13,6 +13,7 @@ import { useSettings } from '../settings/settings-store'
 import { onShortcut } from '../shortcuts/keyboard'
 import { useTabs } from '../tabs/tabs-store'
 import LocalTerminalTab from './LocalTerminalTab.vue'
+import { copySelection } from './terminal-clipboard'
 import { closeServerTerminals, openServerTerminal, toggleServerTerminal } from './server-terminals'
 import ServerTerminal from './ServerTerminal.vue'
 import {
@@ -69,6 +70,12 @@ export function registerTerminal(): void {
     const pane = focusedPane()
     if (!pane) return false
     togglePalette(pane)
+  })
+  // ⌘C (Ctrl+Shift+C outside macOS) in a terminal; its search bar and its palette keep the usual copy
+  onShortcut(['termCopy'], () => {
+    const pane = focusedPane()
+    if (!pane?.term.element?.contains(document.activeElement)) return false
+    void copySelection(pane)
   })
   onShortcut(['terminal'], () => {
     const session = activeSession()

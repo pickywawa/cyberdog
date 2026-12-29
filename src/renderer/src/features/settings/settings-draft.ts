@@ -18,6 +18,7 @@ export type SettingsDraft = Pick<
   | 'startAction'
   | 'termAction'
   | 'termScrollback'
+  | 'termRightClickPaste'
   | 'termLog'
   | 'termLogDir'
   | 'notifyLongTasks'
@@ -39,6 +40,7 @@ export const draftOf = (settings: Settings): SettingsDraft => ({
   startAction: settings.startAction || '',
   termAction: settings.termAction || '',
   termScrollback: settings.termScrollback || DEFAULT_SETTINGS.termScrollback,
+  termRightClickPaste: !!settings.termRightClickPaste,
   termLog: !!settings.termLog,
   termLogDir: settings.termLogDir || '',
   notifyLongTasks: settings.notifyLongTasks !== false,

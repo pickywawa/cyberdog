@@ -61,6 +61,15 @@ describe('terminal settings', () => {
     expect(settings.current.serverLaunch.web).toBeUndefined()
   })
 
+  it('opens the menu on a right click in a terminal, until copying and pasting directly is chosen', () => {
+    const settings = store()
+    expect(settings.current.termRightClickPaste).toBe(false)
+    settings.applyPatch({ termRightClickPaste: 'yes' as unknown as boolean })
+    expect(settings.current.termRightClickPaste).toBe(false)
+    settings.applyPatch({ termRightClickPaste: true })
+    expect(settings.current.termRightClickPaste).toBe(true)
+  })
+
   it('notifies the end of long tasks by default, until it is turned off', () => {
     const settings = store()
     expect(settings.current.notifyLongTasks).toBe(true)

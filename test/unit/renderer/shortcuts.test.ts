@@ -98,3 +98,22 @@ it('searches the terminal with ⌘F on macOS and Ctrl+Shift+F elsewhere, leaving
   // outside a terminal, ⌘F stays the search of the explorer
   assert.strictEqual(act(k('f', { metaKey: true }), { mac: true }), 'search')
 })
+
+it('copies in a terminal with ⌘C on macOS and Ctrl+Shift+C elsewhere, leaving Ctrl+C to the shell (issue #9)', () => {
+  const k = (key: string, mods: Partial<KeyPress> = {}): KeyPress => ({
+    key,
+    code: 'KeyC',
+    metaKey: false,
+    ctrlKey: false,
+    altKey: false,
+    shiftKey: false,
+    ...mods,
+  })
+  const act = (e: KeyPress, ctx?: ShortcutContext) => match(e, ctx)?.action ?? null
+  assert.strictEqual(act(k('c', { metaKey: true }), { mac: true, terminal: true }), 'termCopy')
+  assert.strictEqual(act(k('C', { ctrlKey: true, shiftKey: true }), { mac: false, terminal: true }), 'termCopy')
+  assert.strictEqual(act(k('c', { ctrlKey: true }), { mac: false, terminal: true }), null)
+  assert.strictEqual(act(k('c', { ctrlKey: true }), { mac: true, terminal: true }), null)
+  // in the explorer, Ctrl+Shift+C still copies the path
+  assert.strictEqual(act(k('C', { ctrlKey: true, shiftKey: true }), { mac: false }), 'copyPath')
+})

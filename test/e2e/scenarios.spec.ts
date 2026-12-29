@@ -133,6 +133,72 @@ test.describe('with an SSH server', () => {
     await expect(bar).toBeHidden()
   })
 
+  test('the terminal copies and pastes with the keys, the menu, and directly on a right click', async () => {
+    cyberdog = await launchCyberdog({ ssh: true })
+    const { app, page } = cyberdog
+    const ui = new CyberdogUi(page)
+    const clipboard = () => app.evaluate(({ clipboard }) => clipboard.readText())
+    const setClipboard = (text: string) => app.evaluate(({ clipboard }, value) => clipboard.writeText(value), text)
+    const before = await clipboard()
+    try {
+      await ui.openServer(SEED_SERVER.name)
+      await ui.openTerminal()
+      await ui.typeInTerminal('echo word$((40+2))')
+      const rows = page.locator('.xterm-rows').first()
+      await expect(rows).toContainText('word42')
+      const output = rows.locator('> div').filter({ hasText: /^word42\s*$/ })
+      const word = { position: { x: 12, y: 6 } }
+      const item = (key: string) => page.locator('#menu .mi', { hasText: ui.t(key) })
+
+      // the keys
+      await setClipboard('')
+      await output.dblclick({ ...word, force: true })
+      await page.keyboard.press(process.platform === 'darwin' ? 'Meta+c' : 'Control+Shift+C')
+      await expect.poll(clipboard).toBe('word42')
+
+      // the menu
+      await setClipboard('')
+      await output.click({ ...word, button: 'right', force: true })
+      await item('ctx.copy').click()
+      await expect.poll(clipboard).toBe('word42')
+      await setClipboard('echo pasted$((40+2))')
+      await output.click({ ...word, button: 'right', force: true })
+      await item('ctx.paste').click()
+      await expect(page.locator('.xterm-helper-textarea').first()).toBeFocused()
+      await expect(rows).toContainText('echo pasted$((40+2))')
+      await page.keyboard.press('Enter')
+      await expect(rows).toContainText('pasted42')
+
+      // directly, once chosen in the settings
+      await ui.openSettings()
+      await ui
+        .dialog()
+        .getByRole('tab', { name: ui.t('settings.tab.terminal') })
+        .click()
+      await ui
+        .dialog()
+        .getByRole('checkbox', { name: ui.t('term.right_click_paste') })
+        .check()
+      await ui
+        .dialog()
+        .getByRole('button', { name: ui.t('btn.save'), exact: true })
+        .click()
+      await setClipboard('')
+      await output.dblclick({ ...word, force: true })
+      // macOS: Control-click is a right click too
+      if (process.platform === 'darwin') await output.click({ ...word, modifiers: ['Control'], force: true })
+      else await output.click({ ...word, button: 'right', force: true })
+      await expect.poll(clipboard).toBe('word42')
+      // the selection is gone: the next one pastes
+      await setClipboard('echo direct$((40+2))')
+      await output.click({ ...word, button: 'right', force: true })
+      await expect(rows).toContainText('echo direct$((40+2))')
+      await expect(page.locator('#menu')).toBeHidden()
+    } finally {
+      await setClipboard(before)
+    }
+  })
+
   test('the log of a terminal opens in the editor and follows the terminal', async () => {
     cyberdog = await launchCyberdog({ ssh: true })
     const ui = new CyberdogUi(cyberdog.page)

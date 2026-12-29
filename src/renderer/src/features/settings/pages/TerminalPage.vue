@@ -1,6 +1,6 @@
 <script setup lang="ts">
-// The terminals: the lines they keep, and their logs (for every server here, for one in its Behaviour page; the
-// folder is chosen only here, not in the Mac App Store edition, which keeps them in its container).
+// The terminals: the lines they keep, what a right click does, and their logs (for every server here, for one in its
+// Behaviour page; the folder is chosen only here, not in the Mac App Store edition, which keeps them in its container).
 import { onMounted, ref } from 'vue'
 import { t } from '../../../i18n'
 import { api } from '../../../services/api'
@@ -35,6 +35,11 @@ onMounted(async () => {
       </select>
     </IconField>
   </SettingField>
+  <SettingCheck
+    v-model="draft.termRightClickPaste"
+    :title="t('term.right_click_paste')"
+    :help="t('term.right_click_paste_help')"
+  />
   <SettingCheck v-model="draft.termLog" :title="t('termlog.all')" :help="t('termlog.all_help')" />
   <SettingField v-if="folderShown" :title="t('termlog.folder')" :help="t('termlog.folder_help')">
     <IconField icon="folder">

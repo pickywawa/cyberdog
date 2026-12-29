@@ -179,6 +179,7 @@ The file group is preserved. Changes use your SSH account’s permissions; denie
 | Search the server | ⌘F | Ctrl+F |
 | Tabs | ⌘1…9, Ctrl+Tab, ⌘W | Ctrl+1…9, Ctrl+Tab, Ctrl+W |
 | Toggle the terminal | Ctrl+` | Ctrl+` |
+| Copy, paste in the terminal | ⌘C, ⌘V | Ctrl+Shift+C, Ctrl+Shift+V |
 | All shortcuts | ⌘/ | Ctrl+/ |
 
 Tab moves from one pane to the other, and typing the start of a name selects it. Inside the terminal, Ctrl keys stay with the shell.
@@ -220,6 +221,8 @@ Files keep their encoding (UTF-8 with or without BOM, UTF-16, Windows-1252) and 
 ## Terminal, right where you work
 
 The terminal opens under the explorer, starts in the current folder and stays open while you switch panels. Drag the splitter to resize it.
+
+**Copy and paste** with the keys or the right-click menu. In *Settings › Terminal*, a right-click can instead copy the selection, or paste when nothing is selected, right away. In a program that follows the mouse (tmux, vim…), hold Shift while right-clicking.
 
 **When a server opens**, Cyberdog can do the routine for you: **open the terminal automatically**, run a quick action **at connection** (its result appears in the Quick actions view) and type an action's script **into each new terminal**, e.g. to `cd` into a folder or load an environment. Set it for every server in *Settings → Servers*, or for one server in the **Behavior** page of its editor.
 

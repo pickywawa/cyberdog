@@ -1,6 +1,7 @@
 <script setup lang="ts">
 // The screen of a terminal pane: opens its xterm, follows the size of the pane, then starts the session.
 import { onBeforeUnmount, onMounted, ref } from 'vue'
+import { keepSelection, rightClick } from './terminal-clipboard'
 import { connect, focusTerminal, type TerminalDock, type TerminalPane } from './terminal-dock'
 
 const props = defineProps<{ dock: TerminalDock; pane: TerminalPane }>()
@@ -28,5 +29,10 @@ onBeforeUnmount(() => observer?.disconnect())
 </script>
 
 <template>
-  <div ref="screen" class="term-screen"></div>
+  <div
+    ref="screen"
+    class="term-screen"
+    @mousedown.capture="keepSelection(pane, $event)"
+    @contextmenu.capture="rightClick(pane, $event)"
+  ></div>
 </template>

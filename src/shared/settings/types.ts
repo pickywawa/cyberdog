@@ -31,6 +31,8 @@ export interface Settings {
   termAction: string
   /** the lines a terminal keeps for scrolling back and searching */
   termScrollback: number
+  /** a right click in a terminal copies the selection, or pastes when there is none, instead of opening its menu */
+  termRightClickPaste: boolean
   /** every SSH terminal is written to a log file */
   termLog: boolean
   /** the folder of the terminal logs; empty: <userData>/terminal-logs */
@@ -64,6 +66,7 @@ export const DEFAULT_SETTINGS: Settings = {
   startAction: '',
   termAction: '',
   termScrollback: 10000,
+  termRightClickPaste: false,
   termLog: false,
   termLogDir: '',
   notifyLongTasks: true,

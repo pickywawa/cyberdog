@@ -1,5 +1,14 @@
 [
   {
+    "version": "2.4.0",
+    "date": "2026-12-29",
+    "notes": [
+      "**Copy and paste in the terminal**: a right-click opens a menu to copy, paste, select all or search, and Ctrl+Shift+C copies the selected text on Windows and Linux (⌘C on macOS). In a program that follows the mouse (tmux, vim…), hold Shift while right-clicking ([#9](https://github.com/pickywawa/cyberdog/issues/9)).",
+      "**Right-click to copy and paste directly**: a new option in Settings › Terminal. A right-click then copies the selected text, or pastes when nothing is selected, without opening the menu ([#9](https://github.com/pickywawa/cyberdog/issues/9)).",
+      "Fixed: opening a folder of thousands of files no longer freezes the window, and selecting or sorting files in it is immediate ([#10](https://github.com/pickywawa/cyberdog/issues/10))."
+    ]
+  },
+  {
     "version": "2.3.0",
     "date": "2026-12-17",
     "notes": [

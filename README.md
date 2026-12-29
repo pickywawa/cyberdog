@@ -544,6 +544,12 @@ The bilingual showcase is hosted at [pickywawa.github.io/cyberdog](https://picky
 
 Every version is on the [GitHub releases](https://github.com/pickywawa/cyberdog/releases) page. Cyberdog also shows these notes in its **What's new** tab, which opens after each update (click the version number beside the logo to open it again).
 
+### 2.4.0
+
+- **Copy and paste in the terminal**: a right-click opens a menu to copy, paste, select all or search, and Ctrl+Shift+C copies the selected text on Windows and Linux (⌘C on macOS). In a program that follows the mouse (tmux, vim…), hold Shift while right-clicking ([#9](https://github.com/pickywawa/cyberdog/issues/9)).
+- **Right-click to copy and paste directly**: a new option in Settings › Terminal. A right-click then copies the selected text, or pastes when nothing is selected, without opening the menu ([#9](https://github.com/pickywawa/cyberdog/issues/9)).
+- Fixed: opening a folder of thousands of files no longer freezes the window, and selecting or sorting files in it is immediate ([#10](https://github.com/pickywawa/cyberdog/issues/10)).
+
 ### 2.3.0
 
 - **Open in Finder / File Explorer**: a right-click on a server or a folder hands it to this computer's file manager, which mounts it itself (SMB and WebDAV on macOS and Windows, also SFTP and FTP on Linux), so every application can open its files. Not in the Mac App Store edition.

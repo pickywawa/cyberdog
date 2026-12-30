@@ -22,7 +22,7 @@ def release():
     version = json.load(open(os.path.join(ROOT, 'package.json'), encoding='utf-8'))['version']
     if json.loads(git('show', 'HEAD:package.json'))['version'] != version:
         return version, datetime.date.today().isoformat()
-    return version, git('log', '-1', '--format=%cs', '-G"version": "', '--', 'package.json')
+    return version, git('log', '-1', '--format=%cs', '-G"version": "[0-9]', '--', 'package.json')
 
 VERSION, RELEASED = release()
 HOME_UPDATED = max(RELEASED, UPDATED)
@@ -32,6 +32,9 @@ MONTHS = {'en': 'January February March April May June July August September Oct
 def day(lang, iso):
     y, m, d = map(int, iso.split('-')); month = MONTHS[lang][m - 1]
     return f'{month} {d}, {y}' if lang == 'en' else f"{'1er' if d == 1 else d} {month} {y}"
+
+# Proves to Google Search Console that the site is ours: keep it on the home page, or the access is lost.
+GOOGLE_VERIFICATION = 'SkCu2BhIZ-5DxKqqsyseEQim6J2ucRYWOASlPxBINkQ'
 
 HOME = {
  'en': {'title': 'Cyberdog: free SFTP and SSH client for Mac, Windows and Linux',
@@ -183,6 +186,7 @@ def home_page(lang):
           'license': 'https://opensource.org/licenses/MIT', 'isAccessibleForFree': True,
           'offers': {'@type': 'Offer', 'price': '0', 'priceCurrency': 'EUR'}}
     extra = '<script src="app.js" defer></script>\n<script type="application/ld+json">' + json.dumps(ld, ensure_ascii=False) + '</script>\n'
+    if lang == 'en': extra = f'<meta name="google-site-verification" content="{GOOGLE_VERIFICATION}">\n' + extra
     top = head(lang, t['title'], t['desc'], '', '', extra)
     top = top[top.index('<head>'):top.index('<body')].rstrip()
     out = open(os.path.join(ROOT, 'tools', 'home.html'), encoding='utf-8').read()

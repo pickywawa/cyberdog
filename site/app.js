@@ -1,8 +1,8 @@
 'use strict'
-let language = 'fr'
-try { language = localStorage.getItem('cyberdog.site.language') === 'en' ? 'en' : 'fr' } catch {}
-// Comparison pages link here with ?lang=en or ?lang=fr so visitors stay in their language.
-try { const asked = new URLSearchParams(location.search).get('lang'); if (asked === 'en' || asked === 'fr') { language = asked; localStorage.setItem('cyberdog.site.language', asked) } } catch {}
+// Each language has its own page: English at the root of the site, French under fr/ (tools/build-compare-pages.py).
+const language = document.documentElement.lang === 'fr' ? 'fr' : 'en'
+// Links shared before the split asked for a language with ?lang=
+try { if (language === 'en' && new URLSearchParams(location.search).get('lang') === 'fr') location.replace('fr/' + location.hash) } catch {}
 // The tour of the app: steps by theme, each a screenshot of the Linux lab (test/e2e/tour.spec.ts makes them)
 const tourGroups = [
   { fr:'Fichiers', en:'Files', steps:[
@@ -39,7 +39,7 @@ const tourGroups = [
   ] },
 ]
 const tourSteps = tourGroups.flatMap(group => group.steps)
-const stepImage = step => 'assets/tour/' + step.key + '.webp'
+const stepImage = step => (language === 'fr' ? '../' : '') + 'assets/tour/' + step.key + '.webp'
 let selectedView = 'explorer', demoPaused = matchMedia('(prefers-reduced-motion: reduce)').matches
 function renderTourSteps() {
   const nav = document.querySelector('#tour-steps')
@@ -78,21 +78,11 @@ function moveTour(offset) {
   const index = tourSteps.findIndex(step => step.key === selectedView)
   updateView(tourSteps[(index + offset + tourSteps.length) % tourSteps.length].key)
 }
-function translate() {
-  document.documentElement.lang = language
-  document.querySelectorAll('[data-fr][data-en]').forEach(el => { el.textContent = el.dataset[language].replaceAll('\\n', '\n') })
-  document.querySelectorAll('[data-href-fr][data-href-en]').forEach(el => { el.href = language === 'fr' ? el.dataset.hrefFr : el.dataset.hrefEn })
-  document.title = language === 'fr' ? 'Cyberdog — Vos serveurs, une seule fenêtre.' : 'Cyberdog — Your servers, one window.'
-  const langButton = document.querySelector('#language')
-  langButton.textContent = language === 'fr' ? 'EN' : 'FR'
-  langButton.setAttribute('aria-label', language === 'fr' ? 'Switch to English' : 'Passer en français')
-  document.querySelector('#demo-toggle').textContent = demoPaused ? (language === 'fr' ? 'Relancer' : 'Resume') : 'Pause'
-  document.querySelector('#demo-toggle').setAttribute('aria-pressed', String(demoPaused))
-  renderTourSteps()
-  updateView(selectedView)
-  if (typeof paintHeroToggle === 'function') paintHeroToggle()
+function paintDemoToggle() {
+  const toggle = document.querySelector('#demo-toggle')
+  toggle.textContent = demoPaused ? (language === 'fr' ? 'Relancer' : 'Resume') : 'Pause'
+  toggle.setAttribute('aria-pressed', String(demoPaused))
 }
-document.querySelector('#language').addEventListener('click', () => { language = language === 'fr' ? 'en' : 'fr'; try { localStorage.setItem('cyberdog.site.language', language) } catch {} translate() })
 document.querySelector('#tour-steps').addEventListener('click', event => {
   const button = event.target.closest('[data-view]')
   if (button) updateView(button.dataset.view)
@@ -118,7 +108,7 @@ document.querySelector('#lightbox-close').addEventListener('click', () => lightb
 lightbox.addEventListener('keydown', event => { if (event.key === 'Escape') { event.preventDefault(); lightbox.close() } })
 lightbox.addEventListener('click', event => { if (event.target === lightbox) lightbox.close() })
 document.querySelector('#year').textContent = new Date().getFullYear()
-document.querySelector('#demo-toggle').addEventListener('click', () => { demoPaused = !demoPaused; translate() })
+document.querySelector('#demo-toggle').addEventListener('click', () => { demoPaused = !demoPaused; paintDemoToggle() })
 let progress = 52
 setInterval(() => {
   if (demoPaused || document.hidden) return
@@ -143,11 +133,16 @@ if (heroVideo && heroToggle) {
   heroToggle.addEventListener('click', () => { heroVideo.paused ? heroVideo.play().catch(() => {}) : heroVideo.pause() })
   heroVideo.addEventListener('play', paintHeroToggle); heroVideo.addEventListener('pause', paintHeroToggle)
 }
-translate()
+renderTourSteps()
+updateView(selectedView)
+paintDemoToggle()
+paintHeroToggle()
 // Keep the site usable when GitHub's API is blocked or rate limited: links already point to Releases.
 fetch('https://api.github.com/repos/pickywawa/cyberdog/releases/latest', { signal:AbortSignal.timeout(8000), credentials:'omit' }).then(response => { if (!response.ok) throw new Error('Release unavailable'); return response.json() }).then(release => {
   if (!/^v\d+\.\d+\.\d+$/.test(release.tag_name) || !Array.isArray(release.assets)) return
-  const version = document.querySelector('#version'); version.textContent = release.tag_name + ' · GitHub Releases ↗'
+  const version = document.querySelector('#version'), day = new Date(release.published_at)
+  const date = isNaN(day) ? '' : ' · ' + day.toLocaleDateString(language === 'fr' ? 'fr-FR' : 'en-US', { day:'numeric', month:'long', year:'numeric' })
+  version.textContent = 'Version ' + release.tag_name.slice(1) + date + ' · GitHub Releases ↗'
   document.querySelectorAll('[data-asset]').forEach(link => {
     const type = link.dataset.asset
     const asset = release.assets.find(a => type === 'setup' ? /^Cyberdog-Setup-.*\.exe$/.test(a.name) : type === 'portable' ? /portable-x64\.exe$/.test(a.name) : a.name.endsWith(type))

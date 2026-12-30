@@ -20,7 +20,7 @@
 ![Plateformes](https://img.shields.io/badge/plateforme-macOS%20%7C%20Windows%20%7C%20Linux-5b6cff)
 [![Licence](https://img.shields.io/badge/licence-MIT-2fbf71)](LICENSE)
 
-[**Télécharger**](https://github.com/pickywawa/cyberdog/releases/latest) · [Site web](https://pickywawa.github.io/cyberdog/) · [Alternative à Cyberduck](https://pickywawa.github.io/cyberdog/fr/alternative-cyberduck.html) · [Alternative à WinSCP](https://pickywawa.github.io/cyberdog/fr/alternative-winscp.html) · [Alternative à Termius](https://pickywawa.github.io/cyberdog/fr/alternative-termius.html)
+[**Télécharger**](https://github.com/pickywawa/cyberdog/releases/latest) · [Site web](https://pickywawa.github.io/cyberdog/fr/) · [Alternative à Cyberduck](https://pickywawa.github.io/cyberdog/fr/alternative-cyberduck.html) · [Alternative à FileZilla](https://pickywawa.github.io/cyberdog/fr/alternative-filezilla.html) · [Alternative à WinSCP](https://pickywawa.github.io/cyberdog/fr/alternative-winscp.html) · [Alternative à Termius](https://pickywawa.github.io/cyberdog/fr/alternative-termius.html)
 
 [English](README.md) · **Français**
 
@@ -77,7 +77,7 @@ Vos serveurs vous suivent en quelques clics, et vos habitudes ont simplement un 
 | Le gestionnaire de sites et la file de transferts de FileZilla | Les groupes, et une [file de transferts](#gestionnaire-de-transferts-et-navigation-distante) qui demande quoi faire des fichiers existants et sait reprendre |
 | Les hôtes, snippets et rebonds de Termius | Les serveurs, les [actions rapides](#actions-rapides) sur un ou tous les serveurs ouverts, les [bastions](#bastions-rebonds-ssh) |
 
-Les comparatifs disent aussi où les autres sont meilleurs : [Cyberdog et Cyberduck](https://pickywawa.github.io/cyberdog/fr/alternative-cyberduck.html) · [Cyberdog et WinSCP](https://pickywawa.github.io/cyberdog/fr/alternative-winscp.html) · [Cyberdog et Termius](https://pickywawa.github.io/cyberdog/fr/alternative-termius.html).
+Les comparatifs disent aussi où les autres sont meilleurs : [Cyberdog et Cyberduck](https://pickywawa.github.io/cyberdog/fr/alternative-cyberduck.html) · [Cyberdog et FileZilla](https://pickywawa.github.io/cyberdog/fr/alternative-filezilla.html) · [Cyberdog et WinSCP](https://pickywawa.github.io/cyberdog/fr/alternative-winscp.html) · [Cyberdog et Termius](https://pickywawa.github.io/cyberdog/fr/alternative-termius.html).
 
 ### Importer depuis d'autres logiciels
 
@@ -538,7 +538,7 @@ test/e2e/            scénarios Playwright qui pilotent l'app compilée
 
 ## Site web
 
-Le site vitrine bilingue est hébergé sur [pickywawa.github.io/cyberdog](https://pickywawa.github.io/cyberdog/). Ses fichiers statiques sont dans [site/](site/), déployés par GitHub Actions lorsqu’ils changent sur main. Prévisualisation locale : `python3 -m http.server 8765 --directory site`. Les pages comparatives (Cyberduck, Termius, WinSCP, en anglais et en français) et le plan du site sont générés par `python3 tools/build-compare-pages.py` à partir de [tools/compare_data.py](tools/compare_data.py) : modifiez les données, puis lancez le script.
+Le site vitrine bilingue est hébergé sur [pickywawa.github.io/cyberdog](https://pickywawa.github.io/cyberdog/). Ses fichiers statiques sont dans [site/](site/), déployés par GitHub Actions lorsqu’ils changent sur main. Prévisualisation locale : `python3 -m http.server 8765 --directory site`. Les pages d’accueil (anglais à la racine, français dans `fr/`), les pages comparatives (Cyberduck, FileZilla, Termius, WinSCP) et le plan du site sont générés par `python3 tools/build-compare-pages.py` à partir de [tools/home.html](tools/home.html) et de [tools/compare_data.py](tools/compare_data.py), avec la version de `package.json` : modifiez les textes, puis lancez le script.
 
 ## Notes de version
 

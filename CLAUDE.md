@@ -12,9 +12,10 @@ When asked to release or publish a version, every release ships its release note
    in **bold**, fixes as `Fixed: …`, issues as `[#n](https://github.com/pickywawa/cyberdog/issues/n)`. Mention when
    something is not in the Mac App Store edition. Nothing goes in `README.fr.md`.
 3. `npm version x.y.z --no-git-tag-version`: its `version` script (`tools/build-changelog.js`) regenerates
-   `src/shared/changelog.json` and stops with an error when the notes of x.y.z are missing.
+   `src/shared/changelog.json`, stops with an error when the notes of x.y.z are missing, and writes the version and its
+   date in the website (`tools/build-compare-pages.py`).
 4. `npm test` (it includes `node tools/build-changelog.js --check`).
-5. Commit `release: x.y.z` with `package.json`, `package-lock.json`, `README.md` and `src/shared/changelog.json`, then
+5. Commit `release: x.y.z` with `package.json`, `package-lock.json`, `README.md`, `src/shared/changelog.json` and `site/`, then
    `git tag -a vx.y.z -m "Cyberdog x.y.z"` and push `main`, then the tag. `.github/workflows/release.yml` checks the
    notes, builds all platforms (macOS signed and notarized) and publishes the GitHub release.
 6. Never upload to the Mac App Store unless explicitly asked.
